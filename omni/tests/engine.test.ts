@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os'
 import sharp from 'sharp'
 import { Store } from '../src/db.ts'
 import { authorize, record, resume, route, seedProviders, suspend, verify, SpendBlocked } from '../src/governance.ts'
-import { ingest, load, search, setState } from '../src/skills.ts'
+import { ingest, load, restoreSkills, search, setState } from '../src/skills.ts'
 import { createCampaign, interpret, optimizePrompt, planAssets, preflight } from '../src/director.ts'
 import { correct, findReusable, invalidate, register } from '../src/assets.ts'
 import { csv, importCalendar } from '../src/calendar.ts'
@@ -31,6 +31,13 @@ test('DEPLOY-01, EFF-A, MP-01: finds one skill among many and loads only what is
   const h = search(s, 'plumber list of services portfolio', { limit: 3 }); assert.equal(h[0].name, 'ST20 SHOWCASE MENU REEL')
   const size = (l: 1 | 2 | 3) => JSON.stringify(load(s, h[0].id, l)).length; assert.ok(size(1) < size(2) && size(2) < size(3))
   assert.equal(ingest(s, [LIB]).unchanged, 18)
+})
+const SAVED = join(import.meta.dirname, '../skills')
+test('Vault: a new server gets the saved skills once, and the originals still update them', { skip: !(existsSync(SAVED) && existsSync(LIB)) && 'the private skills are not in this copy' }, () => {
+  const s = store(), n = readdirSync(SAVED).length; assert.equal(restoreSkills(s, SAVED), n); assert.equal(restoreSkills(s, SAVED), 0)
+  const d = (load(s, 'brand-3d', 3) as any).definition; assert.ok(d.body.startsWith('# Brand 3D') && !d.body.includes('Do not use for'))
+  assert.match(search(s, 'plumber list of services portfolio', { limit: 1 })[0].id, /^st20-/)
+  const r = ingest(s, [LIB]); assert.equal(r.newSkills, 0); assert.equal(s.get('select count(*) n from skills')!.n, n)
 })
 test('Vault: a changed document makes a new version and the old one stays readable', () => {
   const s = store(), d = dir(), f = join(d, 'x.md'); writeFileSync(f, '# Soft light\nUse one soft key light for a carousel.'); ingest(s, [f]); appendFileSync(f, '\nAdd a rim light.'); const r = ingest(s, [f])

@@ -2,9 +2,9 @@ FROM node:22-bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg python3 python3-numpy poppler-utils ca-certificates tini \
   libnss3 libdbus-1-3 libatk1.0-0 libatk-bridge2.0-0 libgbm1 libasound2 libxrandr2 libxkbcommon0 libxfixes3 libxcomposite1 libxdamage1 libpango-1.0-0 libcairo2 libcups2 fonts-dejavu-core \
   && rm -rf /var/lib/apt/lists/*
-# Command-line tools for the Claude and ChatGPT subscriptions. Pin exact versions once tested on the server.
-ARG CLAUDE_VERSION=latest
-ARG CODEX_VERSION=latest
+# Command-line tools for the Claude and ChatGPT subscriptions. Raise these on purpose, after testing.
+ARG CLAUDE_VERSION=2.1.358
+ARG CODEX_VERSION=0.180.0
 RUN npm install -g @anthropic-ai/claude-code@${CLAUDE_VERSION} @openai/codex@${CODEX_VERSION}
 WORKDIR /app
 COPY package.json package-lock.json ./

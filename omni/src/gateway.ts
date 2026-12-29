@@ -5,7 +5,7 @@ import { readFileSync, existsSync, createReadStream, statSync } from 'node:fs'
 import { join, extname } from 'node:path'
 import { Store, type Row } from './db.ts'
 import { seedProviders, resume, verify } from './governance.ts'
-import { atlas, ingest, load, search, setState } from './skills.ts'
+import { atlas, ingest, load, restoreSkills, search, setState } from './skills.ts'
 import { interpret } from './director.ts'
 import { enqueue, requeue } from './queue.ts'
 import { efficiency, manifest } from './manifest.ts'
@@ -119,5 +119,7 @@ export function gateway(s: Store, o: Opt) {
 }
 if (import.meta.main) {
   const e = process.env, s = new Store(join(e.TRI_DATA ?? 'data', 'trinity.db')); seedProviders(s)
+  const saved = join(import.meta.dirname, '../skills')
+  if (!s.get('select id from skills limit 1') && existsSync(saved)) console.log('skills restored:', restoreSkills(s, saved))
   gateway(s, { service: e.TRI_SERVICE_TOKEN ?? '', owner: e.TRI_OWNER_TOKEN ?? '', ghl: e.GHL_TOKEN && e.GHL_LOCATION_ID ? [e.GHL_TOKEN, e.GHL_LOCATION_ID] : null, web: join(import.meta.dirname, '../web'), drop: e.TRI_LIBRARY, mediaSecret: e.TRI_MEDIA_SECRET, data: e.TRI_DATA ?? 'data' }).listen(Number(e.PORT ?? 8787), e.HOST ?? '127.0.0.1', () => console.log('gateway ready'))
 }

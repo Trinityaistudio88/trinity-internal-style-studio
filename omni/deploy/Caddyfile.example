@@ -1,3 +1,4 @@
+# Only if you use your own domain instead of tailscale.sh. Needs ports 80 and 443 open.
 # Add this block to the Caddy that already runs on the server; do not replace its file.
 studio.example.com {
 	encode zstd gzip

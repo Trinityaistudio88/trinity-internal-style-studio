@@ -1,5 +1,5 @@
 // Skills Vault: ingest documents, keep versions, search, and hand out only the level of detail a task needs.
-import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join, basename, extname } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { Store, id, now, sha, stable, type Row } from './db.ts'
@@ -212,6 +212,26 @@ export function exportSkill(s: Store, skillId: string, dir: string) {
   const { body, ...manifest } = d
   writeFileSync(join(out, 'manifest.json'), JSON.stringify({ ...manifest, version }, null, 2))
   writeFileSync(join(out, 'SKILL.md'), `---\nname: ${skillId}\ndescription: ${JSON.stringify(d.description)}\n---\n\n# ${d.name}\n\nVersion ${version}. Kind: ${d.kind}. Source: ${d.source.document} (${d.source.locator}).\n\n${d.procedure.length ? '## Procedure\n\n' + d.procedure.map((p: string, i: number) => `${i + 1}. ${p}`).join('\n') : body}\n\n## Do not use for\n\n${d.inappropriate}\n`)
+}
+// A new server starts with an empty vault. This brings back the skills exported with this copy; a later sync of the originals adds new versions on top.
+export function restoreSkills(s: Store, dir: string) {
+  for (const [k, n] of Object.entries(CATEGORIES)) if (!s.get('select id from skill_categories where id=?', k)) s.insert('skill_categories', { id: k, name: n })
+  let restored = 0
+  for (const name of readdirSync(dir)) {
+    const m = join(dir, name, 'manifest.json'), t = join(dir, name, 'SKILL.md')
+    if (!existsSync(m) || !existsSync(t)) continue
+    const { version: _v, ...d } = JSON.parse(readFileSync(m, 'utf8')), text = readFileSync(t, 'utf8')
+    if (s.get('select id from skills where id=?', d.id)) continue
+    const body = d.procedure.length ? d.procedure.join('\n') : text.replace(/^---[\s\S]*?\n---\n+# .*\n+Version .*\n+/, '').replace(/\n+## Do not use for\n[\s\S]*$/, ''), def = { ...d, body }
+    s.tx(() => {
+      const doc = s.insert('skill_documents', { id: id('doc'), path: t, checksum: sha(text), title: basename(d.source.document), bytes: Buffer.byteLength(text), body: text, indexed_at: now(), active: true })
+      s.insert('skills', { id: d.id, name: d.name, description: d.description, category_id: d.category, formats: d.formats, kind: d.kind, state: 'SPECIFIED', current_version: 1, enabled: true, quality: null })
+      s.insert('skill_versions', { id: id('skv'), skill_id: d.id, version: 1, definition: def, document_id: doc.id, locator: d.source.locator, checksum: sha(stable({ ...def, source: d.source.locator })), approval: 'pending', created_at: now() })
+    })
+    restored++
+  }
+  if (restored) s.event('skills_restored', { restored })
+  return restored
 }
 export function atlas(s: Store) {
   return s.all('select * from skills order by category_id,name').map((r) => {
