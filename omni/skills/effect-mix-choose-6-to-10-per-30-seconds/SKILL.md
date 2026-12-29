@@ -5,7 +5,7 @@ description: "# Effect Mix (choose 6 to 10 per 30 seconds) | Effect | What it do
 
 # Effect Mix (choose 6 to 10 per 30 seconds)
 
-Version 1. Kind: reference. Source: /mnt/project-files/reel-studio.skill (reel-studio/references/effects-17.md).
+Version 1. Kind: reference. Source: library/files/reel-studio.skill (reel-studio/references/effects-17.md).
 
 # Effect Mix (choose 6 to 10 per 30 seconds)
 

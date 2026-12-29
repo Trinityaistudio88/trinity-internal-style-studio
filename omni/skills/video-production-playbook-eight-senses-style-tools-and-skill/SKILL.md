@@ -5,7 +5,7 @@ description: "## Tools and skills behind the videos Their product pages show a c
 
 # Video production playbook: Eight Senses style: Tools and skills behind the videos
 
-Version 1. Kind: reference. Source: /mnt/project-files/Trinity AI video playbook.md (section "Tools and skills behind the videos").
+Version 1. Kind: reference. Source: library/files/Trinity AI video playbook.md (section "Tools and skills behind the videos").
 
 ## Tools and skills behind the videos
 

@@ -1,0 +1,57 @@
+{
+  "id": "trinity-ad-15-independent-quality-and-release-gates",
+  "name": "TRINITY AD: 15 — Independent quality and release gates",
+  "description": "## 15 — Independent quality and release gates Score each candidate using the proposed rubric below. Scores are subjective review tools, not objective proof. Suggested creative release target ≥95/100 (not a guarantee of v",
+  "category": "F",
+  "subcategory": null,
+  "purpose": "## 15 — Independent quality and release gates Score each candidate using the proposed rubric below. Scores are subjective review tools, not objective proof. Suggested creative release target ≥95/100 (not a guarantee of v",
+  "formats": [
+    "ad"
+  ],
+  "recommended": "## 15 — Independent quality and release gates Score each candidate using the proposed rubric below. Scores are subjective review tools, not objective proof. Suggested creative release target ≥95/100 (not a guarantee of v",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "ad"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/TRINITY-AD-MASTER-BRAND-BIBLE.md",
+    "checksum": "fa4e90aee849332e28a6f52e1a575933d0938beb91dc81b352235c697068a3f6",
+    "locator": "section \"15 — Independent quality and release gates\""
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a ad using TRINITY AD: 15 — Independent quality and release gates",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

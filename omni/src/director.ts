@@ -1,10 +1,13 @@
 // Turns one plain sentence into a brief, a preflight and a costed plan. Deterministic first; Claude writes the creative parts.
 import { Store, id, now, sha, stable, type Row } from './db.ts'
 import { DEFAULT_MODE, MODES, SPECS, CANON, type Format, type Mode } from './policy.ts'
-import { select, load } from './skills.ts'
+import { select, load, library, matchReferences } from './skills.ts'
 import { route } from './governance.ts'
 import { findReusable } from './assets.ts'
-export type Brief = { instruction: string; format: Format; platforms: string[]; seconds?: number; slides?: number; method?: 'A' | 'B' | 'C' | 'D'; audience: string; objective: string; mode: Mode; inferred: string[] }
+import { resolveImages, type OwnImage } from './images.ts'
+import { PERSON } from './brand.ts'
+import { chooseCover, COVERS, coverProblems } from './covers.ts'
+export type Brief = { instruction: string; format: Format; platforms: string[]; seconds?: number; slides?: number; method?: 'A' | 'B' | 'C' | 'D'; audience: string; objective: string; mode: Mode; inferred: string[]; style?: string; images?: OwnImage[]; cover?: string }
 export function interpret(instruction: string, o: Partial<Brief> = {}): Brief {
   const t = instruction.toLowerCase(), inferred: string[] = [], has = (rx: RegExp) => rx.test(t)
   const pick = <T>(k: string, given: T | undefined, v: T): T => { if (given !== undefined) return given; inferred.push(k); return v }
@@ -39,7 +42,8 @@ export function optimizePrompt(brief: Row): { prompt: string; problems: string[]
   const parts = keys.map((k) => { const kept = String(brief[k]).split(/[,;]\s*/).map((x) => x.trim()).filter((x) => { const n = x.toLowerCase(); if (!x || (k !== 'negative' && seen.has(n))) return false; if (k !== 'negative') seen.add(n); return true }); return kept.length ? `${k}: ${kept.join(', ')}` : '' }).filter(Boolean)
   const positive = keys.filter((k) => k !== 'negative').map((k) => brief[k]).join(' ')
   if (/\b(logo|wordmark|headline|caption|text reading)\b/i.test(positive)) problems.push('Text and logos are composited later, never generated')
-  if (/\b(mostly|dominant|entirely|full) orange|orange (background|wall|room)/i.test(positive)) problems.push('Orange is limited to 5% of the image')
+  if (/\b(mostly|dominant|entirely|full) orange|orange (background|wall|room)/i.test(positive)) problems.push('Orange is an accent, not the background')
+  if (PERSON.test(positive)) problems.push('People are never generated. Use the owner\'s own photo, or show only the product')
   return { prompt: parts.join('\n'), problems }
 }
 const REQUIRED: Record<string, string[]> = {
@@ -63,32 +67,58 @@ export function preflight(b: Brief, c: Row, assets: Need[]): { ok: boolean; prob
     for (const x of (c.scenes ?? []) as { start: number; end: number; text?: string }[]) { if (Math.abs(x.start - t) > 0.01 || x.end <= x.start) p.push(`scene timing breaks at ${x.start}s`); t = x.end }
     if (Math.abs(t - (b.seconds ?? 0)) > 0.5) p.push(`scenes run ${t}s, brief asks ${b.seconds}s`)
   }
+  if (b.cover) p.push(...coverProblems(b.cover, c.cover ?? {}))
   if (b.format === 'carousel' && (c.copy?.length ?? 0) !== b.slides) p.push(`copy covers ${c.copy?.length ?? 0} of ${b.slides} slides`)
   return { ok: !p.length, problems: p, hash: sha(stable({ b, c, assets })) }
 }
 export const titleOf = (t: string) => (t.split('\n').map((l) => l.replace(/^[#*\s>-]+|[*\s]+$/g, '')).find(Boolean) ?? 'Untitled').slice(0, 80)
-export function createCampaign(s: Store, instruction: string, o: Partial<Brief> & { authorized?: boolean; publishAt?: string } = {}) {
-  const b = interpret(instruction, o)
+// The rules from the START HERE tab: a style the owner names always wins, and otherwise the last three lead styles are not repeated.
+export function chooseStyle(s: Store, instruction: string, format: Format, asked?: string) {
+  const all = library(s), norm = (x: string) => x.toLowerCase().trim()
+  const by = (x: string) => all.find((k) => k.id === norm(x) || (k.code && norm(k.code) === norm(x)) || (k.code === 'ST1-ST4' && /^st[1-4]$/i.test(x.trim())))
+  if (asked) { const k = by(asked); if (!k) throw new Error(`The style ${asked} is not in your library`); return { ...k, why: 'You chose this style' } }
+  const m = instruction.match(/\b(ST\d{1,2}|P\d{2})\b/); if (m) { const k = by(m[1]); if (k) return { ...k, why: `Your prompt names ${m[1]}` } }
+  if (!all.length) return null
+  const recent = s.all("select json_extract(plan,'$.brief.style') c from production_plans where version=1 order by created_at desc, rowid desc limit 3").map((r) => r.c as string)
+  // When every fitting style was used lately, the one used longest ago comes back.
+  const fit = select(s, instruction, format, 12).filter((h) => { const c = by(h.id)?.code; return c && !COVERS.some((x) => x.code === c) }), age = (h: { id: string }) => { const i = recent.indexOf(by(h.id)!.code!); return i < 0 ? 9 : i }, hit = [...fit].sort((a, b) => age(b) - age(a))[0]; if (!hit && !/\b(reinvent|redesign|rebrand)/i.test(instruction)) return null
+  // The owner chose the coffee paste reel as the model for every product reinvention reel.
+  const st40 = by('ST40'); if (st40 && ['reel', 'product', 'branding', 'ad'].includes(format) && /\b(reinvent\w*|redesign\w*|rebrand\w*)\b/i.test(instruction)) return { ...st40, why: 'Your model for product reinventions' }
+  if (!hit) return null
+  return { ...by(hit.id)!, why: hit.why }
+}
+const recentReferences = (s: Store) => new Set(s.all("select plan from production_plans where version=1 and created_at>?", new Date(Date.now() - 30 * 864e5).toISOString()).flatMap((r) => (JSON.parse(r.plan).references ?? []).map((x: Row) => x.id as string)))
+export function createCampaign(s: Store, instruction: string, o: Omit<Partial<Brief>, 'images'> & { authorized?: boolean; publishAt?: string; images?: unknown } = {}) {
+  const { images, style, ...rest } = o, b = interpret(instruction, rest), own = resolveImages(s, images, b.format); if (own.length) b.images = own
   if (MODES[b.mode].needsAuthorization && !o.authorized) throw new Error('EXPERIMENTAL mode needs explicit authorization')
-  const skills = select(s, instruction, b.format, MODES[b.mode].maxSkills), brief = id('brf'), cmp = id('cmp')
+  // Carousels, posts and reels get one of the owner's thumbnail styles. Choosing ST26 to ST33 as the style means that cover.
+  const wanted = style?.match(/^st(2[6-9]|3[0-3])\b/i)?.[0] ?? instruction.match(/\bST(2[6-9]|3[0-3])\b/)?.[0], coverCode = wanted?.toUpperCase(), blocked = COVERS.find((c) => c.code === coverCode && c.needs); if (blocked) throw new Error(`${blocked.name} needs ${blocked.needs}. Add one, or choose another cover.`)
+  // A picture the owner wants whole on the first slide wins over an automatic cover.
+  const firstSlide = b.format === 'carousel' && b.images?.some((x) => x.use === 'show' && /first|slide 1\b/i.test(x.note) && !/cover|thumbnail/i.test(x.note))
+  if (wanted || (b.format === 'carousel' && !firstSlide) || b.format === 'reel') b.cover = chooseCover(instruction, s.all("select json_extract(plan,'$.brief.cover') c from production_plans where version=1 and json_extract(plan,'$.brief.cover') is not null order by created_at desc, rowid desc limit 8").map((r) => r.c), coverCode)?.code
+  const max = MODES[b.mode].maxSkills, chosen = chooseStyle(s, instruction.replace(/\bST(2[6-9]|3[0-3])\b/g, ''), b.format, wanted && style ? undefined : style), found = select(s, instruction, b.format, max), named = chosen && { id: chosen.id, name: chosen.name, why: chosen.why }
+  if (chosen) b.style = chosen.code ?? chosen.id
+  const skills = [...(named ? [named] : []), ...found.filter((k) => k.id !== chosen?.id && !COVERS.some((c) => k.id.startsWith(c.code.toLowerCase() + '-')) && (!chosen?.code || !/^(st|p)\d+/.test(k.id)))].slice(0, max), references = matchReferences(s, instruction, b.format, 2, recentReferences(s)), brief = id('brf'), cmp = id('cmp')
   return s.tx(() => {
     s.insert('creative_briefs', { id: brief, instruction, inferred: b, created_at: now() })
     s.insert('campaigns', { id: cmp, name: titleOf(instruction), brief_id: brief, mode: b.mode, status: 'PRODUCTION', publish_at: o.publishAt, created_at: now() })
-    s.insert('production_plans', { id: id('pln'), campaign_id: cmp, version: 1, plan: { brief: b, skills, policy: CANON }, created_at: now() })
+    s.insert('production_plans', { id: id('pln'), campaign_id: cmp, version: 1, plan: { brief: b, skills, references, policy: CANON }, created_at: now() })
     for (const k of skills) s.insert('skill_execution_logs', { id: id('skl'), skill_id: k.id, campaign_id: cmp, reason: k.why, created_at: now() })
     return { campaign: cmp, brief: b, skills }
   })
 }
+export const ownFiles = (s: Store, b: Brief) => (b.images ?? []).map((x) => ({ key: x.key, use: x.use, note: x.note, name: x.name, width: x.width, height: x.height, ...(x.seconds ? { clip: true, seconds: x.seconds } : {}), file: x.sheet ?? (s.get('select location from asset_versions where id=?', x.asset)!.location as string) }))
 // Each worker gets only what its task needs.
 export function contextFor(s: Store, campaign: string, role: 'director' | 'image' | 'renderer' | 'reviewer' | 'publisher'): Row {
   const p = s.get('select plan from production_plans where campaign_id=? order by version desc', campaign)
   if (!p) throw new Error('unknown campaign')
   const plan = JSON.parse(p.plan)
   switch (role) {
-    case 'director': return { brief: plan.brief, canon: CANON, skills: plan.skills.map((k: Row) => load(s, k.id, 2)) }
+    // The lead style and every numbered style arrive complete. Long manuals are shortened and say so.
+    case 'director': return { brief: { ...plan.brief, images: undefined }, canon: CANON, skills: plan.skills.map((k: Row, i: number) => load(s, k.id, 2, undefined, i === 0 || /^(st|p)\d+/.test(k.id))), references: (plan.references ?? []).map(({ id, type, what, use, prompt }: Row) => ({ id, type, what, use, prompt })), images: ownFiles(s, plan.brief), ...(plan.brief.cover ? { cover: { ...COVERS.find((c) => c.code === plan.brief.cover)!, topic: undefined } } : {}) }
     case 'image': return { palette: CANON.colors, images: plan.creative?.images ?? {}, spec: SPECS[plan.brief.format as Format] }
     case 'renderer': return { spec: SPECS[plan.brief.format as Format], canon: CANON, scenes: plan.creative?.scenes, copy: plan.creative?.copy }
-    case 'reviewer': return { objective: plan.brief.objective, audience: plan.brief.audience, format: plan.brief.format, seconds: plan.creative?.scenes?.at(-1)?.end ?? plan.brief.seconds, canon: CANON }
+    case 'reviewer': return { objective: plan.brief.objective, audience: plan.brief.audience, format: plan.brief.format, seconds: plan.creative?.scenes?.at(-1)?.end ?? plan.brief.seconds, canon: CANON, ...(plan.brief.cover ? { cover: `${plan.brief.format === 'reel' ? 'The separate cover picture' : 'Slide 1'} follows the owner's thumbnail style ${plan.brief.cover}, ${COVERS.find((c) => c.code === plan.brief.cover)!.name}: warm white or orange ground, Inter Black and Instrument Serif. That look is correct there and wrong on every other slide or scene.` } : {}), ownerImages: ownFiles(s, plan.brief).filter((x) => x.use !== 'inspire') }
     case 'publisher': return { platforms: plan.brief.platforms, captions: plan.creative?.captions ?? {} }
   }
 }

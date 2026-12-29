@@ -1,0 +1,74 @@
+TRINITY THUMBNAIL STYLES (ST26-ST33)
+
+HOW TO USE
+Attach this file and your photos. Say: "Make a thumbnail about [topic]. Pick the style."
+For each image, copy the SHARED BLOCK plus one style block and fill every {BRACKET}.
+
+PHOTOS: front neutral, 3/4 smiling, surprised, pointing, chin on hands, side profile.
+Even light, plain background, high resolution.
+
+========================================
+SHARED BLOCK (add to every prompt)
+========================================
+Instagram carousel cover, 1080x1350 (4:5). Keep all text and the face inside a 90 px safe margin so the 3:4 grid crop cuts nothing.
+Palette ONLY: warm white #FBF7F2, near-black #0A0A0A, orange #FF6A00, deep orange #C94F00.
+Type: heavy Inter Bold for the loud words, Instrument Serif for the lead-in line.
+Header, small and centred at top: "Trinity AI | trinityai.studio". Leave a clean space for the logo.
+FACE (only in styles that use it): use the attached photo of me. Keep my identity, facial structure, skin tone, hair and age exactly. Natural skin texture, no beautifying, correct hands.
+One focal point. Headline readable on a phone in 1 second. Spell every word exactly as written.
+
+========================================
+ST26  MIXED-MATERIAL WORD  (no face)
+========================================
+Warm white background. Stacked near-black headline "{LINE_1}" / "{LINE_2}", then one huge word "{POWER_WORD}" where every letter is a different 3D material (glossy orange balloon, liquid chrome, soft fur, molten glass), then "{LINE_3}". A thin orange design-software selection box with corner handles around the power word, slightly tilted.
+Example: HOW TO MAKE / BORING / PRODUCTS / SELL
+
+========================================
+ST27  TORN-THROUGH PORTRAIT  (face)
+========================================
+Solid deep orange paper background, ripped open in the middle. Through the hole: me, {EXPRESSION}, in an original scene representing {TOPIC}. Above the tear: serif "What if" + giant "{SUBJECT}" + near-black label strip "{ENDING}". Small paper confetti icons of {PROPS}.
+The subject is a business type or everyday product, never a film, character or other brand.
+Example: WHAT IF / YOUR CANDLE BRAND / HAD A LAUNCH TEAM
+
+========================================
+ST28  THE RECEIPT  (no face)
+========================================
+Orange background. A slightly crumpled thermal-paper receipt, tilted 3 degrees, soft shadow, monospace type. Title "{RECEIPT_TITLE}". 8-9 lines "task ........ time". Big "TOTAL {TOTAL}" with a hand-drawn orange circle. One punchline, then a barcode.
+Use real or clearly illustrative times. Check that the lines add up to the total.
+
+========================================
+ST29  SKETCH ROADMAP  (small face)
+========================================
+Cream paper texture (#FBF7F2). Condensed headline "{HEADLINE}" with the second line in orange. Below: hand-drawn flowchart with three orange labelled branches "{P1}" "{P2}" "{P3}", 4-5 short bullets each. Small round cut-out of me in the lower corner pointing at the chart. Orange button "SAVE THIS POST".
+
+========================================
+ST30  MIND MAP HEAD  (face)
+========================================
+Warm white. Headline: "{LEAD_IN}" (serif), "{GIANT_WORD}" in orange, "{LAST_WORD}" in near-black. Below: my side profile drawn as a vintage engraved illustration (keep my real profile), top of the head divided into 6 labelled orange and cream segments: {S1} {S2} {S3} {S4} {S5} {S6}.
+
+========================================
+ST31  HIDDEN SHAPE  (silhouette)
+========================================
+Mostly empty warm white. One solid near-black shape built from two facing copies of my profile; the gap between them forms {HIDDEN_OBJECT}. Under it: small caps "{SETUP_LINE}", then giant orange "{ONE_WORD}".
+Example: HOW PREMIUM BRANDS USE / SILENCE
+
+========================================
+ST32  HIGHLIGHTER NUMBER  (small face)
+========================================
+Cream paper with soft window shadow. A giant "{NUMBER}" over a rough orange marker swipe, then stacked condensed words "{WORD_1}" "{WORD_2}", last line "{WORD_3}" on a second marker swipe. My cut-out, chest up, peeking from the bottom corner.
+The carousel must actually deliver that number.
+
+========================================
+ST33  SAME THING, THREE WAYS  (face)
+========================================
+Warm white. Headline "{LEAD_IN}" (light) + "{TOPIC}" (heavy). Centre: three identical {PRODUCT} in a row, each with a different orange-family lid or label and a different typography treatment. I stand behind them, chin on hands, looking at the middle one. One line at the bottom: "{PAYOFF}".
+Invented labels only, no real brands.
+
+========================================
+MIXING RULES
+========================================
+1. Never repeat the previous cover's style.
+2. Alternate face covers (27, 30, 31, 33) with graphic or small-face covers (26, 28, 29, 32).
+3. Alternate backgrounds: warm white or cream, then orange.
+4. Match by topic: how-to 26 or 29; what-if story 27; pain or time cost 28; skills 30; design principle 31; list or prompts 32; comparison or rebrand 33.
+First nine posts: 27, 29, 33, 28, 30, 26, 32, 31, 27.

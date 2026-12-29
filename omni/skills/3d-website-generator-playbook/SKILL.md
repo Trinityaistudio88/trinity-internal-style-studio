@@ -5,7 +5,7 @@ description: "3D website generator playbook Dec 29, 2026 · Daniela What the ree
 
 # 3D website generator playbook
 
-Version 1. Kind: reference. Source: /mnt/project-files/3D website generator playbook (1).pdf (whole document).
+Version 1. Kind: reference. Source: library/files/3D website generator playbook (1).pdf (whole document).
 
 3D website generator playbook
  Dec 29, 2026 · Daniela

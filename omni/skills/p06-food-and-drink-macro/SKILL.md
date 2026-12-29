@@ -5,7 +5,7 @@ description: "Restaurants, bars, cafes"
 
 # P06 Food and drink macro
 
-Version 1. Kind: reference. Source: /mnt/project-files/Trinity Style Library.xlsx (Recipes!row 7).
+Version 1. Kind: reference. Source: library/files/Trinity Style Library.xlsx (Recipes!row 7).
 
 ## Procedure
 

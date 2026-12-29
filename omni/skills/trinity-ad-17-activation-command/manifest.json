@@ -1,0 +1,59 @@
+{
+  "id": "trinity-ad-17-activation-command",
+  "name": "TRINITY AD: 17 — Activation command",
+  "description": "## 17 — Activation command After this document and the five image references are available in Claude's project knowledge, use the following project instruction: > Treat TRINITY-AD-MASTER-BRAND-BIBLE.md and the five owner",
+  "category": "F",
+  "subcategory": null,
+  "purpose": "## 17 — Activation command After this document and the five image references are available in Claude's project knowledge, use the following project instruction: > Treat TRINITY-AD-MASTER-BRAND-BIBLE.md and the five owner",
+  "formats": [
+    "reel",
+    "ad"
+  ],
+  "recommended": "## 17 — Activation command After this document and the five image references are available in Claude's project knowledge, use the following project instruction: > Treat TRINITY-AD-MASTER-BRAND-BIBLE.md and the five owner",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "ad"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/TRINITY-AD-MASTER-BRAND-BIBLE.md",
+    "checksum": "fa4e90aee849332e28a6f52e1a575933d0938beb91dc81b352235c697068a3f6",
+    "locator": "section \"17 — Activation command\""
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using TRINITY AD: 17 — Activation command",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

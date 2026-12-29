@@ -5,7 +5,7 @@ description: "Auto video editor prompt: 17 effects How to use it 1. Open Claude 
 
 # Auto video editor prompt 17 effects
 
-Version 1. Kind: reference. Source: /mnt/project-files/Auto video editor prompt 17 effects.pdf (whole document).
+Version 1. Kind: reference. Source: library/files/Auto video editor prompt 17 effects.pdf (whole document).
 
 Auto video editor prompt: 17 effects
 How to use it

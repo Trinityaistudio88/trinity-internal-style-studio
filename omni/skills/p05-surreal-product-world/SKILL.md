@@ -5,7 +5,7 @@ description: "Launches, seasonal campaigns, scroll stoppers"
 
 # P05 Surreal product world
 
-Version 1. Kind: reference. Source: /mnt/project-files/Trinity Style Library.xlsx (Recipes!row 6).
+Version 1. Kind: reference. Source: library/files/Trinity Style Library.xlsx (Recipes!row 6).
 
 ## Procedure
 

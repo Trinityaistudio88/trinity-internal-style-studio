@@ -5,18 +5,24 @@ import { readFileSync, existsSync, createReadStream, statSync } from 'node:fs'
 import { join, extname } from 'node:path'
 import { Store, type Row } from './db.ts'
 import { seedProviders, resume, verify } from './governance.ts'
-import { atlas, ingest, load, restoreSkills, search, setState } from './skills.ts'
-import { interpret } from './director.ts'
+import { atlas, ingestBundled, library, load, references, restoreSkills, search, setState } from './skills.ts'
+import { chooseStyle, interpret } from './director.ts'
+import { listImages, resolveImages, uploadClip, uploadImage, USES } from './images.ts'
 import { enqueue, requeue } from './queue.ts'
 import { efficiency, manifest } from './manifest.ts'
 import { csv, importCalendar } from './calendar.ts'
-import { approve, batchHash, checkSigned, LiveGhl, runApproved, schedule, syncAccounts, verifyPublished, type Pub } from './publishing.ts'
+import { approve, batchHash, checkSigned, LiveGhl, runApproved, publishingStopped, schedule, syncAccounts, verifyPublished, type Pub } from './publishing.ts'
 import { certify } from './sentinel.ts'
+import { seedBrand } from './brand.ts'
+import { autopilotView, batch, emergencyStop, loadProgram, moveEntry, originality, seedBrain, series, setControl, editEntry } from './brain.ts'
+import { COVERS } from './covers.ts'
 import { TIMEZONE } from './policy.ts'
 import { addMetrics, insights } from './learning.ts'
 import { certification, recover, saveToLibrary, supplyImage, verifyStorage } from './operations.ts'
 import { route } from './governance.ts'
 import { askChange, currentBatch, pieces, planMonth } from './month.ts'
+// Small samples of the owner's thumbnail styles. They show the founder, so they are only given to a signed-in page.
+const covers = () => COVERS.map((c) => { const f = join(import.meta.dirname, `../library/brand/covers/${c.code}.webp`); return { code: c.code, name: c.name, needs: c.needs ?? null, image: existsSync(f) ? 'data:image/webp;base64,' + readFileSync(f).toString('base64') : null } })
 const obj = (p: Row, required: string[] = []) => ({ type: 'object', properties: p, required, additionalProperties: false }), str = { type: 'string' }, FORMAT = { type: 'string', enum: ['reel', 'carousel', 'static', 'ad', 'branding', 'product', 'website', 'website3d'] }
 type Tool = { description: string; input: Row; run: (s: Store, a: Row) => unknown; owner?: boolean }
 // The MCP surface has no approval tool on purpose: a model can prepare a batch but only the owner can approve it.
@@ -25,7 +31,8 @@ export const TOOLS: Record<string, Tool> = {
   search_skills: { description: 'Find creative skills by plain words. Returns names and reasons only.', input: obj({ query: str, format: FORMAT, limit: { type: 'integer', minimum: 1, maximum: 20 } }, ['query']), run: (s, a) => search(s, a.query, { format: a.format, limit: a.limit ?? 5 }) },
   load_skill: { description: 'Load one skill. Level 1 card, 2 instructions, 3 full source, 4 references. Start with 2.', input: obj({ id: str, level: { type: 'integer', minimum: 1, maximum: 4 } }, ['id']), run: (s, a) => load(s, a.id, a.level ?? 2) },
   plan_request: { description: 'Show how a plain instruction would be understood, without starting work.', input: obj({ instruction: str }, ['instruction']), run: (_s, a) => interpret(a.instruction) },
-  create_production: { description: 'Start producing a deliverable from one plain instruction. Safe to repeat: the same request returns the same job.', input: obj({ instruction: str, format: FORMAT, platforms: { type: 'array', items: str }, mode: { type: 'string', enum: ['EFFICIENT', 'SMART', 'FLAGSHIP'] }, publishAt: str, seconds: { type: 'integer', minimum: 5, maximum: 60 }, slides: { type: 'integer', minimum: 2, maximum: 10 } }, ['instruction']), run: (s, a) => enqueue(s, 'produce', a) },
+  create_production: { description: 'Start producing a deliverable from one plain instruction. Safe to repeat: the same request returns the same job.', input: obj({ instruction: str, format: FORMAT, platforms: { type: 'array', items: str }, mode: { type: 'string', enum: ['EFFICIENT', 'SMART', 'FLAGSHIP'] }, publishAt: str, seconds: { type: 'integer', minimum: 5, maximum: 60 }, slides: { type: 'integer', minimum: 2, maximum: 10 }, style: { type: 'string', description: 'Optional style code such as ST12 or P04, or a skill id' }, images: { type: 'array', description: 'Pictures already uploaded by the owner: { id, use: show | logo | inspire, note }', items: obj({ id: str, use: { type: 'string', enum: [...USES] }, note: str }, ['id', 'use']) } }, ['instruction']), run: (s, a) => { const f = interpret(a.instruction, a.format ? { format: a.format } : {}).format; resolveImages(s, a.images, f); if (a.style) chooseStyle(s, '', f, a.style); return enqueue(s, 'produce', a) } },
+  list_images: { description: 'Pictures the owner has uploaded, newest first, with the id to use in create_production.', input: obj({}), run: (s) => listImages(s) },
   get_job: { description: 'Status, output and error of one job.', input: obj({ id: str }, ['id']), run: (s, a) => s.get('select id,type,status,attempts,error,output,campaign_id,updated_at from production_jobs where id=?', a.id) ?? { error: 'not found' } },
   list_calendar: { description: 'Planned publications in date order.', input: obj({ from: str, to: str }), run: (s, a) => s.all('select id,publish_at,topic,format,platforms,status,campaign_id from content_calendar where publish_at>=? and publish_at<=? order by publish_at limit 200', a.from ?? '', a.to ?? '9999') },
   get_quality_report: { description: 'Gate result and reviews for a campaign.', input: obj({ campaign: str }, ['campaign']), run: (s, a) => { const c = s.all("select distinct checksum from asset_versions where campaign_id=? and kind in ('video','slide','site','image') and invalidated=0", a.campaign).map((r) => r.checksum as string); return { gate: certify(s, c), reviews: s.all(`select unit,stage,score,findings,reviewer from quality_reviews where asset_checksum in (${c.map(() => '?').join(',') || "''"})`, ...c) } } },
@@ -61,24 +68,44 @@ export function gateway(s: Store, o: Opt) {
     'GET /api/skills': { run: (_a, u) => u.searchParams.get('q') ? search(s, u.searchParams.get('q')!, { limit: 20 }) : atlas(s) },
     'GET /api/jobs': { run: () => s.all('select id,type,status,attempts,error,campaign_id,created_at,updated_at from production_jobs order by created_at desc limit 100') },
     'GET /api/assets': { run: () => s.all('select id,asset_key,kind,provider,width,height,quality_status,approval_status,checksum,version from asset_versions order by created_at desc limit 200') },
-    'GET /api/calendar': { run: () => s.all('select * from content_calendar order by publish_at limit 400') },
+    'GET /api/calendar': { run: () => s.all('select * from content_calendar where status<>\'REMOVED\' order by publish_at limit 400') },
     'GET /api/publications': { run: () => s.all('select id,platform,publish_at,status,error,caption,provider_post_id from publication_jobs order by publish_at desc limit 200') },
     'GET /api/reviews': { run: () => s.all('select asset_checksum,unit,stage,score,findings,reviewer,created_at from quality_reviews order by created_at desc limit 200') },
     'GET /api/batches': { run: () => s.all("select id,campaign_id,output from production_jobs where type='prepare' and status='done' order by created_at desc limit 200").filter((j) => currentBatch(s, j.campaign_id)?.batch === JSON.parse(j.output).batch).map((j) => { const o = JSON.parse(j.output); return { job: j.id, campaign: j.campaign_id, ...o, approved: !!s.get("select id from owner_approvals where batch_hash=? and decision='approved'", o.batch), sent: s.get('select count(*) n from publication_jobs where batch_hash=?', o.batch)!.n } }) },
     'POST /api/accounts/sync': { run: () => syncAccounts(s, ghl()) },
     'POST /api/publications/run': { run: () => runApproved(s, ghl()) },
-    'POST /api/jobs': { run: (a) => { check(TOOLS.create_production.input, a); return enqueue(s, 'produce', a) } },
+    'POST /api/jobs': { run: (a) => { check(TOOLS.create_production.input, a); return TOOLS.create_production.run(s, a) } },
     'POST /api/calendar/import': { run: (a) => importCalendar(s, String(a.source ?? 'upload'), a.csv ? csv(a.csv) : a.rows ?? []) },
     'POST /api/month': { run: (a) => planMonth(s, a) },
     'GET /api/pieces': { run: () => pieces(s) },
     'GET /api/piece': { run: (_a, u) => pieces(s, u.searchParams.get('id') ?? '-')[0] ?? null },
-    'POST /api/ingest': { run: () => { if (!o.drop) throw new Bad(409, 'no library folder configured'); return ingest(s, [o.drop]) } },
+    'POST /api/ingest': { run: () => ingestBundled(s, o.drop) },
+    'GET /api/library': { run: () => library(s) },
+    'GET /api/references': { run: () => references(s) },
+    'GET /api/images': { run: () => listImages(s) },
     'POST /api/publications/preview': { run: (a) => ({ batch: batchHash(a.publications) }) },
-    'POST /api/publications/schedule': { run: (a) => schedule(s, ghl(), a.campaign, a.publications, { draft: !!a.draft, userId: a.userId }) },
+    'POST /api/publications/schedule': { run: (a) => { if (publishingStopped(s)) throw new Bad(409, 'Posting is stopped. Turn it on in Autopilot first.'); return schedule(s, ghl(), a.campaign, a.publications, { draft: !!a.draft, userId: a.userId }) } },
     'POST /api/publications/verify': { run: () => verifyPublished(s, ghl()) },
+    'GET /api/autopilot': { run: () => autopilotView(s) },
+    'GET /api/series': { run: () => series(s) },
+    'GET /api/radar': { run: () => s.all('select * from innovation_items order by found_at desc limit 60') },
+    'GET /api/products': { run: () => s.all('select * from commercial_products order by name') },
+    'POST /api/originality': { run: (a) => originality(s, { topic: String(a.topic ?? ''), hook: a.hook, prompt: a.prompt }) },
+    // Anyone holding the service key may stop the studio. Only the owner may start it again.
+    'POST /api/stop': { run: () => emergencyStop(s) },
+    'POST /api/autopilot': { owner: true, run: (a) => setControl(s, a) },
+    'POST /api/program': { owner: true, run: (a) => loadProgram(s, String(a.start ?? '')) },
+    'POST /api/calendar/edit': { owner: true, run: (a) => editEntry(s, a) },
+    'GET /api/covers': { run: () => covers() },
+    'POST /api/batch': { owner: true, run: (a) => batch(s, a.days) },
+    'POST /api/calendar/move': { owner: true, run: (a) => moveEntry(s, a.id, String(a.date ?? '')) },
+    'POST /api/calendar/images': { owner: true, run: (a) => { const r = s.get("select * from content_calendar where id=? and status='PLANNED'", a.id); if (!r) throw new Bad(409, 'This piece is already being made'); const own = resolveImages(s, a.images, r.format).map((x) => ({ id: x.asset, use: x.use, note: x.note })); s.run('update content_calendar set raw=? where id=?', { ...JSON.parse(r.raw), Images: own }, a.id); return { images: own.length } } },
+    'POST /api/radar/run': { owner: true, run: () => enqueue(s, 'radar', { asked: new Date().toISOString().slice(0, 13) }) },
+    'POST /api/products': { owner: true, run: (a) => { if (!['not described', 'planned', 'prototype', 'available'].includes(a.state)) throw new Bad(400, 'invalid state'); if (a.url && !/^https:\/\//.test(a.url)) throw new Bad(400, 'The link must start with https'); const list = (v: unknown) => (Array.isArray(v) ? v : []).map((x) => String(x).slice(0, 300)).slice(0, 20); return { changed: s.run('update commercial_products set state=?,claims=?,never=?,url=?,updated_at=? where id=?', a.state, list(a.claims), list(a.never), a.url || null, new Date().toISOString(), a.id) } } },
     // Owner-only actions. The service token that n8n holds is refused here.
     'POST /api/approvals': { owner: true, run: (a) => { const h = approve(s, a.publications, 'owner'); if (a.batch !== h) throw new Bad(409, 'The batch changed since you saw it'); return { batch: h } } },
-    'POST /api/pieces/change': { owner: true, run: (a) => askChange(s, a.campaign, a.note) },
+    'POST /api/images': { owner: true, run: (a) => (/\.(mp4|mov|m4v)$/i.test(String(a.name)) ? uploadClip : uploadImage)(s, o.data ?? 'data', a.name, a.base64) },
+    'POST /api/pieces/change': { owner: true, run: (a) => askChange(s, a.campaign, a.note, a.images) },
     'POST /api/assets/approve': { owner: true, run: (a) => ({ changed: s.run("update asset_versions set approval_status=? where id=? and quality_status='passed'", a.approve === false ? 'rejected' : 'approved', a.id) }) },
     'POST /api/skills/state': { owner: true, run: (a) => { setState(s, a.id, a.state, { ...a.evidence, approvedBy: 'owner' }); return { ok: true } } },
     'POST /api/jobs/supply': { owner: true, run: (a) => supplyImage(s, a.id, a.base64, o.data ?? 'data') },
@@ -86,7 +113,7 @@ export function gateway(s: Store, o: Opt) {
     'POST /api/providers/verify': { owner: true, run: (a) => { verify(s, a.provider, String(a.evidence ?? 'owner confirmed sign-in')); resume(s, a.provider); return { ok: true } } },
   }
   const send = (r: ServerResponse, code: number, v: unknown) => r.writeHead(code, { 'content-type': 'application/json' }).end(JSON.stringify(v ?? null))
-  const file = (r: ServerResponse, f: string) => { r.writeHead(200, { 'content-type': ({ '.mp4': 'video/mp4', '.png': 'image/png', '.html': 'text/plain' } as Row)[extname(f)] ?? 'application/octet-stream', 'content-length': statSync(f).size }); createReadStream(f).pipe(r) }
+  const file = (r: ServerResponse, f: string) => { r.writeHead(200, { 'content-type': ({ '.mp4': 'video/mp4', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.html': 'text/plain' } as Row)[extname(f)] ?? 'application/octet-stream', 'content-length': statSync(f).size }); createReadStream(f).pipe(r) }
   return createServer(async (q, r) => {
     for (const [k, v] of Object.entries({ 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-frame-options': 'SAMEORIGIN', 'cache-control': 'no-store', 'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; frame-ancestors 'self'" })) r.setHeader(k, v)
     try {
@@ -119,7 +146,10 @@ export function gateway(s: Store, o: Opt) {
 }
 if (import.meta.main) {
   const e = process.env, s = new Store(join(e.TRI_DATA ?? 'data', 'trinity.db')); seedProviders(s)
-  const saved = join(import.meta.dirname, '../skills')
-  if (!s.get('select id from skills limit 1') && existsSync(saved)) console.log('skills restored:', restoreSkills(s, saved))
+  seedBrain(s)
+  try { const r = ingestBundled(s, e.TRI_LIBRARY); console.log(`library: ${r.files} files, ${r.newSkills} new, ${r.updated} updated`) } catch (x: any) { console.error('library was not read: ' + x.message) }
+  // The saved skills are only the fallback when the original files are not in this copy.
+  const saved = join(import.meta.dirname, '../skills'); if (!s.get('select id from skills limit 1') && existsSync(saved)) console.log('skills restored:', restoreSkills(s, saved))
+  await seedBrand(s, join(e.TRI_DATA ?? 'data', 'media')).catch((x) => console.error('brand pictures were not read: ' + x.message))
   gateway(s, { service: e.TRI_SERVICE_TOKEN ?? '', owner: e.TRI_OWNER_TOKEN ?? '', ghl: e.GHL_TOKEN && e.GHL_LOCATION_ID ? [e.GHL_TOKEN, e.GHL_LOCATION_ID] : null, web: join(import.meta.dirname, '../web'), drop: e.TRI_LIBRARY, mediaSecret: e.TRI_MEDIA_SECRET, data: e.TRI_DATA ?? 'data' }).listen(Number(e.PORT ?? 8787), e.HOST ?? '127.0.0.1', () => console.log('gateway ready'))
 }

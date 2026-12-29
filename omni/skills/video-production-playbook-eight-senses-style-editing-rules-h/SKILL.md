@@ -5,7 +5,7 @@ description: "## Editing rules: hook, pacing, text, sound The first frame must a
 
 # Video production playbook: Eight Senses style: Editing rules: hook, pacing, text, sound
 
-Version 1. Kind: reference. Source: /mnt/project-files/Trinity AI video playbook.md (section "Editing rules: hook, pacing, text, sound").
+Version 1. Kind: reference. Source: library/files/Trinity AI video playbook.md (section "Editing rules: hook, pacing, text, sound").
 
 ## Editing rules: hook, pacing, text, sound
 

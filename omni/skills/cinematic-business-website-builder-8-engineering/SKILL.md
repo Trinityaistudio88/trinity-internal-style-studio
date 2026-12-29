@@ -5,7 +5,7 @@ description: "## 8. Engineering - Static site, no framework needed: `index.html`
 
 # Cinematic business website builder: 8. Engineering
 
-Version 1. Kind: reference. Source: /mnt/project-files/Cinematic business website prompt (1).md (section "8. Engineering").
+Version 1. Kind: reference. Source: library/files/Cinematic business website prompt.md (section "8. Engineering").
 
 ## 8. Engineering
 

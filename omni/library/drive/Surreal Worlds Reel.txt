@@ -1,7 +1,42 @@
-ST23 - SURREAL WORLDS REEL
-Condensed from the owner's Google Drive file 1AqaErIxTS1J0FQ_FYT18kvlZFTZI8Xul. The full text replaces this card at the first Drive sync.
-Use for: fashion, jewelry, beauty, events and imagination pieces. 9:16, about 9 seconds. Needs a real 9 to 12 s clip of a person on a plain wall and written permission.
-Method: five background stills without people, one family of floating objects, cut out the person, approve one frame, render.
-Look: painterly dream landscapes, soft cinematic light, empty center, warm ivory and near-black with orange accents. A small window shows the raw clip.
-Motion: a new world about every 1.8 s on the beat, slow zoom, objects drift at different speeds, words orbit behind the head and never cross the face. The last world holds with the keyword.
-Label as AI-edited. Never use a dream background to show a real property, job or product result. Borrow the structure only, never the source's words, people, footage or artwork. Use real work only, label AI visuals and renders, invent no numbers, reviews or results. Words, cards, interface pieces and the logo are code layers so spelling is exact.
+ST23 - SURREAL WORLDS REEL (one person, five dream backgrounds, words orbiting), about 9 s, 9:16
+Technique source: https://www.instagram.com/reels/DhVc0PMOy39/ (@eightsenses.media). Borrow the structure only.
+Never reuse their person, footage, backgrounds or comment. Rebuilt from sampled frames. Audio not reviewed.
+
+WHAT IT IS
+A fashion-style reel. One real clip of a person is cut out and placed in changing surreal worlds while the
+spoken words circle around them. Floating objects (fish, clouds, butterflies, columns) frame the screen.
+The small window shows the raw clip, so the change is obvious.
+
+HOW TO USE
+1. Film 9 to 12 s of the person against a plain wall, full or half body, even light.
+2. Pick 5 worlds and 3 floating objects from the lines below. Make the backgrounds as stills, no people.
+3. Cut the person out of the clip, place over each world, approve one frame, then render.
+4. Words, windows and timeline are code layers, so spelling is exact.
+
+BACKGROUND PROMPT
+"Vertical 9:16 surreal dreamlike landscape: [WORLD]. Cinematic soft light, depth, clear empty space in the
+center for a standing person. Painterly realism. No people, no text, no logos."
+
+LOOK (Trinity Ad)
+Warm ivory and near-black with orange #FF6A00 accents. One family of floating objects per reel. Logo small.
+Words orbit behind the head and never cross the face.
+
+MOTION
+A new world about every 1.8 s on the beat, slow zoom, objects drift at different speeds, final world holds
+with the CTA: DM "[KEYWORD]".
+
+USES (who | worlds | floating objects)
+Fashion boutique: marble ruins, desert dunes, cloud sea, rose garden, night city | petals
+Jewelry: moonlit water, gold hall, crystal cave | pearls
+Beauty salon: pink dawn sky, water garden, studio of mirrors | bubbles, butterflies
+Coffee brand: mountain of beans, latte sea, sunrise terrace | cups, beans
+Interior designer: the same person in five dream rooms | chairs, lamps
+Real estate (imagination only): life by the sea, forest house, sky terrace | keys
+Plumbing: underwater kitchen, pipe jungle, spotless spa bathroom | drops, copper fittings
+Fitness: summit, track at dawn, neon gym | weights
+Music or event promo: stage in the clouds, neon street | notes, lights
+Photo version: one portrait, five posters.
+
+RULES
+Written permission from the person. Label as AI-edited. Never use a dream background to show a real
+property, finished job or actual product result.

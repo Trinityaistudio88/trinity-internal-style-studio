@@ -1,15 +1,15 @@
 {
   "id": "st8-niche-pitch-reel",
   "name": "ST8 Niche Pitch Reel",
-  "description": "pitching a service to one niche with a presenter, giant words and floating cards. 9:16, about 22 seconds.",
-  "category": "B",
+  "description": "NICHE PITCH REEL (presenter + giant words + floating cards), about 22 s, 9:16",
+  "category": "F",
   "subcategory": null,
-  "purpose": "pitching a service to one niche with a presenter, giant words and floating cards. 9:16, about 22 seconds.",
+  "purpose": "NICHE PITCH REEL (presenter + giant words + floating cards), about 22 s, 9:16",
   "formats": [
     "reel",
     "carousel"
   ],
-  "recommended": "pitching a service to one niche with a presenter, giant words and floating cards. 9:16, about 22 seconds.",
+  "recommended": "NICHE PITCH REEL (presenter + giant words + floating cards), about 22 s, 9:16",
   "inappropriate": "Not stated in the source.",
   "inputs": {
     "required": [],
@@ -30,7 +30,7 @@
   "dependencies": [],
   "source": {
     "document": "library/drive/Niche Pitch Reel.txt",
-    "checksum": "60457b191a0309e2670ec66bcee6e716c0c0f65e9b1015d9eb21b5802984a223",
+    "checksum": "97978db198a0fbad188cbd0b5336f91814dcca1ac6f86d111da612f2048b4bf5",
     "locator": "Drive style file"
   },
   "procedure": [],

@@ -1,19 +1,17 @@
 {
   "id": "st18-recap-slide",
   "name": "ST18 Recap Slide",
-  "description": "Last-slide summary grid. Numbered thumbnails of every slide and source work",
+  "description": "final slide",
   "category": "C",
   "subcategory": null,
-  "purpose": "Last-slide summary grid. Numbered thumbnails of every slide and source work",
+  "purpose": "final slide",
   "formats": [
     "carousel"
   ],
-  "recommended": "Last-slide summary grid. Numbered thumbnails of every slide and source work",
+  "recommended": "final slide",
   "inappropriate": "Not stated in the source.",
   "inputs": {
-    "required": [
-      "Full prompt file in Google Drive"
-    ],
+    "required": [],
     "optional": []
   },
   "outputs": [
@@ -25,15 +23,13 @@
     "chrome",
     "ffmpeg"
   ],
-  "references": [
-    "Full prompt file in Google Drive"
-  ],
+  "references": [],
   "constraints": [],
   "dependencies": [],
   "source": {
-    "document": "/mnt/project-files/Trinity Style Library.xlsx",
-    "checksum": "1ae9e4d05591cd2ec8aef1a8747263a2159161dc873830969431004bd11a4cff",
-    "locator": "Styles!row 15"
+    "document": "library/drive/final slide.txt",
+    "checksum": "d7a97d297a7599667d0242c11cae9296a392cbaf7891b361e6fa1c85e7d033b5",
+    "locator": "Drive style file"
   },
   "procedure": [],
   "checks": [
@@ -57,5 +53,5 @@
   "limitations": [
     "Reference technique. No production run has verified it."
   ],
-  "version": 1
+  "version": 2
 }

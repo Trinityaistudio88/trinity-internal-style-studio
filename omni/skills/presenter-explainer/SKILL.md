@@ -5,7 +5,7 @@ description: "# Presenter Explainer Feel: clear, warm, information-first talking
 
 # Presenter Explainer
 
-Version 1. Kind: reference. Source: /mnt/project-files/reel-studio.skill (reel-studio/references/presenter-explainer.md).
+Version 1. Kind: reference. Source: library/files/reel-studio.skill (reel-studio/references/presenter-explainer.md).
 
 # Presenter Explainer
 

@@ -5,7 +5,7 @@ description: "## Video formats: when to use each and how to build it Use F1 to s
 
 # Video production playbook: Eight Senses style: Video formats: when to use each and how to build it
 
-Version 1. Kind: reference. Source: /mnt/project-files/Trinity AI video playbook.md (section "Video formats: when to use each and how to build it").
+Version 1. Kind: reference. Source: library/files/Trinity AI video playbook.md (section "Video formats: when to use each and how to build it").
 
 ## Video formats: when to use each and how to build it
 

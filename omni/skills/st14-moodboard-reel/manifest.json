@@ -1,14 +1,14 @@
 {
   "id": "st14-moodboard-reel",
   "name": "ST14 Moodboard Reel",
-  "description": "launching or presenting a brand mood with nine separate images that arrive card by card.",
+  "description": "Moodboard Reel",
   "category": "F",
   "subcategory": null,
-  "purpose": "launching or presenting a brand mood with nine separate images that arrive card by card.",
+  "purpose": "Moodboard Reel",
   "formats": [
     "reel"
   ],
-  "recommended": "launching or presenting a brand mood with nine separate images that arrive card by card.",
+  "recommended": "Moodboard Reel",
   "inappropriate": "Not stated in the source.",
   "inputs": {
     "required": [],
@@ -28,7 +28,7 @@
   "dependencies": [],
   "source": {
     "document": "library/drive/Moodboard Reel.txt",
-    "checksum": "ab8ae22cbb342c62677cdfbfe1376342aee1e0af5635cb66115418278f5753d7",
+    "checksum": "ef6fad4b57b73682a46a614ba4c079bfc3bb56f11f606a9a7a3611c2f03e5b96",
     "locator": "Drive style file"
   },
   "procedure": [],

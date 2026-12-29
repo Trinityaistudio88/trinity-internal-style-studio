@@ -5,7 +5,7 @@ description: "## 5. Page structure 1. Header: logo, 3-4 links, one main action. 
 
 # Cinematic business website builder: 5. Page structure
 
-Version 1. Kind: reference. Source: /mnt/project-files/Cinematic business website prompt (1).md (section "5. Page structure").
+Version 1. Kind: reference. Source: library/files/Cinematic business website prompt.md (section "5. Page structure").
 
 ## 5. Page structure
 

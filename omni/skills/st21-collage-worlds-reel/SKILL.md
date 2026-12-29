@@ -1,19 +1,52 @@
 ---
 name: st21-collage-worlds-reel
-description: "moods, places, eras and one product in several worlds. 9:16, about 18 seconds, 4 to 6 worlds."
+description: "A fixed headline over a dim cinematic backdrop. Tall scene cards slide sideways like a gallery. Each card is a little world made of layered paper cut-outs that move at different depths."
 ---
 
 # ST21 Collage Worlds Reel
 
 Version 2. Kind: reference. Source: library/drive/Collage Worlds Reel.txt (Drive style file).
 
-ST21 - COLLAGE WORLDS REEL
-Condensed from the owner's Google Drive file 1YUHXw6qK89oHJo0RTlimfuij_b9CLVKH. The full text replaces this card at the first Drive sync.
-Use for: moods, places, eras and one product in several worlds. 9:16, about 18 seconds, 4 to 6 worlds.
-Look: fixed headline over a dim cinematic backdrop. Tall 2:3 cards slide sideways like a gallery. Each card is an editorial paper collage with white cut edges, layered foreground, middle and sky, film grain and one hero element.
-Method: one still per world, approve all, split each into back, middle and front layers, animate in code.
-Timing: 0-1 headline. 1-16 cards glide left about 3 s per world, center card largest, parallax plus one small action per card. 16-18 the message box types the keyword.
-A scene is a mood, never proof of a real property, job or venue. Borrow the structure only, never the source's words, people, footage or artwork. Use real work only, label AI visuals and renders, invent no numbers, reviews or results. Words, cards, interface pieces and the logo are code layers so spelling is exact.
+ST21 - COLLAGE WORLDS REEL (moving scene cards, editorial cut-out motion), about 18 s, 9:16
+Technique source: https://www.instagram.com/reels/Dhf4bNJvGwD/ (@eightsenses.media). Borrow the structure only.
+Never reuse their scenes, words or comment. Rebuilt from sampled frames. Audio was not reviewed.
+
+WHAT IT IS
+A fixed headline over a dim cinematic backdrop. Tall scene cards slide sideways like a gallery. Each card
+is a little world made of layered paper cut-outs that move at different depths.
+
+HOW TO USE
+1. Pick a theme line below and 4 to 6 worlds.
+2. Make one still per world with the SCENE PROMPT. Approve all stills first.
+3. Split each still into back, middle and front layers, then animate the layers in code.
+4. Add headline, comment bubble, progress bar and message box as code layers.
+
+SCENE PROMPT
+"Vertical 2:3 editorial paper-collage scene: [PLACE OR ROOM], [ERA OR MOOD]. Cut-out people and objects
+with thin white paper edges, layered foreground, middle and sky, warm film grain, rich light, one hero
+element: [HERO]. Palette leans ivory, near-black and orange #FF6A00. No text, no logos, no real people."
+
+MOTION
+0-1 s headline and backdrop. 1-16 s cards glide left, the center card is largest, layers drift with
+parallax, one small action per card (steam, birds, car, curtain). About 3 s per world.
+16-18 s message box types, DM "[KEYWORD]".
+
+USES (theme | worlds)
+Trinity Ad: one product, four worlds | street market, grand hotel, beach, night city
+Real estate: life in this neighborhood | morning cafe, park, home office, rooftop dinner
+Interior design: one room, four moods | Mediterranean, Japandi, Parisian, modern dark
+Plumbing: what hides behind your walls | kitchen, bathroom, boiler room, garden line
+Travel or hotel: where will you wake up | one destination per card
+Restaurant: from farm to plate | farm, market, kitchen, table
+Fashion or beauty: one look through the decades | 1960s, 1980s, 2000s, today
+Coffee or food brand: a day with the product | dawn, desk, picnic, late night
+Schools or coaches: your next five years | study, first job, own business, freedom
+Events: what the night looks like | arrival, stage, tables, after party
+Image-only version: each card becomes a carousel slide or a poster series.
+
+RULES
+Label the visuals as AI or illustration. A scene is a mood, never proof: do not present it as the real
+property, finished job or venue.
 
 ## Do not use for
 

@@ -5,7 +5,7 @@ description: "Use when asked for a Trinity or client reel, carousel, post or pos
 
 # trinity-content-studio
 
-Version 1. Kind: reference. Source: /mnt/project-files/trinity-content-studio.skill (trinity-content-studio/SKILL.md).
+Version 1. Kind: reference. Source: library/files/trinity-content-studio.skill (trinity-content-studio/SKILL.md).
 
 # Trinity content studio
 

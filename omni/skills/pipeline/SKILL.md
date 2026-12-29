@@ -5,7 +5,7 @@ description: "# Pipeline Stack: Remotion (composition, motion), FFmpeg (cuts, au
 
 # Pipeline
 
-Version 1. Kind: reference. Source: /mnt/project-files/reel-studio.skill (reel-studio/references/pipeline.md).
+Version 1. Kind: reference. Source: library/files/reel-studio.skill (reel-studio/references/pipeline.md).
 
 # Pipeline
 

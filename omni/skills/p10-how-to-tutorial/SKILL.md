@@ -5,7 +5,7 @@ description: "Workflows, tool guides, lead magnets"
 
 # P10 How-to tutorial
 
-Version 1. Kind: reference. Source: /mnt/project-files/Trinity Style Library.xlsx (Recipes!row 11).
+Version 1. Kind: reference. Source: library/files/Trinity Style Library.xlsx (Recipes!row 11).
 
 ## Procedure
 

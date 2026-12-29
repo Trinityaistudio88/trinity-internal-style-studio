@@ -5,7 +5,7 @@ description: "Selling web design; showing a client site"
 
 # P01 Website showcase board
 
-Version 1. Kind: reference. Source: /mnt/project-files/Trinity Style Library.xlsx (Recipes!row 2).
+Version 1. Kind: reference. Source: library/files/Trinity Style Library.xlsx (Recipes!row 2).
 
 ## Procedure
 

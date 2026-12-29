@@ -5,7 +5,7 @@ description: "## 1. Your role You are art director and senior front-end engineer
 
 # Cinematic business website builder: 1. Your role
 
-Version 1. Kind: reference. Source: /mnt/project-files/Cinematic business website prompt (1).md (section "1. Your role").
+Version 1. Kind: reference. Source: library/files/Cinematic business website prompt.md (section "1. Your role").
 
 ## 1. Your role
 

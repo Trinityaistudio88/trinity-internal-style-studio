@@ -1,20 +1,22 @@
 {
   "id": "st15-redesign-animated-cover",
   "name": "ST15 Redesign Animated Cover",
-  "description": "an animated cover that shows many redesigned products at once. 1080x1350 and 1080x1920, 8 second seamless loop, silent, plus a still PNG.",
-  "category": "D",
+  "description": "carrousel Reel Video",
+  "category": "B",
   "subcategory": null,
-  "purpose": "an animated cover that shows many redesigned products at once. 1080x1350 and 1080x1920, 8 second seamless loop, silent, plus a still PNG.",
+  "purpose": "carrousel Reel Video",
   "formats": [
+    "reel",
     "static"
   ],
-  "recommended": "an animated cover that shows many redesigned products at once. 1080x1350 and 1080x1920, 8 second seamless loop, silent, plus a still PNG.",
+  "recommended": "carrousel Reel Video",
   "inappropriate": "Not stated in the source.",
   "inputs": {
     "required": [],
     "optional": []
   },
   "outputs": [
+    "reel",
     "static"
   ],
   "tools": [
@@ -28,7 +30,7 @@
   "dependencies": [],
   "source": {
     "document": "library/drive/carrousel Reel Video.txt",
-    "checksum": "34c86d54fadd87e337c858a70dbe9e79a5076a13354538b154281b370fec6e15",
+    "checksum": "87671be7ee253952fe3b4f4957e8af80018af14f7ab247e0c120a16662ede8fb",
     "locator": "Drive style file"
   },
   "procedure": [],
@@ -46,7 +48,7 @@
   ],
   "kind": "reference",
   "examples": {
-    "input": "Create a static using ST15 Redesign Animated Cover",
+    "input": "Create a reel using ST15 Redesign Animated Cover",
     "output": null
   },
   "last_verified": null,

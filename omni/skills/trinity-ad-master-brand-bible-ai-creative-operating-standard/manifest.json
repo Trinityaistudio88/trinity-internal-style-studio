@@ -1,0 +1,59 @@
+{
+  "id": "trinity-ad-master-brand-bible-ai-creative-operating-standard",
+  "name": "TRINITY AD: Master Brand Bible & AI Creative Operating Standard",
+  "description": "## Master Brand Bible & AI Creative Operating Standard **Version 1.0 · 29 December 2026 · Owner: Daniela Wild · Internal creative guidance** > NOTHING EXTRAORDINARY DESERVES TO BE INVISIBLE. > > ORDINARY IS EXPENSIVE. Th",
+  "category": "H",
+  "subcategory": null,
+  "purpose": "## Master Brand Bible & AI Creative Operating Standard **Version 1.0 · 29 December 2026 · Owner: Daniela Wild · Internal creative guidance** > NOTHING EXTRAORDINARY DESERVES TO BE INVISIBLE. > > ORDINARY IS EXPENSIVE. Th",
+  "formats": [
+    "website",
+    "ad"
+  ],
+  "recommended": "## Master Brand Bible & AI Creative Operating Standard **Version 1.0 · 29 December 2026 · Owner: Daniela Wild · Internal creative guidance** > NOTHING EXTRAORDINARY DESERVES TO BE INVISIBLE. > > ORDINARY IS EXPENSIVE. Th",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "website",
+    "ad"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/TRINITY-AD-MASTER-BRAND-BIBLE.md",
+    "checksum": "fa4e90aee849332e28a6f52e1a575933d0938beb91dc81b352235c697068a3f6",
+    "locator": "section \"Master Brand Bible & AI Creative Operating Standard\""
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a website using TRINITY AD: Master Brand Bible & AI Creative Operating Standard",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

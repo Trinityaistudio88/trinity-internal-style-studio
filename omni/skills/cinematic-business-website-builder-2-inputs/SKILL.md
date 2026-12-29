@@ -5,7 +5,7 @@ description: "## 2. Inputs Required: photos, logo, brand colours. Optional: busi
 
 # Cinematic business website builder: 2. Inputs
 
-Version 1. Kind: reference. Source: /mnt/project-files/Cinematic business website prompt (1).md (section "2. Inputs").
+Version 1. Kind: reference. Source: library/files/Cinematic business website prompt.md (section "2. Inputs").
 
 ## 2. Inputs
 

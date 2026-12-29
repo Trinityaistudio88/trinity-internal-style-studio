@@ -5,7 +5,7 @@ description: "## Brief template and quality checklist Copy, fill and send with t
 
 # Video production playbook: Eight Senses style: Brief template and quality checklist
 
-Version 1. Kind: reference. Source: /mnt/project-files/Trinity AI video playbook.md (section "Brief template and quality checklist").
+Version 1. Kind: reference. Source: library/files/Trinity AI video playbook.md (section "Brief template and quality checklist").
 
 ## Brief template and quality checklist
 

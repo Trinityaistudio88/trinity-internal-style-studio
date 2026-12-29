@@ -5,7 +5,7 @@ description: "Automatic websites and ad reels playbook Dec 29, 2026 · Daniela W
 
 # Automatic websites and ad reels playbook
 
-Version 1. Kind: reference. Source: /mnt/project-files/Automatic websites and ad reels playbook.pdf (whole document).
+Version 1. Kind: reference. Source: library/files/Automatic websites and ad reels playbook.pdf (whole document).
 
 Automatic websites and ad reels playbook
  Dec 29, 2026 · Daniela

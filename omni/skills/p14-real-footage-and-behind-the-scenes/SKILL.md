@@ -5,7 +5,7 @@ description: "Founder story, selling, humor, setup vs shot"
 
 # P14 Real footage and behind the scenes
 
-Version 1. Kind: reference. Source: /mnt/project-files/Trinity Style Library.xlsx (Recipes!row 15).
+Version 1. Kind: reference. Source: library/files/Trinity Style Library.xlsx (Recipes!row 15).
 
 ## Procedure
 

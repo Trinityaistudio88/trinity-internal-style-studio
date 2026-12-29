@@ -27,10 +27,10 @@ const pub = (sum: string, o: Partial<Pub> = {}): Pub => ({ platform: 'instagram'
 const ghl = (o: { fail?: number; state?: any } = {}) => { const sent: any[] = []; return { sent, accounts: async () => [{ id: 'acc1', platform: 'instagram', name: 'IG' }], create: async (b: any) => { sent.push(b); if (o.fail) throw Object.assign(new Error('answered ' + o.fail), { status: o.fail, ambiguous: o.fail >= 500 }); return { id: 'post' + sent.length } }, get: async () => o.state ?? { status: 'scheduled' } } }
 
 test('DEPLOY-01, EFF-A, MP-01: finds one skill among many and loads only what is asked', { skip: !existsSync(LIB) && 'the private style library is not in this copy' }, () => {
-  const s = store(), r = ingest(s, [LIB]); assert.equal(r.newSkills, 18)
-  const h = search(s, 'plumber list of services portfolio', { limit: 3 }); assert.equal(h[0].name, 'ST20 SHOWCASE MENU REEL')
+  const s = store(), r = ingest(s, [LIB]); assert.equal(r.newSkills, 21)
+  const h = search(s, 'plumber list of services portfolio', { limit: 3 }); assert.match(h[0].name, /^ST20 SHOWCASE MENU REEL/)
   const size = (l: 1 | 2 | 3) => JSON.stringify(load(s, h[0].id, l)).length; assert.ok(size(1) < size(2) && size(2) < size(3))
-  assert.equal(ingest(s, [LIB]).unchanged, 18)
+  assert.equal(ingest(s, [LIB]).unchanged, 21)
 })
 const SAVED = join(import.meta.dirname, '../skills')
 test('Vault: a new server gets the saved skills once, and the originals still update them', { skip: !(existsSync(SAVED) && existsSync(LIB)) && 'the private skills are not in this copy' }, () => {

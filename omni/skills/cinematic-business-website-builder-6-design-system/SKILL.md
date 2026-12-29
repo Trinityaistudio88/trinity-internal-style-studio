@@ -5,7 +5,7 @@ description: "## 6. Design system - Tokens from the brand colours: background, s
 
 # Cinematic business website builder: 6. Design system
 
-Version 1. Kind: reference. Source: /mnt/project-files/Cinematic business website prompt (1).md (section "6. Design system").
+Version 1. Kind: reference. Source: library/files/Cinematic business website prompt.md (section "6. Design system").
 
 ## 6. Design system
 

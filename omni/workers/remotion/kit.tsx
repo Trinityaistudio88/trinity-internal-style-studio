@@ -1,9 +1,11 @@
 import React from 'react'
 import { AbsoluteFill, Easing, continueRender, delayRender, interpolate, staticFile, useCurrentFrame } from 'remotion'
 export const C = { obsidian: '#0A0A0A', charcoal: '#1A1714', raised: '#26211C', ivory: '#F5EFE3', dim: '#A79F92', orange: '#E86A17', gold: '#C9A24B' }
-export const serif = 'TriSerif', sans = 'TriSans'
+// Brand bible 1.0. C stays for the earlier Claude Skills film; new pieces use B and the headline face.
+export const B = { black: '#000000', graphite: '#161616', orange: '#FF6A00', white: '#F4F3EF', smoke: '#B3B3B3' }
+export const serif = 'TriSerif', sans = 'TriSans', head = 'TriHead'
 const wait = delayRender('fonts')
-Promise.all([new FontFace(serif, `url(${staticFile('instrument-serif-latin-400-normal.woff2')})`), new FontFace(serif, `url(${staticFile('instrument-serif-latin-400-italic.woff2')})`, { style: 'italic' }), new FontFace(sans, `url(${staticFile('inter-latin-wght-normal.woff2')})`, { weight: '100 900' })]
+Promise.all([new FontFace(serif, `url(${staticFile('instrument-serif-latin-400-normal.woff2')})`), new FontFace(serif, `url(${staticFile('instrument-serif-latin-400-italic.woff2')})`, { style: 'italic' }), new FontFace(head, `url(${staticFile('archivo-latin-800-normal.woff2')})`, { weight: '800' }), new FontFace(sans, `url(${staticFile('inter-latin-wght-normal.woff2')})`, { weight: '100 900' })]
   .map((f) => f.load().then((x) => document.fonts.add(x)))).then(() => continueRender(wait))
 export const out = Easing.bezier(0.16, 1, 0.3, 1), inOut = Easing.bezier(0.7, 0, 0.2, 1)
 export const tw = (f: number, a: number, b: number, x: number, y: number, easing = out) => interpolate(f, [a, b], [x, y], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing })

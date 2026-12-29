@@ -29,7 +29,7 @@
   "constraints": [],
   "dependencies": [],
   "source": {
-    "document": "/mnt/project-files/trinity-content-studio.skill",
+    "document": "library/files/trinity-content-studio.skill",
     "checksum": "9bc18a47b26cbd8435c1063909797f3e8637260cba59b7c2b96fb25136c76ceb",
     "locator": "trinity-content-studio/SKILL.md"
   },

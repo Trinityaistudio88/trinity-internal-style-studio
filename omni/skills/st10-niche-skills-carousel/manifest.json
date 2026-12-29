@@ -1,15 +1,15 @@
 {
   "id": "st10-niche-skills-carousel",
   "name": "ST10 Niche Skills Carousel",
-  "description": "a list carousel with many ideas for one niche. 7 slides, 1080x1440, 56 px safe margin.",
+  "description": "Trinity carousel prompts (1)",
   "category": "C",
   "subcategory": null,
-  "purpose": "a list carousel with many ideas for one niche. 7 slides, 1080x1440, 56 px safe margin.",
+  "purpose": "Trinity carousel prompts (1)",
   "formats": [
     "carousel",
     "static"
   ],
-  "recommended": "a list carousel with many ideas for one niche. 7 slides, 1080x1440, 56 px safe margin.",
+  "recommended": "Trinity carousel prompts (1)",
   "inappropriate": "Not stated in the source.",
   "inputs": {
     "required": [],
@@ -30,7 +30,7 @@
   "dependencies": [],
   "source": {
     "document": "library/drive/Trinity carousel prompts (1).md",
-    "checksum": "bb216c825c19e2a12131d9736cc6b648b9b5c0b860468d769976e4f573989b29",
+    "checksum": "c8a8b9d277500e25be47586c289f6dc974bc692660ea5ee05f79339d7a2854cc",
     "locator": "Drive style file"
   },
   "procedure": [],

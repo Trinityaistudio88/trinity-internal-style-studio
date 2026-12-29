@@ -1,0 +1,59 @@
+{
+  "id": "st30-mind-map-head-face",
+  "name": "ST30 MIND MAP HEAD (face)",
+  "description": "Thumbnail or cover. Warm white. Headline: \"{LEAD_IN}\" (serif), \"{GIANT_WORD}\" in orange, \"{LAST_WORD}\" in near-black. Below: my side profile drawn as a vintage engraved illustration (keep my real profile), top of the hea",
+  "category": "C",
+  "subcategory": null,
+  "purpose": "Thumbnail or cover. Warm white. Headline: \"{LEAD_IN}\" (serif), \"{GIANT_WORD}\" in orange, \"{LAST_WORD}\" in near-black. Below: my side profile drawn as a vintage engraved illustration (keep my real profile), top of the hea",
+  "formats": [
+    "carousel",
+    "static"
+  ],
+  "recommended": "Thumbnail or cover. Warm white. Headline: \"{LEAD_IN}\" (serif), \"{GIANT_WORD}\" in orange, \"{LAST_WORD}\" in near-black. Below: my side profile drawn as a vintage engraved illustration (keep my real profile), top of the hea",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "carousel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/Trinity Thumbnail Styles.txt",
+    "checksum": "ada4ce27d728be25979e349cbcd7210e133b1b600f38c19bcb055d18d68c6e15",
+    "locator": "style ST30"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a carousel using ST30 MIND MAP HEAD (face)",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

@@ -1,0 +1,67 @@
+{
+  "id": "trinity-ad-14-production-intelligence-and-credit-discipline",
+  "name": "TRINITY AD: 14 — Production intelligence and credit discipline",
+  "description": "## 14 — Production intelligence and credit discipline Interpret a simple request independently when enough information exists. Ask only for unresolved identity/source, legal, creative, budget or publishing decisions that",
+  "category": "F",
+  "subcategory": null,
+  "purpose": "## 14 — Production intelligence and credit discipline Interpret a simple request independently when enough information exists. Ask only for unresolved identity/source, legal, creative, budget or publishing decisions that",
+  "formats": [
+    "reel",
+    "carousel",
+    "website",
+    "static",
+    "ad",
+    "branding"
+  ],
+  "recommended": "## 14 — Production intelligence and credit discipline Interpret a simple request independently when enough information exists. Ask only for unresolved identity/source, legal, creative, budget or publishing decisions that",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "carousel",
+    "website",
+    "static",
+    "ad",
+    "branding"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/TRINITY-AD-MASTER-BRAND-BIBLE.md",
+    "checksum": "fa4e90aee849332e28a6f52e1a575933d0938beb91dc81b352235c697068a3f6",
+    "locator": "section \"14 — Production intelligence and credit discipline\""
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using TRINITY AD: 14 — Production intelligence and credit discipline",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

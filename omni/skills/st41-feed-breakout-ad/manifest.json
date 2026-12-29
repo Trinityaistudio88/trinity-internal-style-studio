@@ -1,0 +1,59 @@
+{
+  "id": "st41-feed-breakout-ad",
+  "name": "ST41 Feed Breakout Ad",
+  "description": "advertising that has to stop the scroll, products with movement, app and service ads, short loops of 5 seconds.",
+  "category": "H",
+  "subcategory": null,
+  "purpose": "advertising that has to stop the scroll, products with movement, app and service ads, short loops of 5 seconds.",
+  "formats": [
+    "static",
+    "ad"
+  ],
+  "recommended": "advertising that has to stop the scroll, products with movement, app and service ads, short loops of 5 seconds.",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "static",
+    "ad"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/ST41 Feed Breakout Ad.md",
+    "checksum": "76a7870ab169eef9848c4fc826f7b950f2bf71512930db4095005458545a34ea",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a static using ST41 Feed Breakout Ad",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

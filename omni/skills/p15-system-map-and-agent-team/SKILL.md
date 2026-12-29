@@ -5,7 +5,7 @@ description: "Showing AI agents or a business system"
 
 # P15 System map and agent team
 
-Version 1. Kind: reference. Source: /mnt/project-files/Trinity Style Library.xlsx (Recipes!row 16).
+Version 1. Kind: reference. Source: library/files/Trinity Style Library.xlsx (Recipes!row 16).
 
 ## Procedure
 

@@ -5,7 +5,7 @@ description: "## How to use this playbook Attach this file, your raw clip and yo
 
 # Video production playbook: Eight Senses style: How to use this playbook
 
-Version 1. Kind: reference. Source: /mnt/project-files/Trinity AI video playbook.md (section "How to use this playbook").
+Version 1. Kind: reference. Source: library/files/Trinity AI video playbook.md (section "How to use this playbook").
 
 ## How to use this playbook
 

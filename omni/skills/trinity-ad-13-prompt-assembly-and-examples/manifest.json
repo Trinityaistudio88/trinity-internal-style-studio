@@ -1,0 +1,61 @@
+{
+  "id": "trinity-ad-13-prompt-assembly-and-examples",
+  "name": "TRINITY AD: 13 — Prompt assembly and examples",
+  "description": "## 13 — Prompt assembly and examples Use a modular prompt, selecting only the relevant brand rules and references rather than pasting this entire document into every generation. Separate instructions for image/video gene",
+  "category": "F",
+  "subcategory": null,
+  "purpose": "## 13 — Prompt assembly and examples Use a modular prompt, selecting only the relevant brand rules and references rather than pasting this entire document into every generation. Separate instructions for image/video gene",
+  "formats": [
+    "reel",
+    "ad",
+    "product"
+  ],
+  "recommended": "## 13 — Prompt assembly and examples Use a modular prompt, selecting only the relevant brand rules and references rather than pasting this entire document into every generation. Separate instructions for image/video gene",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "ad",
+    "product"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/TRINITY-AD-MASTER-BRAND-BIBLE.md",
+    "checksum": "fa4e90aee849332e28a6f52e1a575933d0938beb91dc81b352235c697068a3f6",
+    "locator": "section \"13 — Prompt assembly and examples\""
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using TRINITY AD: 13 — Prompt assembly and examples",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

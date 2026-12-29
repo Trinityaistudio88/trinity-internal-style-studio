@@ -1,15 +1,15 @@
 {
   "id": "st25-bold-promise-type-reel",
   "name": "ST25 Bold Promise Type Reel",
-  "description": "a brand statement in kinetic type with one hero image per beat. 9:16, about 14 seconds.",
-  "category": "C",
+  "description": "A brand statement in motion. Huge words move across the screen and each sentence gets one strong image: a statue-like figure, a portrait with a paint stroke, a pocket watch. It ends on one clean promise line.",
+  "category": "F",
   "subcategory": null,
-  "purpose": "a brand statement in kinetic type with one hero image per beat. 9:16, about 14 seconds.",
+  "purpose": "A brand statement in motion. Huge words move across the screen and each sentence gets one strong image: a statue-like figure, a portrait with a paint stroke, a pocket watch. It ends on one clean promise line.",
   "formats": [
     "reel",
     "carousel"
   ],
-  "recommended": "a brand statement in kinetic type with one hero image per beat. 9:16, about 14 seconds.",
+  "recommended": "A brand statement in motion. Huge words move across the screen and each sentence gets one strong image: a statue-like figure, a portrait with a paint stroke, a pocket watch. It ends on one clean promise line.",
   "inappropriate": "Not stated in the source.",
   "inputs": {
     "required": [],
@@ -30,7 +30,7 @@
   "dependencies": [],
   "source": {
     "document": "library/drive/Bold Promise Type Reel.txt",
-    "checksum": "aa2ad6bb338ee4a6a29929e4bff9a9b9a87c99987b650890876075f2ef38b295",
+    "checksum": "123269e3e50a54a901f81eaf10c1e8a7e253a4125a30e27870deabbea361b870",
     "locator": "Drive style file"
   },
   "procedure": [],

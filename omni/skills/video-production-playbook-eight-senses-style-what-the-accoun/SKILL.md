@@ -5,7 +5,7 @@ description: "## What the account makes and what performs [@eightsenses.media](h
 
 # Video production playbook: Eight Senses style: What the account makes and what performs
 
-Version 1. Kind: reference. Source: /mnt/project-files/Trinity AI video playbook.md (section "What the account makes and what performs").
+Version 1. Kind: reference. Source: library/files/Trinity AI video playbook.md (section "What the account makes and what performs").
 
 ## What the account makes and what performs
 

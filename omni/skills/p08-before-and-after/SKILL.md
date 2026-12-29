@@ -5,7 +5,7 @@ description: "Editing, redesign, retouch and rebrand services"
 
 # P08 Before and after
 
-Version 1. Kind: reference. Source: /mnt/project-files/Trinity Style Library.xlsx (Recipes!row 9).
+Version 1. Kind: reference. Source: library/files/Trinity Style Library.xlsx (Recipes!row 9).
 
 ## Procedure
 

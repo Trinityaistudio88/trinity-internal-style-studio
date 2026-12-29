@@ -5,7 +5,7 @@ description: "# Collage Kinetic Feel: editorial poster in motion. Best with a vo
 
 # Collage Kinetic
 
-Version 1. Kind: reference. Source: /mnt/project-files/reel-studio.skill (reel-studio/references/collage-kinetic.md).
+Version 1. Kind: reference. Source: library/files/reel-studio.skill (reel-studio/references/collage-kinetic.md).
 
 # Collage Kinetic
 

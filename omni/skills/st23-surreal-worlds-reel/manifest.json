@@ -1,21 +1,23 @@
 {
   "id": "st23-surreal-worlds-reel",
   "name": "ST23 Surreal Worlds Reel",
-  "description": "fashion, jewelry, beauty, events and imagination pieces. 9:16, about 9 seconds. Needs a real 9 to 12 s clip of a person on a plain wall and written permission.",
+  "description": "SURREAL WORLDS REEL (one person, five dream backgrounds, words orbiting), about 9 s, 9:16",
   "category": "B",
   "subcategory": null,
-  "purpose": "fashion, jewelry, beauty, events and imagination pieces. 9:16, about 9 seconds. Needs a real 9 to 12 s clip of a person on a plain wall and written permission.",
+  "purpose": "SURREAL WORLDS REEL (one person, five dream backgrounds, words orbiting), about 9 s, 9:16",
   "formats": [
-    "reel"
+    "reel",
+    "static"
   ],
-  "recommended": "fashion, jewelry, beauty, events and imagination pieces. 9:16, about 9 seconds. Needs a real 9 to 12 s clip of a person on a plain wall and written permission.",
+  "recommended": "SURREAL WORLDS REEL (one person, five dream backgrounds, words orbiting), about 9 s, 9:16",
   "inappropriate": "Not stated in the source.",
   "inputs": {
     "required": [],
     "optional": []
   },
   "outputs": [
-    "reel"
+    "reel",
+    "static"
   ],
   "tools": [
     "claude",
@@ -28,7 +30,7 @@
   "dependencies": [],
   "source": {
     "document": "library/drive/Surreal Worlds Reel.txt",
-    "checksum": "c7a7ad5bd8df97a9b2ac40439ffd0d35c9c90a04c0500897e7a30607240b704b",
+    "checksum": "985417872505c355faef86a227aee042d456d01361a80f1ac6c6c94434d5cd21",
     "locator": "Drive style file"
   },
   "procedure": [],

@@ -5,7 +5,7 @@ description: "Edit vertical short-form reels in code: captions, motion graphics,
 
 # reel-studio
 
-Version 1. Kind: reference. Source: /mnt/project-files/reel-studio.skill (reel-studio/SKILL.md).
+Version 1. Kind: reference. Source: library/files/reel-studio.skill (reel-studio/SKILL.md).
 
 # Reel Studio
 

@@ -5,7 +5,7 @@ description: "## Adapting it to Trinity AI Our angle is **ordinary → wow**: sh
 
 # Video production playbook: Eight Senses style: Adapting it to Trinity AI
 
-Version 1. Kind: reference. Source: /mnt/project-files/Trinity AI video playbook.md (section "Adapting it to Trinity AI").
+Version 1. Kind: reference. Source: library/files/Trinity AI video playbook.md (section "Adapting it to Trinity AI").
 
 ## Adapting it to Trinity AI
 

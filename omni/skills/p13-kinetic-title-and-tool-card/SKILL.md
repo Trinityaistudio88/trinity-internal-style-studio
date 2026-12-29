@@ -5,7 +5,7 @@ description: "Series covers, announcements, posters"
 
 # P13 Kinetic title and tool card
 
-Version 1. Kind: reference. Source: /mnt/project-files/Trinity Style Library.xlsx (Recipes!row 14).
+Version 1. Kind: reference. Source: library/files/Trinity Style Library.xlsx (Recipes!row 14).
 
 ## Procedure
 

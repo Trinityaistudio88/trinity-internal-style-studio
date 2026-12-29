@@ -11,7 +11,17 @@ One instruction becomes a plan, a render, measured checks, an independent review
 
 Run: `npm ci`, then `npm test` and `npm run typecheck`. Server setup: copy `deploy/env.example` to `deploy/.env`, fill it in, then `docker compose --env-file .env up -d --build` inside `deploy/`. Then `./tailscale.sh` gives it a private https address, plus a public one for signed media links only. Add `-f docker-compose.yml -f docker-compose.n8n.yml` to let n8n on the same server reach it.
 
-On first start the saved skills in `skills/` are loaded into the vault. Uploads and the Drive sync add newer versions.
+On start the original files in `library/` are loaded into the vault. The saved skills in `skills/` are the fallback.
+
+## Brand, pictures and covers
+
+The look follows the brand bible in `library/files` (black, graphite, orange, Archivo and Inter). Founder photos are used as they are: no generator may touch the face, glasses or logo. Covers use the owner's thumbnail styles ST26 to ST33 (`src/covers.ts`), drawn in code so words are exact. ST30 and ST31 wait for a real side profile photo. Slides behind a cover keep the black look.
+
+Pictures and clips are uploaded from the page and get one of three roles: shown whole, used as the logo, or inspiration only. A note with "cover" puts a picture on the cover.
+
+## Series, plan and autopilot
+
+`src/brain.ts` holds the originality check, the ranking, the batches, the radar and the emergency stop. `library/program/plan-90.txt` is the written 90-day plan. Autopilot plans and makes, never posts: every batch still needs the owner's yes. After pulling, run `deploy/supabase/0002_brain.sql` once if the Supabase copy is used.
 
 ## The page
 

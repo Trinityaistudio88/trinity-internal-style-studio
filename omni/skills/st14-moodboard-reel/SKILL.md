@@ -1,18 +1,34 @@
 ---
 name: st14-moodboard-reel
-description: "launching or presenting a brand mood with nine separate images that arrive card by card."
+description: "Moodboard Reel"
 ---
 
 # ST14 Moodboard Reel
 
 Version 2. Kind: reference. Source: library/drive/Moodboard Reel.txt (Drive style file).
 
-ST14 - MOODBOARD REEL
-Condensed from the owner's Google Drive file 1VNE6Ilzo5uu0vMHVzB9wH3w5mykehUAD. The full text replaces this card at the first Drive sync.
-Use for: launching or presenting a brand mood with nine separate images that arrive card by card.
-Rules for all nine: vertical 4:5, full-bleed, one limited palette, same soft studio light and film tone, subject centered, clear space at the top for a pin, exact attached logo, no other text. Make them one at a time and never as a grid.
-Images: shoes among branded tubes. Solid card with only the logo. Gold keychain. Branded pop-up truck on a sunny street. Still life with envelope and coffee. Close-up of an adult model with the product. Bottle on draped satin. Flat checkerboard pattern. Hand sliding a branded phone into denim.
-Then place them in the reel with card-by-card motion.
+Moodboard Reel
+Create nine separate images for one brand moodboard for "Trinity AI", a creative AI studio. Make them one at a time: create image 1 now, then wait for me to say "next". Never combine them into a grid.
+
+RULES FOR ALL NINE
+- Vertical 4:5, full-bleed photo, no border, no push pin
+- Palette only: deep midnight navy (#0E1130), electric violet (#7042F5), champagne gold (#D6B678), plus natural skin and denim tones
+- Use my attached logo exactly. The wordmark reads "trinity"
+- High-end editorial product photography, same soft studio light and film tone in every image
+- Subject centred, with clear space at the top (a pin goes there)
+- No other text, no watermarks
+
+IMAGES
+1. Navy shoes and violet socks stepping among scattered violet branded tubes, in a net bag, on navy
+2. Solid violet card with only the logo centred in navy
+3. Gold keychain with a wordmark charm and violet strap, hanging on navy
+4. Violet vintage pop-up studio truck with wordmark signage, sunny street, greenery
+5. Still life: violet branded envelope, silver coffee pot, cup of coffee, violet branded tube
+6. Close-up of an adult model, black oval sunglasses, gold rings, holding a violet branded tube near the lips
+7. Glossy violet branded bottle lying on draped navy satin with gold highlights
+8. Flat navy and violet checkerboard pattern, perfectly square tiles, nothing else
+9. Hand with gold rings sliding a violet branded phone into a denim back pocket
+Save them as 1 to 9 and send them here with your logo. I'll swap them into the reel with the same card-by-card motion.
 
 ## Do not use for
 

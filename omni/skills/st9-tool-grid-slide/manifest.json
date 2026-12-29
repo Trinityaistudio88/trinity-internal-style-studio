@@ -1,14 +1,14 @@
 {
   "id": "st9-tool-grid-slide",
   "name": "ST9 Tool Grid Slide",
-  "description": "one slide that shows nine tools and the job each one does. 1080x1440.",
+  "description": "arrow prompt",
   "category": "C",
   "subcategory": null,
-  "purpose": "one slide that shows nine tools and the job each one does. 1080x1440.",
+  "purpose": "arrow prompt",
   "formats": [
     "carousel"
   ],
-  "recommended": "one slide that shows nine tools and the job each one does. 1080x1440.",
+  "recommended": "arrow prompt",
   "inappropriate": "Not stated in the source.",
   "inputs": {
     "required": [],
@@ -28,7 +28,7 @@
   "dependencies": [],
   "source": {
     "document": "library/drive/arrow prompt.txt",
-    "checksum": "ec292d0c16f5f0e0afdb300626cb131116ab19a8baa7fef141fe6f9101882ae5",
+    "checksum": "257fba71582386bec202c9af5f85ee967922c2d713b4c20bd7c1ea1a044e4837",
     "locator": "Drive style file"
   },
   "procedure": [],

@@ -1,0 +1,57 @@
+{
+  "id": "st43-founder-manifesto-post",
+  "name": "ST43 Founder Manifesto Post",
+  "description": "opinions, vision, brand introduction, strong single posts and covers with the founder.",
+  "category": "B",
+  "subcategory": null,
+  "purpose": "opinions, vision, brand introduction, strong single posts and covers with the founder.",
+  "formats": [
+    "static"
+  ],
+  "recommended": "opinions, vision, brand introduction, strong single posts and covers with the founder.",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/ST43 Founder Manifesto Post.md",
+    "checksum": "e5efb373d52d94971f4ba82fa38a90a33bb2f1a5b2addce263a183b55a1349fe",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a static using ST43 Founder Manifesto Post",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

@@ -38,6 +38,12 @@ const T: Record<string, { cols: Col[]; unique?: string[]; index?: string[] }> = 
   spending_ledger: { cols: ['id text pk', 'campaign_id text', 'provider text!', 'operation text!', 'quantity real!', 'unit text!', 'measured bool!', 'cost_usd real!', 'decision text!', 'created_at text!'], index: ['campaign_id', 'provider'] },
   performance_metrics: { cols: ['id text pk', 'publication_id text >publication_jobs', 'metric text!', 'value real!', 'source text!', 'captured_at text!'] },
   learning_registry: { cols: ['id text pk', 'campaign_id text >campaigns', 'version int!', 'record json!', 'created_at text!'], unique: ['campaign_id,version'] },
+  // Master Prompt 07. New tables only, so a studio that is already running upgrades by itself.
+  studio_settings: { cols: ['id text pk', 'value json!', 'updated_at text!'] },
+  content_series: { cols: ['id text pk', 'name text!', 'version int!', 'definition json!', 'active bool!'] },
+  content_concepts: { cols: ['id text pk', 'series_id text >content_series', 'format text!', 'topic text!', 'definition json!', 'fingerprint json!', 'nearest text', 'similarity real', 'score real', 'status text!', 'calendar_id text >content_calendar', 'created_at text!'], index: ['status', 'series_id'] },
+  innovation_items: { cols: ['id text pk', 'title text!', 'source_url text!', 'published_at text', 'found_at text!', 'claims json!', 'treatment text', 'expires_at text!', 'status text!'], unique: ['source_url'], index: ['status'] },
+  commercial_products: { cols: ['id text pk', 'name text!', 'state text!', 'claims json!', 'never json!', 'url text', 'updated_at text!'] },
   system_events: { cols: ['id text pk', 'kind text!', 'detail json!', 'created_at text!'], index: ['kind,created_at'] },
 }
 export const TABLES = Object.keys(T)

@@ -1,14 +1,14 @@
 {
   "id": "st19-proof-screen-reel",
   "name": "ST19 Proof Screen Reel",
-  "description": "answering a doubt, showing how something is made or proving a result in one look. 9:16, about 11 seconds, loops.",
+  "description": "A proof reel. One headline stays on screen the whole time while a monitor on a desk shows the work happening on the left and the finished result playing on the right. Short enough to loop.",
   "category": "B",
   "subcategory": null,
-  "purpose": "answering a doubt, showing how something is made or proving a result in one look. 9:16, about 11 seconds, loops.",
+  "purpose": "A proof reel. One headline stays on screen the whole time while a monitor on a desk shows the work happening on the left and the finished result playing on the right. Short enough to loop.",
   "formats": [
     "reel"
   ],
-  "recommended": "answering a doubt, showing how something is made or proving a result in one look. 9:16, about 11 seconds, loops.",
+  "recommended": "A proof reel. One headline stays on screen the whole time while a monitor on a desk shows the work happening on the left and the finished result playing on the right. Short enough to loop.",
   "inappropriate": "Not stated in the source.",
   "inputs": {
     "required": [],
@@ -28,7 +28,7 @@
   "dependencies": [],
   "source": {
     "document": "library/drive/Proof Screen Reel.txt",
-    "checksum": "26da3e8f40b9e22dadad57f0c7ea874a6e9fbb98bef4183bd111deae14e4ea6c",
+    "checksum": "d177ea39c00991a11c38576d6abad31bebff58b2f1441d1898a79f12c153cd19",
     "locator": "Drive style file"
   },
   "procedure": [],

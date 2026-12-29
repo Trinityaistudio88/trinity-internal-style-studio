@@ -1,11 +1,10 @@
 // Versioned creative canon and operating policy. Source: Master Prompt 05, sections 02, 38 and 39.
 // Change these only through a new version that the owner has approved.
-export const POLICY_VERSION = '1.0.0'
+export const POLICY_VERSION = '1.1.0' // 1.1.0: brand bible v1.0 replaces the first colours and fonts, 29 December 2026
 export const CANON = {
-  colors: { obsidian: '#0A0A0A', charcoal: '#1A1714', ivory: '#F5EFE3', orange: '#E86A17', gold: '#C9A24B' },
-  orangeMaxShare: 0.05,
-  // Fonts are NOT part of the written canon. Taken from the Trinity Style Library sheet until the owner confirms.
-  fonts: { display: 'Instrument Serif', body: 'Inter', status: 'provisional' },
+  colors: { black: '#000000', graphite: '#161616', orange: '#FF6A00', white: '#F4F3EF', smoke: '#B3B3B3' },
+  orangeMaxShare: 0.1, // flat design only; the owner's own pictures and clips are not measured
+  fonts: { display: 'Archivo ExtraBold 800', body: 'Inter', quote: 'Cormorant Garamond Italic', status: 'brand bible 1.0' },
   styleTemplates: Array.from({ length: 23 }, (_, i) => `F${i + 1}`),
 } as const
 export const GATES = { advance: 95, publish: 99 } as const

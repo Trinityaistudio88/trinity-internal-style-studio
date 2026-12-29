@@ -27,7 +27,7 @@
   "constraints": [],
   "dependencies": [],
   "source": {
-    "document": "/mnt/project-files/reel-studio.skill",
+    "document": "library/files/reel-studio.skill",
     "checksum": "85120aa322592f877f3f2c3389b4d7071f0975ded1920e33d9c478e5fd28fe58",
     "locator": "reel-studio/references/presenter-explainer.md"
   },

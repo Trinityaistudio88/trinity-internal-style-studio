@@ -1,15 +1,15 @@
 {
   "id": "st11-ordinary-to-wow-cover",
   "name": "ST11 Ordinary to Wow Cover",
-  "description": "one strong cover or single post that shows what the studio does. 1080x1440.",
+  "description": "singleimage prompt",
   "category": "D",
   "subcategory": null,
-  "purpose": "one strong cover or single post that shows what the studio does. 1080x1440.",
+  "purpose": "singleimage prompt",
   "formats": [
     "carousel",
     "static"
   ],
-  "recommended": "one strong cover or single post that shows what the studio does. 1080x1440.",
+  "recommended": "singleimage prompt",
   "inappropriate": "Not stated in the source.",
   "inputs": {
     "required": [],
@@ -30,7 +30,7 @@
   "dependencies": [],
   "source": {
     "document": "library/drive/singleimage prompt.txt",
-    "checksum": "69f03637f913493b1f517874c5428cbe984b970f960f4a594ebafa9c1020b0f3",
+    "checksum": "023164bdc707b88e573a64078425af410d92d7ae6191987986c42fc48b32d472",
     "locator": "Drive style file"
   },
   "procedure": [],

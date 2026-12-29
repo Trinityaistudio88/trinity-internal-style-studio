@@ -5,7 +5,7 @@ description: "## 10. Done means - [ ] Looks custom for this business, not a temp
 
 # Cinematic business website builder: 10. Done means
 
-Version 1. Kind: reference. Source: /mnt/project-files/Cinematic business website prompt (1).md (section "10. Done means").
+Version 1. Kind: reference. Source: library/files/Cinematic business website prompt.md (section "10. Done means").
 
 ## 10. Done means
 

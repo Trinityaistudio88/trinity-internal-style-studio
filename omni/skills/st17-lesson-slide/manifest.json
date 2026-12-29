@@ -1,24 +1,20 @@
 {
   "id": "st17-lesson-slide",
   "name": "ST17 Lesson Slide",
-  "description": "One numbered lesson. Orange number circle, example card, side tips",
+  "description": "slide3",
   "category": "C",
   "subcategory": null,
-  "purpose": "One numbered lesson. Orange number circle, example card, side tips",
+  "purpose": "slide3",
   "formats": [
-    "carousel",
     "static"
   ],
-  "recommended": "One numbered lesson. Orange number circle, example card, side tips",
+  "recommended": "slide3",
   "inappropriate": "Not stated in the source.",
   "inputs": {
-    "required": [
-      "Full prompt file in Google Drive"
-    ],
+    "required": [],
     "optional": []
   },
   "outputs": [
-    "carousel",
     "static"
   ],
   "tools": [
@@ -27,15 +23,13 @@
     "chrome",
     "ffmpeg"
   ],
-  "references": [
-    "Full prompt file in Google Drive"
-  ],
+  "references": [],
   "constraints": [],
   "dependencies": [],
   "source": {
-    "document": "/mnt/project-files/Trinity Style Library.xlsx",
-    "checksum": "1ae9e4d05591cd2ec8aef1a8747263a2159161dc873830969431004bd11a4cff",
-    "locator": "Styles!row 14"
+    "document": "library/drive/slide3.txt",
+    "checksum": "604fb88ed6d86d957809cb17b7d004807630a7154dd738c00955f0383869d983",
+    "locator": "Drive style file"
   },
   "procedure": [],
   "checks": [
@@ -52,12 +46,12 @@
   ],
   "kind": "reference",
   "examples": {
-    "input": "Create a carousel using ST17 Lesson Slide",
+    "input": "Create a static using ST17 Lesson Slide",
     "output": null
   },
   "last_verified": null,
   "limitations": [
     "Reference technique. No production run has verified it."
   ],
-  "version": 1
+  "version": 2
 }

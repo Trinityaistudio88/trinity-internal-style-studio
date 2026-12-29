@@ -1,14 +1,14 @@
 {
   "id": "st6-product-reinvention",
   "name": "ST6 Product Reinvention",
-  "description": "new product ideas and product rebranding. Vertical 9:16, about 29 seconds, plus voiceover.",
-  "category": "B",
+  "description": "new product creation and product rebranding.",
+  "category": "L",
   "subcategory": null,
-  "purpose": "new product ideas and product rebranding. Vertical 9:16, about 29 seconds, plus voiceover.",
+  "purpose": "new product creation and product rebranding.",
   "formats": [
     "reel"
   ],
-  "recommended": "new product ideas and product rebranding. Vertical 9:16, about 29 seconds, plus voiceover.",
+  "recommended": "new product creation and product rebranding.",
   "inappropriate": "Not stated in the source.",
   "inputs": {
     "required": [],
@@ -28,7 +28,7 @@
   "dependencies": [],
   "source": {
     "document": "library/drive/Product Reinvention Reel.txt",
-    "checksum": "a9c45ae30ec92a9ee8b01b4e6c9a74e0d4a2e23aae4ce6946a41c90b4c0ba4bf",
+    "checksum": "a73dba0adc67de4601ea63d34a02fa27d5173f66a81dea0899d2b8c71974f3b4",
     "locator": "Drive style file"
   },
   "procedure": [],

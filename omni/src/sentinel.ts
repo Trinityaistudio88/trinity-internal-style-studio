@@ -19,16 +19,16 @@ export async function orangeShare(img: string | Buffer): Promise<number> {
   }
   return n / (info.width * info.height)
 }
-export async function checkImage(file: string, w: number, h: number): Promise<Finding[]> {
+export async function checkImage(file: string, w: number, h: number, photo = false): Promise<Finding[]> {
   const m = await sharp(file).metadata(), st = await sharp(file).stats(), o = await orangeShare(file)
   return [
     { check: 'dimensions', ok: m.width === w && m.height === h, value: `${m.width}x${m.height}`, want: `${w}x${h}` },
     { check: 'not blank', ok: Math.max(...st.channels.map((c) => c.stdev)) > 4, value: +Math.max(...st.channels.map((c) => c.stdev)).toFixed(1), want: '> 4' },
-    { check: 'orange share', ok: o <= CANON.orangeMaxShare, value: +(o * 100).toFixed(2) + '%', want: '<= 5%' },
+    { check: 'orange share', ok: photo || o <= CANON.orangeMaxShare, value: photo ? 'owner picture, not measured' : +(o * 100).toFixed(2) + '%', want: '<= 10%' },
     { check: 'file size', ok: readFileSync(file).length < 8e6, value: readFileSync(file).length, want: '< 8 MB' },
   ]
 }
-export async function checkVideo(file: string, x: { w: number; h: number; fps: number; seconds: number; samples?: number }): Promise<Finding[]> {
+export async function checkVideo(file: string, x: { w: number; h: number; fps: number; seconds: number; samples?: number; photo?: boolean }): Promise<Finding[]> {
   const p = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', file], { encoding: 'utf8' }))
   const v = p.streams.find((s: Row) => s.codec_type === 'video'), a = p.streams.find((s: Row) => s.codec_type === 'audio'), dur = +p.format.duration
   const ln = spawnSync('ffmpeg', ['-hide_banner', '-i', file, '-af', 'ebur128=peak=true', '-vf', 'blackdetect=d=0.4:pix_th=0.04,freezedetect=n=0.0004:d=1.5', '-f', 'null', '-'], { encoding: 'utf8', maxBuffer: 1e8 }).stderr
@@ -49,7 +49,7 @@ export async function checkVideo(file: string, x: { w: number; h: number; fps: n
     { check: 'true peak', ok: TP <= -1, value: `${TP} dBFS`, want: '<= -1' },
     { check: 'no black gaps', ok: !/black_start/.test(ln), value: (ln.match(/black_start/g) ?? []).length },
     { check: 'no frozen section over 1.5s', ok: !/freeze_start/.test(ln), value: (ln.match(/freeze_start: [\d.]+/g) ?? []).join(', ') || 0 },
-    { check: 'orange share, worst sampled frame', ok: worst <= CANON.orangeMaxShare, value: (worst * 100).toFixed(2) + '%', want: '<= 5%' },
+    { check: 'orange share, worst sampled frame', ok: !!x.photo || worst <= CANON.orangeMaxShare, value: x.photo ? 'owner picture, not measured' : (worst * 100).toFixed(2) + '%', want: '<= 10%' },
   ]
 }
 export type UnitReview = { unit: string; score: number; findings: string[] }

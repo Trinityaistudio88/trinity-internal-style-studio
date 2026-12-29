@@ -5,7 +5,7 @@ description: "App, site, dashboard or editing proof"
 
 # P02 Device on a cinematic set
 
-Version 1. Kind: reference. Source: /mnt/project-files/Trinity Style Library.xlsx (Recipes!row 3).
+Version 1. Kind: reference. Source: library/files/Trinity Style Library.xlsx (Recipes!row 3).
 
 ## Procedure
 

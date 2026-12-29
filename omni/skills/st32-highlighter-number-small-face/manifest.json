@@ -1,0 +1,59 @@
+{
+  "id": "st32-highlighter-number-small-face",
+  "name": "ST32 HIGHLIGHTER NUMBER (small face)",
+  "description": "Thumbnail or cover. Cream paper with soft window shadow. A giant \"{NUMBER}\" over a rough orange marker swipe, then stacked condensed words \"{WORD_1}\" \"{WORD_2}\", last line \"{WORD_3}\" on a second marker swipe. My cut-out,",
+  "category": "C",
+  "subcategory": null,
+  "purpose": "Thumbnail or cover. Cream paper with soft window shadow. A giant \"{NUMBER}\" over a rough orange marker swipe, then stacked condensed words \"{WORD_1}\" \"{WORD_2}\", last line \"{WORD_3}\" on a second marker swipe. My cut-out,",
+  "formats": [
+    "carousel",
+    "static"
+  ],
+  "recommended": "Thumbnail or cover. Cream paper with soft window shadow. A giant \"{NUMBER}\" over a rough orange marker swipe, then stacked condensed words \"{WORD_1}\" \"{WORD_2}\", last line \"{WORD_3}\" on a second marker swipe. My cut-out,",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "carousel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/Trinity Thumbnail Styles.txt",
+    "checksum": "ada4ce27d728be25979e349cbcd7210e133b1b600f38c19bcb055d18d68c6e15",
+    "locator": "style ST32"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a carousel using ST32 HIGHLIGHTER NUMBER (small face)",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

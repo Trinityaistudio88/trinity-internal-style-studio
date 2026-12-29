@@ -1,25 +1,21 @@
 {
   "id": "st16-data-slide",
   "name": "ST16 Data Slide",
-  "description": "Slide 2 proof with a bar chart. Off-white, orange glow, three bars",
+  "description": "slide 2",
   "category": "C",
   "subcategory": null,
-  "purpose": "Slide 2 proof with a bar chart. Off-white, orange glow, three bars",
+  "purpose": "slide 2",
   "formats": [
-    "carousel",
-    "static"
+    "carousel"
   ],
-  "recommended": "Slide 2 proof with a bar chart. Off-white, orange glow, three bars",
+  "recommended": "slide 2",
   "inappropriate": "Not stated in the source.",
   "inputs": {
-    "required": [
-      "Full prompt file in Google Drive"
-    ],
+    "required": [],
     "optional": []
   },
   "outputs": [
-    "carousel",
-    "static"
+    "carousel"
   ],
   "tools": [
     "claude",
@@ -27,15 +23,13 @@
     "chrome",
     "ffmpeg"
   ],
-  "references": [
-    "Full prompt file in Google Drive"
-  ],
+  "references": [],
   "constraints": [],
   "dependencies": [],
   "source": {
-    "document": "/mnt/project-files/Trinity Style Library.xlsx",
-    "checksum": "1ae9e4d05591cd2ec8aef1a8747263a2159161dc873830969431004bd11a4cff",
-    "locator": "Styles!row 13"
+    "document": "library/drive/slide 2.txt",
+    "checksum": "7cad26ad7252f234420e48b55603453b6e0fcdf95a6c57f6796904995720fd3c",
+    "locator": "Drive style file"
   },
   "procedure": [],
   "checks": [
@@ -59,5 +53,5 @@
   "limitations": [
     "Reference technique. No production run has verified it."
   ],
-  "version": 1
+  "version": 2
 }

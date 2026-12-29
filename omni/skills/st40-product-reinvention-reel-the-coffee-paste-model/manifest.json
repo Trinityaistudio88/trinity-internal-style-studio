@@ -1,0 +1,57 @@
+{
+  "id": "st40-product-reinvention-reel-the-coffee-paste-model",
+  "name": "ST40 Product Reinvention Reel (the coffee paste model)",
+  "description": "any product redesign, product reinvention or rebrand reel. This is the owner's chosen model. Pick it first for these requests.",
+  "category": "B",
+  "subcategory": null,
+  "purpose": "any product redesign, product reinvention or rebrand reel. This is the owner's chosen model. Pick it first for these requests.",
+  "formats": [
+    "reel"
+  ],
+  "recommended": "any product redesign, product reinvention or rebrand reel. This is the owner's chosen model. Pick it first for these requests.",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/ST40 Product Reinvention Reel.md",
+    "checksum": "6e6b1686d5f44078eafb9206a3523d3d36044f190c2caa823a955d14d7b12826",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using ST40 Product Reinvention Reel (the coffee paste model)",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

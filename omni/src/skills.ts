@@ -61,7 +61,7 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
 const clean = (s: string) => s.replace(/\s+/g, ' ').trim()
 
 // Drive prompt files that do not name their own style code.
-const DRIVE_CODES: [RegExp, string][] = [[/^the reel by aslaniedits/i, 'ST1'], [/^arrow prompt/i, 'ST9'], [/^trinity carousel prompts/i, 'ST10'], [/^singleimage prompt/i, 'ST11'], [/^slideinpopreel/i, 'ST12'], [/^brand reel/i, 'ST13'], [/^moodboard reel/i, 'ST14'], [/^carrousel reel video/i, 'ST15']]
+const DRIVE_CODES: [RegExp, string][] = [[/^the reel by aslaniedits/i, 'ST1'], [/^arrow prompt/i, 'ST9'], [/^trinity carousel prompts/i, 'ST10'], [/^singleimage prompt/i, 'ST11'], [/^slideinpopreel/i, 'ST12'], [/^brand reel/i, 'ST13'], [/^moodboard reel/i, 'ST14'], [/^carrousel reel video/i, 'ST15'], [/^slide ?2\./i, 'ST16'], [/^slide ?3\./i, 'ST17'], [/^final slide/i, 'ST18']]
 export const styleCode = (file: string, text: string) => text.match(/^\s*(ST\d+)\s*-\s/)?.[1] ?? DRIVE_CODES.find(([rx]) => rx.test(file))?.[1]
 export function drafts(path: string, text: string): Draft[] {
   const file = basename(path), out: Draft[] = []
@@ -95,6 +95,13 @@ export function drafts(path: string, text: string): Draft[] {
     return out
   }
   if (file.endsWith('.py')) return []
+  // One file can hold several numbered styles, each under its own bar. Every style keeps the shared rules it depends on.
+  const many = [...text.matchAll(/^={8,}\n(ST\d+)\s{2,}(.+)\n={8,}\n/gm)]
+  if (many.length > 1) {
+    const shared = text.slice(0, many[0].index).trim(), rules = text.match(/^={8,}\nMIXING RULES[\s\S]*$/m)?.[0].trim() ?? ''
+    many.forEach((m, i) => { const end = many[i + 1]?.index ?? (rules ? text.indexOf(rules) : text.length); add(`${m[1]} ${m[2]}`, `${m[0].trim()}\n${text.slice(m.index + m[0].length, end).trim()}\n\n${shared}\n\n${rules}`, `style ${m[1]}`, { description: `Thumbnail or cover. ${clean(text.slice(m.index + m[0].length, end))}`.slice(0, 220), formats: ['carousel', 'static'], category: 'C' }) })
+    return out
+  }
   // A Drive style file is one skill. It fills in the short row the style library sheet holds for the same code.
   const code = styleCode(file, text)
   if (code) {
@@ -138,6 +145,7 @@ export function ingest(s: Store, paths: string[]) {
         if (known) {
           const old = JSON.parse(s.get('select definition from skill_versions where skill_id=? and version=?', known.id, known.v)!.definition)
           if (d.locator.startsWith('Styles!') && old.source.locator === 'Drive style file') continue // the sheet row never replaces the full style
+          if (/replaces this card at first Drive sync/.test(d.text) && old.body.length > d.text.length) continue // nor does an early short card
           d.slug = known.id; d.name = known.name
         }
         const def = definition(d, doc), sum = sha(stable({ ...def, source: def.source.locator }))
@@ -155,7 +163,8 @@ export function ingest(s: Store, paths: string[]) {
   return report
 }
 // LEVEL 1: names and descriptions. LEVEL 2: instructions. LEVEL 3: the full source. LEVEL 4: named execution resources.
-export function load(s: Store, skillId: string, level: 1 | 2 | 3 | 4, version?: number) {
+const SHORT = 4000
+export function load(s: Store, skillId: string, level: 1 | 2 | 3 | 4, version?: number, full = false) {
   const sk = s.get('select * from skills where id=?', skillId)
   if (!sk) throw new Error('unknown skill ' + skillId)
   const card = { id: sk.id, name: sk.name, description: sk.description, category: sk.category_id, formats: JSON.parse(sk.formats), state: sk.state, version: version ?? sk.current_version }
@@ -164,7 +173,7 @@ export function load(s: Store, skillId: string, level: 1 | 2 | 3 | 4, version?: 
   if (!v) throw new Error('unknown version')
   const d = JSON.parse(v.definition)
   if (version) Object.assign(card, { name: d.name, description: d.description, category: d.category, formats: d.formats })
-  if (level === 2) return { ...card, procedure: d.procedure.length ? d.procedure : [d.body.slice(0, 4000)], constraints: d.constraints, inappropriate: d.inappropriate, inputs: d.inputs, source: d.source }
+  if (level === 2) return { ...card, procedure: d.procedure.length ? d.procedure : [full ? d.body : d.body.slice(0, SHORT)], ...(!full && !d.procedure.length && d.body.length > SHORT ? { shortened: `First ${SHORT} of ${d.body.length} characters. Load level 3 for the rest.` } : {}), constraints: d.constraints, inappropriate: d.inappropriate, inputs: d.inputs, source: d.source }
   if (level === 4) return { ...card, references: d.references, source: d.source }
   return { ...card, definition: d, sourceText: s.get('select body from skill_documents where id=?', v.document_id)?.body }
 }
@@ -238,4 +247,27 @@ export function atlas(s: Store) {
     const d = JSON.parse(s.get('select definition from skill_versions where skill_id=? and version=?', r.id, r.current_version)!.definition)
     return { id: r.id, name: r.name, category: CATEGORIES[r.category_id], formats: JSON.parse(r.formats), needs: d.inputs.required, tools: d.tools, state: r.state, kind: r.kind, tested: ['TESTED', 'APPROVED', 'ACTIVE'].includes(r.state), operational: r.state === 'ACTIVE', source: `${basename(d.source.document)} (${d.source.locator})`, example: d.examples.input }
   })
+}
+
+// Everything the owner can pick from, with the complete prompt text exactly as it is in the source file.
+export function library(s: Store) {
+  return s.all("select k.id,k.name,k.description,k.category_id,k.formats,v.definition from skills k join skill_versions v on v.skill_id=k.id and v.version=k.current_version where k.enabled=1 order by k.name").map((r) => {
+    const d = JSON.parse(r.definition), code = r.id.match(/^(st\d+(?:-st\d+)?|p\d+)-/)?.[1].toUpperCase() ?? null
+    return { id: r.id, code, name: r.name.replace(/^(ST\d+(-ST\d+)?|P\d+)\s+/, ''), description: r.description, category: CATEGORIES[r.category_id], formats: JSON.parse(r.formats), kind: code ? 'style' : 'method', source: basename(d.source.document), needs: d.inputs.required, never: d.inappropriate, text: d.body, complete: !(d.inputs.required ?? []).includes('Full prompt file in Google Drive') }
+  }).sort((a, b) => Number(!a.code) - Number(!b.code) || (a.code ?? '').localeCompare(b.code ?? '', 'en', { numeric: true }) || a.name.localeCompare(b.name))
+}
+// The Account Research tab: 188 layouts the owner studied. Ideas for structure only, never something to copy.
+export type Ref = { id: string; type: string; format: 'reel' | 'carousel' | 'static'; what: string; use: string; prompt: string; recipe: string; industry: string; link: string; views: string }
+export function references(s: Store): Ref[] {
+  const doc = s.all("select body from skill_documents where active=1 and path like '%.xlsx'").find((d) => (d.body as string).includes('"Account Research"')); if (!doc) return []
+  return (doc.body as string).split('\n').filter((l) => l.startsWith('{"sheet": "Account Research"')).map((l) => { const c = JSON.parse(l).cells, t = String(c.Type ?? ''); return { id: c.ID, type: t, format: /^caro/i.test(t) ? 'carousel' : /^post/i.test(t) ? 'static' : 'reel', what: c['What it is'] ?? '', use: c['Use it for'] ?? '', prompt: c['Prompt (adapted to Trinity Ad)'] ?? '', recipe: c.Recipe ?? '', industry: c.Industry ?? 'Any', link: c.Link ?? '', views: String(c.Views ?? '') } as Ref }).filter((r) => r.id)
+}
+export function matchReferences(s: Store, query: string, format: Format, n = 2, skip = new Set<string>()): Ref[] {
+  const q = new Set(tokens(query)), named: string[] = query.match(/\bR\d{3}\b/g) ?? [], f = ['reel', 'carousel'].includes(format) ? format : 'static'
+  return references(s).map((r) => ({ r, k: named.includes(r.id) ? 1e6 : r.format !== f || skip.has(r.id) ? 0 : new Set(tokens(`${r.use} ${r.what} ${r.industry}`).filter((t) => q.has(t))).size })).filter((x) => x.k >= 2).sort((a, b) => b.k - a.k).slice(0, n).map((x) => x.r)
+}
+// The files that ship with the studio, then the owner's own library folder. Unchanged files are skipped.
+export function ingestBundled(s: Store, extra?: string) {
+  const root = join(import.meta.dirname, '../library'), isDir = (d: string) => { try { return statSync(d).isDirectory() } catch { return false } }
+  return ingest(s, [join(root, 'files'), join(root, 'drive'), ...(extra ? [extra] : [])].filter(isDir))
 }

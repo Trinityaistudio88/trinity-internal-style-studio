@@ -5,7 +5,7 @@ description: "# Brand 3D Feel: polished agency promo around a real presenter. To
 
 # Brand 3D
 
-Version 1. Kind: reference. Source: /mnt/project-files/reel-studio.skill (reel-studio/references/brand-3d.md).
+Version 1. Kind: reference. Source: library/files/reel-studio.skill (reel-studio/references/brand-3d.md).
 
 # Brand 3D
 

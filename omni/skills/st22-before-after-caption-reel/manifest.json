@@ -1,14 +1,14 @@
 {
   "id": "st22-before-after-caption-reel",
   "name": "ST22 Before After Caption Reel",
-  "description": "a talking tip that also proves the editing. 9:16, about 15 seconds. Needs a real 15 s talking clip, clean sound, waist up.",
+  "description": "BEFORE / AFTER CAPTION REEL (talking video upgraded on screen), about 15 s, 9:16",
   "category": "B",
   "subcategory": null,
-  "purpose": "a talking tip that also proves the editing. 9:16, about 15 seconds. Needs a real 15 s talking clip, clean sound, waist up.",
+  "purpose": "BEFORE / AFTER CAPTION REEL (talking video upgraded on screen), about 15 s, 9:16",
   "formats": [
     "reel"
   ],
-  "recommended": "a talking tip that also proves the editing. 9:16, about 15 seconds. Needs a real 15 s talking clip, clean sound, waist up.",
+  "recommended": "BEFORE / AFTER CAPTION REEL (talking video upgraded on screen), about 15 s, 9:16",
   "inappropriate": "Not stated in the source.",
   "inputs": {
     "required": [],
@@ -28,7 +28,7 @@
   "dependencies": [],
   "source": {
     "document": "library/drive/Before After Caption Reel.txt",
-    "checksum": "8ba23f36fb0019ca0b8e2b901d80f32536afa005b5963f67e5870282478b3aae",
+    "checksum": "c2efc0f1e49d63816e70d277466766e4bbad8c03b61ee2958508cdf996a48a8d",
     "locator": "Drive style file"
   },
   "procedure": [],

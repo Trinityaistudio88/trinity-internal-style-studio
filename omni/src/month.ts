@@ -2,6 +2,7 @@
 import { Store, type Row } from './db.ts'
 import { enqueue } from './queue.ts'
 import { titleOf } from './director.ts'
+import { resolveImages } from './images.ts'
 import type { Format } from './policy.ts'
 export type Slot = { index: number; date: string; time: string; format: Format; topic: string; hook?: string; prompt?: string; by?: string }
 const FORMATS = ['reel', 'carousel', 'static', 'ad']
@@ -30,26 +31,30 @@ export function planMonth(s: Store, a: Row) {
 const STEP: Record<string, string> = { produce: 'waiting', direct: 'planning', image: 'images', render: 'making', review: 'checking', correct: 'fixing', prepare: 'checking' }
 const latestPrepare = "select * from production_jobs p where type='prepare' and status='done' and campaign_id=? and not exists (select 1 from production_jobs l where l.campaign_id=p.campaign_id and l.rowid>p.rowid and l.type in ('correct','render','review','prepare'))"
 export const currentBatch = (s: Store, campaign: string) => { const p = s.get(latestPrepare, campaign); return p ? JSON.parse(p.output) as { publications: Row[]; batch: string; missing: string[] } : null }
+// The idea behind a piece, and the clips the owner can film or generate for it.
+const made = (s: Store, id: string) => { const p = s.get('select plan from production_plans where campaign_id=? order by version desc', id), c = p ? JSON.parse(p.plan).creative : null; return { concept: c?.concept ?? null, different: c?.whyDifferent ?? null, shots: Array.isArray(c?.shots) ? c.shots : [] } }
 export function pieces(s: Store, only?: string) {
   const out = s.all(`select c.*, b.inferred from campaigns c join creative_briefs b on b.id=c.brief_id ${only ? 'where c.id=?' : ''} order by coalesce(c.publish_at,c.created_at) limit 300`, ...(only ? [only] : [])).map((c) => {
     const jobs = s.all('select id,type,status,error,output from production_jobs where campaign_id=? order by rowid', c.id), last = jobs.at(-1), b = JSON.parse(c.inferred), site = b.format.startsWith('website')
-    const files = s.all("select asset_key,kind,checksum,width,height from asset_versions a where campaign_id=? and kind in ('video','slide','site') and invalidated=0 and version=(select max(version) from asset_versions v where v.asset_key=a.asset_key) order by length(asset_key),asset_key", c.id)
+    const files = s.all("select asset_key,kind,checksum,width,height from asset_versions a where campaign_id=? and kind in ('video','slide','site','cover') and invalidated=0 and version=(select max(version) from asset_versions v where v.asset_key=a.asset_key) order by length(asset_key),asset_key", c.id)
     const review = jobs.filter((j) => j.type === 'review' && j.status === 'done').at(-1), gate = review ? JSON.parse(review.output) : null, batch = currentBatch(s, c.id)
     const posts = batch ? s.all('select platform,status,error from publication_jobs where batch_hash=?', batch.batch) : [], open = jobs.find((j) => ['running', 'queued'].includes(j.status)), stuck = jobs.find((j) => ['dead', 'blocked', 'waiting_owner', 'paused'].includes(j.status))
     const approved = !!batch && !!s.get("select id from owner_approvals where batch_hash=? and decision='approved'", batch.batch)
     const state = posts.some((p) => ['FAILED', 'UNCERTAIN'].includes(p.status)) ? 'send_problem' : posts.length && posts.every((p) => p.status === 'PUBLISHED') ? 'live' : posts.length ? 'scheduled' : approved ? 'approved' : batch ? 'approve'
       : stuck ? (stuck.status === 'paused' ? 'paused' : stuck.type === 'image' && stuck.status === 'waiting_owner' ? 'needs_image' : 'stopped') : open ? STEP[open.type] ?? 'waiting' : site && gate?.advance ? 'finished' : gate?.publish ? 'finished' : gate ? 'below_gate' : 'waiting'
-    return { id: c.id, title: c.name, format: b.format, platforms: b.platforms, publishAt: c.publish_at, createdAt: c.created_at, state, lowest: gate?.lowest ?? null, problems: gate?.problems ?? [], error: stuck?.error ?? posts.find((p) => p.error)?.error ?? null, job: stuck?.id ?? null, files, last: last?.type ?? null, ...(only ? { batch: approved ? null : batch, posts, findings: files.flatMap((f) => s.all("select unit,stage,score,findings from quality_reviews where asset_checksum=? order by score", f.checksum).map((r) => ({ file: f.asset_key.split('/').at(-1), unit: r.unit, stage: r.stage, score: r.score, findings: JSON.parse(r.findings) }))) } : {}) }
+    return { id: c.id, title: c.name, format: b.format, platforms: b.platforms, publishAt: c.publish_at, createdAt: c.created_at, state, lowest: gate?.lowest ?? null, problems: gate?.problems ?? [], error: stuck?.error ?? posts.find((p) => p.error)?.error ?? null, job: stuck?.id ?? null, files, last: last?.type ?? null, ...(only ? { ...made(s, c.id), batch: approved ? null : batch, posts, findings: files.flatMap((f) => s.all("select unit,stage,score,findings from quality_reviews where asset_checksum=? order by score", f.checksum).map((r) => ({ file: f.asset_key.split('/').at(-1), unit: r.unit, stage: r.stage, score: r.score, findings: JSON.parse(r.findings) }))) } : {}) }
   })
   if (!only) for (const j of s.all("select id,input,status,error,created_at from production_jobs where type='produce' and status<>'done' order by rowid limit 300")) { const i = JSON.parse(j.input); out.push({ id: j.id, title: titleOf(i.instruction), format: i.format ?? 'reel', platforms: i.platforms ?? [], publishAt: i.publishAt ?? null, createdAt: j.created_at, state: ['queued', 'running'].includes(j.status) ? 'waiting' : 'stopped', lowest: null, problems: [], error: j.error, job: j.id, files: [], last: 'produce' }) }
   return out
 }
 // The owner can ask for a change at any time before approving. The changed piece goes through every check again.
-export function askChange(s: Store, campaign: string, note: string) {
+export function askChange(s: Store, campaign: string, note: string, images?: Row[]) {
   const p = pieces(s, campaign)[0]; if (!p) throw new Error('Unknown piece')
-  if (!String(note ?? '').trim()) throw new Error('Write what you want changed')
+  note = String(note ?? '').trim() || (images?.length ? 'Add the new images where they fit best.' : '')
+  if (!note) throw new Error('Write what you want changed')
   if (p.format.startsWith('website')) throw new Error('Changes to websites are not automatic yet')
   if (!['approve', 'below_gate', 'finished'].includes(p.state)) throw new Error(['approved', 'scheduled', 'live', 'send_problem'].includes(p.state) ? 'This piece is already approved' : 'This piece is still being made')
+  if (images?.length) { const own = JSON.parse(s.get('select plan from production_plans where campaign_id=? order by version desc', campaign)!.plan).brief.images ?? []; resolveImages(s, [...own.map((x: Row) => ({ id: x.asset, use: x.use })).filter((x: Row) => x.use !== 'logo' || !images.some((i) => i.use === 'logo')), ...images], p.format) }
   const n = s.get("select count(*) n from production_jobs where type='correct' and campaign_id=?", campaign)!.n
-  return enqueue(s, 'correct', { campaign, round: n + 1, note: note.trim() }, { campaign })
+  return enqueue(s, 'correct', { campaign, round: n + 1, note, ...(images?.length ? { images } : {}) }, { campaign })
 }

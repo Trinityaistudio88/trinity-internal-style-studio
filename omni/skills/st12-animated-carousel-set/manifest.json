@@ -1,21 +1,23 @@
 {
   "id": "st12-animated-carousel-set",
   "name": "ST12 Animated Carousel Set",
-  "description": "carousel slides delivered as short silent videos. 1080x1440, 30 fps, 6 to 8 seconds each. Approve the still of the final frame first.",
+  "description": "SLIDEINPOPREEL",
   "category": "C",
   "subcategory": null,
-  "purpose": "carousel slides delivered as short silent videos. 1080x1440, 30 fps, 6 to 8 seconds each. Approve the still of the final frame first.",
+  "purpose": "SLIDEINPOPREEL",
   "formats": [
+    "reel",
     "carousel",
     "static"
   ],
-  "recommended": "carousel slides delivered as short silent videos. 1080x1440, 30 fps, 6 to 8 seconds each. Approve the still of the final frame first.",
+  "recommended": "SLIDEINPOPREEL",
   "inappropriate": "Not stated in the source.",
   "inputs": {
     "required": [],
     "optional": []
   },
   "outputs": [
+    "reel",
     "carousel",
     "static"
   ],
@@ -30,7 +32,7 @@
   "dependencies": [],
   "source": {
     "document": "library/drive/SLIDEINPOPREEL.txt",
-    "checksum": "7eb00b06e3c6a96c699fac162d31ad42abb2754f15b82bc0d7d3cd113014de96",
+    "checksum": "33e270d56e0db23a2fab40e05ab9951b3dd839362053b713aaa9b4b2c13c9089",
     "locator": "Drive style file"
   },
   "procedure": [],
@@ -48,7 +50,7 @@
   ],
   "kind": "reference",
   "examples": {
-    "input": "Create a carousel using ST12 Animated Carousel Set",
+    "input": "Create a reel using ST12 Animated Carousel Set",
     "output": null
   },
   "last_verified": null,

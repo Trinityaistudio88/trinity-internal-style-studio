@@ -5,7 +5,7 @@ description: "Founder reels, advice, news, case studies"
 
 # P07 Presenter with proof panel
 
-Version 1. Kind: reference. Source: /mnt/project-files/Trinity Style Library.xlsx (Recipes!row 8).
+Version 1. Kind: reference. Source: library/files/Trinity Style Library.xlsx (Recipes!row 8).
 
 ## Procedure
 

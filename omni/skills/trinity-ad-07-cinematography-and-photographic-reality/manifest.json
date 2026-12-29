@@ -1,0 +1,59 @@
+{
+  "id": "trinity-ad-07-cinematography-and-photographic-reality",
+  "name": "TRINITY AD: 07 — Cinematography and photographic reality",
+  "description": "## 07 — Cinematography and photographic reality Trinity visual grammar is premium dark studio photography with warm, orange directional energy: - Obsidian-black or graphite environments; rich shadows with readable detail",
+  "category": "A",
+  "subcategory": null,
+  "purpose": "## 07 — Cinematography and photographic reality Trinity visual grammar is premium dark studio photography with warm, orange directional energy: - Obsidian-black or graphite environments; rich shadows with readable detail",
+  "formats": [
+    "static",
+    "ad"
+  ],
+  "recommended": "## 07 — Cinematography and photographic reality Trinity visual grammar is premium dark studio photography with warm, orange directional energy: - Obsidian-black or graphite environments; rich shadows with readable detail",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "static",
+    "ad"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/TRINITY-AD-MASTER-BRAND-BIBLE.md",
+    "checksum": "fa4e90aee849332e28a6f52e1a575933d0938beb91dc81b352235c697068a3f6",
+    "locator": "section \"07 — Cinematography and photographic reality\""
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a static using TRINITY AD: 07 — Cinematography and photographic reality",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

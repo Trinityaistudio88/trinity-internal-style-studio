@@ -5,7 +5,7 @@ description: "## 7. Motion rules - GSAP + ScrollTrigger for timelines. Smooth sc
 
 # Cinematic business website builder: 7. Motion rules
 
-Version 1. Kind: reference. Source: /mnt/project-files/Cinematic business website prompt (1).md (section "7. Motion rules").
+Version 1. Kind: reference. Source: library/files/Cinematic business website prompt.md (section "7. Motion rules").
 
 ## 7. Motion rules
 

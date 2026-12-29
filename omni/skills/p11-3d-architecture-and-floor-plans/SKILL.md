@@ -5,7 +5,7 @@ description: "Developers, architects, plan-to-render app"
 
 # P11 3D architecture and floor plans
 
-Version 1. Kind: reference. Source: /mnt/project-files/Trinity Style Library.xlsx (Recipes!row 12).
+Version 1. Kind: reference. Source: library/files/Trinity Style Library.xlsx (Recipes!row 12).
 
 ## Procedure
 

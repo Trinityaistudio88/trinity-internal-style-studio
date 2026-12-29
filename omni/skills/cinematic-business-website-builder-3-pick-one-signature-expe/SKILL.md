@@ -5,7 +5,7 @@ description: "## 3. Pick ONE signature experience | Business | Signature | What 
 
 # Cinematic business website builder: 3. Pick ONE signature experience
 
-Version 1. Kind: reference. Source: /mnt/project-files/Cinematic business website prompt (1).md (section "3. Pick ONE signature experience").
+Version 1. Kind: reference. Source: library/files/Cinematic business website prompt.md (section "3. Pick ONE signature experience").
 
 ## 3. Pick ONE signature experience
 

@@ -1,0 +1,67 @@
+{
+  "version": "1.0",
+  "brand": {
+    "name": "Trinity Ad",
+    "domain": "trinityai.studio",
+    "owner": "Daniela Wild"
+  },
+  "colors": {
+    "black": "#000000",
+    "graphite": "#161616",
+    "orange": "#FF6A00",
+    "editorial_white": "#F4F3EF",
+    "smoke": "#B3B3B3"
+  },
+  "typography": {
+    "display": {
+      "family": "Archivo",
+      "weight": 800
+    },
+    "body": {
+      "family": "Inter",
+      "weights": [
+        400,
+        500,
+        600
+      ]
+    },
+    "editorial_quote": {
+      "family": "Cormorant Garamond",
+      "style": "italic"
+    },
+    "wordmark": "original approved artwork only"
+  },
+  "identity": {
+    "default_human": "Daniela Wild",
+    "primary_reference": "references/01-founder-hero.webp",
+    "approved_photo_or_footage_only": true,
+    "require_locked_source_layer": true,
+    "allow_face_reconstruction": false,
+    "allow_substitute_person": false,
+    "allow_unapproved_voice_clone": false,
+    "unavailable_identity_source_action": "block_or_product_only_or_request_approved_source"
+  },
+  "logo": {
+    "reference": "references/02-original-logo.webp",
+    "allow_ai_redraw": false,
+    "approved_transparent_or_vector_master_available": false,
+    "unavailable_placement_action": "omit_or_request_approved_asset"
+  },
+  "working_defaults": {
+    "reel_px": [
+      1080,
+      1920
+    ],
+    "carousel_px": [
+      1080,
+      1350
+    ],
+    "creative_score_target": 95,
+    "max_targeted_retries_before_reassessment": 2
+  },
+  "governance": {
+    "spending_without_approval": false,
+    "publish_without_authorization": false,
+    "hard_blocker_overrides_score": true
+  }
+}

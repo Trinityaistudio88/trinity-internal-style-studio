@@ -5,7 +5,7 @@ description: "Reel Studio: setup and style guide This guide goes with the reel-s
 
 # Reel Studio setup and style guide
 
-Version 1. Kind: reference. Source: /mnt/project-files/Reel Studio setup and style guide.pdf (whole document).
+Version 1. Kind: reference. Source: library/files/Reel Studio setup and style guide.pdf (whole document).
 
 Reel Studio: setup and style guide
 This guide goes with the reel-studio.skill file. It gives Claude four reel styles, the 17 effects

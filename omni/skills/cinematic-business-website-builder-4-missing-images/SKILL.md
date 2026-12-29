@@ -5,7 +5,7 @@ description: "## 4. Missing images Use supplied photos first. If a signature nee
 
 # Cinematic business website builder: 4. Missing images
 
-Version 1. Kind: reference. Source: /mnt/project-files/Cinematic business website prompt (1).md (section "4. Missing images").
+Version 1. Kind: reference. Source: library/files/Cinematic business website prompt.md (section "4. Missing images").
 
 ## 4. Missing images
 

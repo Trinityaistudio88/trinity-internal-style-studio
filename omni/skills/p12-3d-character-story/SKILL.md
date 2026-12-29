@@ -5,7 +5,7 @@ description: "Explaining automation, brand mascot"
 
 # P12 3D character story
 
-Version 1. Kind: reference. Source: /mnt/project-files/Trinity Style Library.xlsx (Recipes!row 13).
+Version 1. Kind: reference. Source: library/files/Trinity Style Library.xlsx (Recipes!row 13).
 
 ## Procedure
 

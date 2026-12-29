@@ -5,7 +5,7 @@ description: "Product creation, rebranding, packaging"
 
 # P04 Product hero and rebrand
 
-Version 1. Kind: reference. Source: /mnt/project-files/Trinity Style Library.xlsx (Recipes!row 5).
+Version 1. Kind: reference. Source: library/files/Trinity Style Library.xlsx (Recipes!row 5).
 
 ## Procedure
 

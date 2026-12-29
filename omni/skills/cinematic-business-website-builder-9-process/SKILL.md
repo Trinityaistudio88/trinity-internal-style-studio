@@ -5,7 +5,7 @@ description: "## 9. Process 1. Inventory the images and write a 10-line creative
 
 # Cinematic business website builder: 9. Process
 
-Version 1. Kind: reference. Source: /mnt/project-files/Cinematic business website prompt (1).md (section "9. Process").
+Version 1. Kind: reference. Source: library/files/Cinematic business website prompt.md (section "9. Process").
 
 ## 9. Process
 
