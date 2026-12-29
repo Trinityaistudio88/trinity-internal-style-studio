@@ -1,0 +1,59 @@
+{
+  "id": "st12-animated-carousel-set",
+  "name": "ST12 Animated Carousel Set",
+  "description": "carousel slides delivered as short silent videos. 1080x1440, 30 fps, 6 to 8 seconds each. Approve the still of the final frame first.",
+  "category": "C",
+  "subcategory": null,
+  "purpose": "carousel slides delivered as short silent videos. 1080x1440, 30 fps, 6 to 8 seconds each. Approve the still of the final frame first.",
+  "formats": [
+    "carousel",
+    "static"
+  ],
+  "recommended": "carousel slides delivered as short silent videos. 1080x1440, 30 fps, 6 to 8 seconds each. Approve the still of the final frame first.",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "carousel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/SLIDEINPOPREEL.txt",
+    "checksum": "7eb00b06e3c6a96c699fac162d31ad42abb2754f15b82bc0d7d3cd113014de96",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a carousel using ST12 Animated Carousel Set",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

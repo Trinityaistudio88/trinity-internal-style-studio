@@ -1,0 +1,61 @@
+{
+  "id": "video-production-playbook-eight-senses-style-adapting-it-to-",
+  "name": "Video production playbook: Eight Senses style: Adapting it to Trinity AI",
+  "description": "## Adapting it to Trinity AI Our angle is **ordinary → wow**: show a plain product, photo or website becoming a brand. Eight Senses sells the editing tool; Trinity AI sells the transformation. ### Proposed look (replace ",
+  "category": "H",
+  "subcategory": null,
+  "purpose": "## Adapting it to Trinity AI Our angle is **ordinary → wow**: show a plain product, photo or website becoming a brand. Eight Senses sells the editing tool; Trinity AI sells the transformation. ### Proposed look (replace ",
+  "formats": [
+    "reel",
+    "website",
+    "branding"
+  ],
+  "recommended": "## Adapting it to Trinity AI Our angle is **ordinary → wow**: show a plain product, photo or website becoming a brand. Eight Senses sells the editing tool; Trinity AI sells the transformation. ### Proposed look (replace ",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "website",
+    "branding"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "/mnt/project-files/Trinity AI video playbook.md",
+    "checksum": "25dce6ee5986570806fc0e52d0748efbe9fbfaa20a52859464d2e66661e0bddd",
+    "locator": "section \"Adapting it to Trinity AI\""
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using Video production playbook: Eight Senses style: Adapting it to Trinity AI",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

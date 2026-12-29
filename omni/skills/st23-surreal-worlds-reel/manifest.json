@@ -1,0 +1,57 @@
+{
+  "id": "st23-surreal-worlds-reel",
+  "name": "ST23 Surreal Worlds Reel",
+  "description": "fashion, jewelry, beauty, events and imagination pieces. 9:16, about 9 seconds. Needs a real 9 to 12 s clip of a person on a plain wall and written permission.",
+  "category": "B",
+  "subcategory": null,
+  "purpose": "fashion, jewelry, beauty, events and imagination pieces. 9:16, about 9 seconds. Needs a real 9 to 12 s clip of a person on a plain wall and written permission.",
+  "formats": [
+    "reel"
+  ],
+  "recommended": "fashion, jewelry, beauty, events and imagination pieces. 9:16, about 9 seconds. Needs a real 9 to 12 s clip of a person on a plain wall and written permission.",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/Surreal Worlds Reel.txt",
+    "checksum": "c7a7ad5bd8df97a9b2ac40439ffd0d35c9c90a04c0500897e7a30607240b704b",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using ST23 Surreal Worlds Reel",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

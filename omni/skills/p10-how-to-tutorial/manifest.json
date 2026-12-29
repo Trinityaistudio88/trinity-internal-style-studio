@@ -1,0 +1,73 @@
+{
+  "id": "p10-how-to-tutorial",
+  "name": "P10 How-to tutorial",
+  "description": "Workflows, tool guides, lead magnets",
+  "category": "C",
+  "subcategory": null,
+  "purpose": "Workflows, tool guides, lead magnets",
+  "formats": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "recommended": "Workflows, tool guides, lead magnets",
+  "inappropriate": "Steps you have not run yourself",
+  "inputs": {
+    "required": [
+      "Real screenshots",
+      "the exact prompt",
+      "result"
+    ],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [
+    "Real screenshots",
+    "the exact prompt",
+    "result"
+  ],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "/mnt/project-files/Trinity Style Library.xlsx",
+    "checksum": "1ae9e4d05591cd2ec8aef1a8747263a2159161dc873830969431004bd11a4cff",
+    "locator": "Recipes!row 11"
+  },
+  "procedure": [
+    "4:5 slide system: warm white, large step number, short imperative title, one real screenshot in a rounded frame with a single {ACCENT} callout arrow, one line tip. Cover shows the finished result large with the promise \"{HOOK}\".",
+    "Screen recording with zooms on each click, step label top left, 3s per step, result first and last.",
+    "1 result and promise. 2 what you need. 3-6 steps. 7 keyword CTA."
+  ],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using P10 How-to tutorial",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

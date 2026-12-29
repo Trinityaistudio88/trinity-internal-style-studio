@@ -1,0 +1,59 @@
+{
+  "id": "st8-niche-pitch-reel",
+  "name": "ST8 Niche Pitch Reel",
+  "description": "pitching a service to one niche with a presenter, giant words and floating cards. 9:16, about 22 seconds.",
+  "category": "B",
+  "subcategory": null,
+  "purpose": "pitching a service to one niche with a presenter, giant words and floating cards. 9:16, about 22 seconds.",
+  "formats": [
+    "reel",
+    "carousel"
+  ],
+  "recommended": "pitching a service to one niche with a presenter, giant words and floating cards. 9:16, about 22 seconds.",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "carousel"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/Niche Pitch Reel.txt",
+    "checksum": "60457b191a0309e2670ec66bcee6e716c0c0f65e9b1015d9eb21b5802984a223",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using ST8 Niche Pitch Reel",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

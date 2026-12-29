@@ -10,11 +10,11 @@ export function interpret(instruction: string, o: Partial<Brief> = {}): Brief {
   const pick = <T>(k: string, given: T | undefined, v: T): T => { if (given !== undefined) return given; inferred.push(k); return v }
   const format: Format = has(/3d (web)?site|immersive/) ? 'website3d' : has(/web ?site|landing page|web page/) ? 'website' : has(/carousel|slides?\b/) ? 'carousel' : has(/reel|short|tiktok|video/) ? 'reel'
     : has(/rebrand|brand identity|branding/) ? 'branding' : has(/reinvent/) ? 'product' : has(/advert|campaign|\bad\b/) ? 'ad' : has(/how|explain|teach/) ? 'reel' : has(/\b(three|four|five|six|seven|\d+) (ways|tips|steps|ideas|mistakes)/) ? 'carousel' : 'static'
-  const f = pick('format', o.format, format), secs = t.match(/(\d+)[- ]?(?:s\b|sec)/), sl = t.match(/(\d+)[- ]slide/)
+  const f = pick('format', o.format, format), secs = Math.max(0, ...[...t.matchAll(/(\d+)[- ]?(?:s\b|sec)/g)].map((m) => +m[1])), sl = t.match(/(\d+)[- ]slide/)
   const teach = has(/how|explain|teach|ways|tips|guide/)
   return {
     instruction, format: f, platforms: pick('platforms', o.platforms, f === 'reel' ? ['instagram', 'tiktok', 'youtube'] : f.startsWith('website') ? [] : ['instagram']),
-    seconds: f === 'reel' ? Math.min(pick('duration', o.seconds, secs ? +secs[1] : 25), 60) : undefined, slides: f === 'carousel' ? Math.min(Math.max(pick('slides', o.slides, sl ? +sl[1] : 7), 2), 10) : undefined,
+    seconds: f === 'reel' ? Math.min(pick('duration', o.seconds, secs || 25), 60) : undefined, slides: f === 'carousel' ? Math.min(Math.max(pick('slides', o.slides, sl ? +sl[1] : 7), 2), 10) : undefined,
     method: f === 'reel' ? pick('method', o.method, teach ? 'A' : 'B') : undefined,
     audience: pick('audience', o.audience, has(/entrepreneur|business|founder/) ? 'Entrepreneurs and small business owners' : 'People curious about using AI in their work'),
     objective: pick('objective', o.objective, teach ? 'Teach one useful thing and earn a save' : 'Create desire and recognition'), mode: pick('mode', o.mode, DEFAULT_MODE), inferred,
@@ -66,13 +66,14 @@ export function preflight(b: Brief, c: Row, assets: Need[]): { ok: boolean; prob
   if (b.format === 'carousel' && (c.copy?.length ?? 0) !== b.slides) p.push(`copy covers ${c.copy?.length ?? 0} of ${b.slides} slides`)
   return { ok: !p.length, problems: p, hash: sha(stable({ b, c, assets })) }
 }
+export const titleOf = (t: string) => (t.split('\n').map((l) => l.replace(/^[#*\s>-]+|[*\s]+$/g, '')).find(Boolean) ?? 'Untitled').slice(0, 80)
 export function createCampaign(s: Store, instruction: string, o: Partial<Brief> & { authorized?: boolean; publishAt?: string } = {}) {
   const b = interpret(instruction, o)
   if (MODES[b.mode].needsAuthorization && !o.authorized) throw new Error('EXPERIMENTAL mode needs explicit authorization')
   const skills = select(s, instruction, b.format, MODES[b.mode].maxSkills), brief = id('brf'), cmp = id('cmp')
   return s.tx(() => {
     s.insert('creative_briefs', { id: brief, instruction, inferred: b, created_at: now() })
-    s.insert('campaigns', { id: cmp, name: instruction.slice(0, 80), brief_id: brief, mode: b.mode, status: 'PRODUCTION', publish_at: o.publishAt, created_at: now() })
+    s.insert('campaigns', { id: cmp, name: titleOf(instruction), brief_id: brief, mode: b.mode, status: 'PRODUCTION', publish_at: o.publishAt, created_at: now() })
     s.insert('production_plans', { id: id('pln'), campaign_id: cmp, version: 1, plan: { brief: b, skills, policy: CANON }, created_at: now() })
     for (const k of skills) s.insert('skill_execution_logs', { id: id('skl'), skill_id: k.id, campaign_id: cmp, reason: k.why, created_at: now() })
     return { campaign: cmp, brief: b, skills }

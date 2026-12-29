@@ -1,0 +1,57 @@
+{
+  "id": "pipeline",
+  "name": "Pipeline",
+  "description": "# Pipeline Stack: Remotion (composition, motion), FFmpeg (cuts, audio), Whisper (word timestamps), a video matting model (presenter cut-out). Check licenses before use and tell the user about any paid one. Verify current",
+  "category": "M",
+  "subcategory": null,
+  "purpose": "# Pipeline Stack: Remotion (composition, motion), FFmpeg (cuts, audio), Whisper (word timestamps), a video matting model (presenter cut-out). Check licenses before use and tell the user about any paid one. Verify current",
+  "formats": [
+    "reel"
+  ],
+  "recommended": "# Pipeline Stack: Remotion (composition, motion), FFmpeg (cuts, audio), Whisper (word timestamps), a video matting model (presenter cut-out). Check licenses before use and tell the user about any paid one. Verify current",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "/mnt/project-files/reel-studio.skill",
+    "checksum": "85120aa322592f877f3f2c3389b4d7071f0975ded1920e33d9c478e5fd28fe58",
+    "locator": "reel-studio/references/pipeline.md"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using Pipeline",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

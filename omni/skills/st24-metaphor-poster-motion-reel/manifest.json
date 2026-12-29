@@ -1,0 +1,61 @@
+{
+  "id": "st24-metaphor-poster-motion-reel",
+  "name": "ST24 Metaphor Poster Motion Reel",
+  "description": "ideas, rules, lessons and quotes, each shown by one symbolic object. 9:16, about 10 seconds, loops. 3 to 9 ideas.",
+  "category": "L",
+  "subcategory": null,
+  "purpose": "ideas, rules, lessons and quotes, each shown by one symbolic object. 9:16, about 10 seconds, loops. 3 to 9 ideas.",
+  "formats": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "recommended": "ideas, rules, lessons and quotes, each shown by one symbolic object. 9:16, about 10 seconds, loops. 3 to 9 ideas.",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/Metaphor Poster Motion Reel.txt",
+    "checksum": "9c3514a5db8dc85b43c49a90f63b5c8acca38c21721a4555fbd041b575e68652",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using ST24 Metaphor Poster Motion Reel",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

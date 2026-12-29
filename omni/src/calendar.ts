@@ -20,7 +20,9 @@ export function csv(t: string): Row[] {
   const [h, ...b] = rows.filter((r) => r.some((x) => x.trim()))
   return b.map((r) => Object.fromEntries(h.map((k, i) => [k.trim(), (r[i] ?? '').trim()])))
 }
-const F: Record<string, RegExp> = { date: /^(date|day|fecha|publish)/i, time: /^(time|hora)/i, topic: /^(topic|tema|title|idea)/i, hook: /hook|gancho/i, objective: /objective|goal|objetivo/i, product: /product/i, audience: /audience|público/i, platforms: /platform|channel|plataforma/i, format: /^(format|type|formato)/i, refs: /ref/i, cta: /cta|call/i, priority: /prior/i }
+const F: Record<string, RegExp> = { date: /^(date|day|fecha|publish)/i, time: /^(time|hora)/i, topic: /^(topic|tema|title|idea)/i, hook: /hook|gancho/i, objective: /objective|goal|objetivo/i, product: /product/i, audience: /audience|público/i, platforms: /platform|channel|plataforma/i, format: /^(format|type|formato)/i, refs: /ref/i, cta: /cta|call/i, prompt: /^(prompt|brief|instruc)/i, priority: /prior/i }
+// A pasted prompt is used as written. The other columns are added to it, never dropped.
+const instruction = (format: string, g: (k: string) => string) => [g('topic'), g('prompt') || `Make a ${format} about this.`, ...([['Hook', 'hook'], ['Objective', 'objective'], ['Product', 'product'], ['Audience', 'audience'], ['Call to action', 'cta'], ['References', 'refs']] as const).filter(([, k]) => g(k)).map(([n, k]) => `${n}: ${g(k)}`)].join('\n')
 export function importCalendar(s: Store, source: string, rows: Row[]) {
   const made: Row[] = [], problems: string[] = []; let existing = 0
   rows.forEach((r, i) => {
@@ -32,7 +34,7 @@ export function importCalendar(s: Store, source: string, rows: Row[]) {
       const auto = !g('format') || /auto/i.test(g('format')), b = interpret(`${g('topic')} ${g('hook')}`, auto ? {} : { format: interpret(g('format')).format })
       const plats = g('platforms') ? g('platforms').toLowerCase().split(/[,/;+]\s*/).filter(Boolean) : b.platforms
       const row = s.insert('content_calendar', { id: id('cal'), source, publish_at: when, topic: g('topic'), hook: g('hook'), objective: g('objective') || b.objective, product: g('product'), audience: g('audience') || b.audience, platforms: plats, format: b.format, refs: g('refs'), cta: g('cta'), priority: /high|alta|1/i.test(g('priority')) ? 1 : 2, status: 'IDEA', raw: r })
-      const j = enqueue(s, 'produce', { calendar: row.id, instruction: `${b.format} about ${g('topic')}${g('hook') ? `. Hook: ${g('hook')}` : ''}`, format: b.format, platforms: plats }, { key: 'calendar:' + row.id })
+      const j = enqueue(s, 'produce', { calendar: row.id, instruction: instruction(b.format, g), format: b.format, platforms: plats, publishAt: when }, { key: 'calendar:' + row.id })
       made.push({ ...row, job: j.id })
     } catch (e: any) { problems.push(`row ${i + 2}: ${e.message}`) }
   })

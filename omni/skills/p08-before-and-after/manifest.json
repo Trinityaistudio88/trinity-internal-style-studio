@@ -1,0 +1,69 @@
+{
+  "id": "p08-before-and-after",
+  "name": "P08 Before and after",
+  "description": "Editing, redesign, retouch and rebrand services",
+  "category": "C",
+  "subcategory": null,
+  "purpose": "Editing, redesign, retouch and rebrand services",
+  "formats": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "recommended": "Editing, redesign, retouch and rebrand services",
+  "inappropriate": "A faked before; someone else's work shown as yours",
+  "inputs": {
+    "required": [
+      "The real original and the real result"
+    ],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [
+    "The real original and the real result"
+  ],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "/mnt/project-files/Trinity Style Library.xlsx",
+    "checksum": "1ae9e4d05591cd2ec8aef1a8747263a2159161dc873830969431004bd11a4cff",
+    "locator": "Recipes!row 9"
+  },
+  "procedure": [
+    "Vertical 9:16: two tilted phones or two stacked cards on {BRAND_COLOR} or dark set. Left or top \"Before\": the untouched original. Right or bottom \"After\": the finished version, larger. Optional comment bubble at top with the doubt \"{DOUBT}\". Big condensed title \"{HOOK}\". Identical crop on both so the change is obvious.",
+    "0-2s doubt bubble and before. 2-3s wipe or flip. 3-8s after plays. 8-10s both side by side and CTA.",
+    "1 after. 2 before. 3 what changed. 4 detail. 5 CTA."
+  ],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using P08 Before and after",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

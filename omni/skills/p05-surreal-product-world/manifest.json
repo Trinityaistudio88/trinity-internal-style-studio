@@ -1,0 +1,73 @@
+{
+  "id": "p05-surreal-product-world",
+  "name": "P05 Surreal product world",
+  "description": "Launches, seasonal campaigns, scroll stoppers",
+  "category": "H",
+  "subcategory": null,
+  "purpose": "Launches, seasonal campaigns, scroll stoppers",
+  "formats": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "recommended": "Launches, seasonal campaigns, scroll stoppers",
+  "inappropriate": "Two ideas in one frame; recognizable brands, celebrities or characters",
+  "inputs": {
+    "required": [
+      "Product photo",
+      "logo",
+      "one-line idea"
+    ],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [
+    "Product photo",
+    "logo",
+    "one-line idea"
+  ],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "/mnt/project-files/Trinity Style Library.xlsx",
+    "checksum": "1ae9e4d05591cd2ec8aef1a8747263a2159161dc873830969431004bd11a4cff",
+    "locator": "Recipes!row 6"
+  },
+  "procedure": [
+    "Vertical 9:16 photoreal surreal scene where {PRODUCT} becomes part of the world: {ONE_IDEA} (for example engraved in wet sand, a building-size billboard, a townhouse, a giant object split open). One idea only. Real-world physics of light: golden hour or soft night, correct shadows and scale cues (people, cars, waves). The product remains accurate to the supplied photo. Wide quiet area for a short title.",
+    "0-3s the world shows the shape before the product is obvious. 3-6s the transformation (wave washes, lights switch on, object opens). 6-9s camera pushes to the real product. 9-10s title.",
+    "1 the world. 2 detail. 3 the plain product. 4 how it was imagined. 5 CTA."
+  ],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using P05 Surreal product world",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

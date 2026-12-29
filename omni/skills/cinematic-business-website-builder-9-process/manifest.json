@@ -1,0 +1,59 @@
+{
+  "id": "cinematic-business-website-builder-9-process",
+  "name": "Cinematic business website builder: 9. Process",
+  "description": "## 9. Process 1. Inventory the images and write a 10-line creative brief: business, signature, palette, fonts, headline. 2. Build the hero first. Screenshot it at 375, 768 and 1440 px. Critique and fix. 3. Build the rema",
+  "category": "H",
+  "subcategory": null,
+  "purpose": "## 9. Process 1. Inventory the images and write a 10-line creative brief: business, signature, palette, fonts, headline. 2. Build the hero first. Screenshot it at 375, 768 and 1440 px. Critique and fix. 3. Build the rema",
+  "formats": [
+    "website3d",
+    "website"
+  ],
+  "recommended": "## 9. Process 1. Inventory the images and write a 10-line creative brief: business, signature, palette, fonts, headline. 2. Build the hero first. Screenshot it at 375, 768 and 1440 px. Critique and fix. 3. Build the rema",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "website3d",
+    "website"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "/mnt/project-files/Cinematic business website prompt (1).md",
+    "checksum": "17966416b2622220d40f2f6b8c42fda1fa38a2a90994baf20377dfb036fd7199",
+    "locator": "section \"9. Process\""
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a website3d using Cinematic business website builder: 9. Process",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

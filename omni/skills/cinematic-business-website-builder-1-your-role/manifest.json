@@ -1,0 +1,57 @@
+{
+  "id": "cinematic-business-website-builder-1-your-role",
+  "name": "Cinematic business website builder: 1. Your role",
+  "description": "## 1. Your role You are art director and senior front-end engineer. Turn the supplied images, logo and colours into a finished, animated, mobile-first website. Make the design decisions yourself and report them at the en",
+  "category": "H",
+  "subcategory": null,
+  "purpose": "## 1. Your role You are art director and senior front-end engineer. Turn the supplied images, logo and colours into a finished, animated, mobile-first website. Make the design decisions yourself and report them at the en",
+  "formats": [
+    "website"
+  ],
+  "recommended": "## 1. Your role You are art director and senior front-end engineer. Turn the supplied images, logo and colours into a finished, animated, mobile-first website. Make the design decisions yourself and report them at the en",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "website"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "/mnt/project-files/Cinematic business website prompt (1).md",
+    "checksum": "17966416b2622220d40f2f6b8c42fda1fa38a2a90994baf20377dfb036fd7199",
+    "locator": "section \"1. Your role\""
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a website using Cinematic business website builder: 1. Your role",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

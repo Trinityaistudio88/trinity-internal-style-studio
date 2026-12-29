@@ -1,3 +1,4 @@
+import { currentBatch } from './month.ts'
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { Store, id, now, sha, stable, type Row } from './db.ts'
 import { BOGOTA_OFFSET, TIMEZONE } from './policy.ts'
@@ -135,6 +136,8 @@ export async function syncAccounts(s: Store, ghl: Ghl) {
 export async function runApproved(s: Store, ghl: Ghl) {
   const out: Row[] = []
   for (const b of s.all("select a.*, j.campaign_id c from owner_approvals a join production_jobs j on j.type='prepare' and json_extract(j.output,'$.batch')=a.batch_hash where a.decision='approved'")) {
+    // A piece that was changed after this approval was prepared must be approved again.
+    if (currentBatch(s, b.c)?.batch !== b.batch_hash) continue
     const pubs = JSON.parse(b.publications) as Pub[]; if (s.get("select count(*) n from publication_jobs where batch_hash=? and status<>'FAILED'", b.batch_hash)!.n >= pubs.length) continue
     // Three failed sends for one batch is the limit. After that the owner looks at it.
     if (s.get("select count(*) n from system_events where kind='publish_retry' and json_extract(detail,'$.batch')=?", b.batch_hash)!.n >= 3) continue

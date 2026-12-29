@@ -1,0 +1,57 @@
+{
+  "id": "st14-moodboard-reel",
+  "name": "ST14 Moodboard Reel",
+  "description": "launching or presenting a brand mood with nine separate images that arrive card by card.",
+  "category": "F",
+  "subcategory": null,
+  "purpose": "launching or presenting a brand mood with nine separate images that arrive card by card.",
+  "formats": [
+    "reel"
+  ],
+  "recommended": "launching or presenting a brand mood with nine separate images that arrive card by card.",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/Moodboard Reel.txt",
+    "checksum": "ab8ae22cbb342c62677cdfbfe1376342aee1e0af5635cb66115418278f5753d7",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using ST14 Moodboard Reel",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

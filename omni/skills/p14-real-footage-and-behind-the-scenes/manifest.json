@@ -1,0 +1,71 @@
+{
+  "id": "p14-real-footage-and-behind-the-scenes",
+  "name": "P14 Real footage and behind the scenes",
+  "description": "Founder story, selling, humor, setup vs shot",
+  "category": "B",
+  "subcategory": null,
+  "purpose": "Founder story, selling, humor, setup vs shot",
+  "formats": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "recommended": "Founder story, selling, humor, setup vs shot",
+  "inappropriate": "Staged reactions presented as real",
+  "inputs": {
+    "required": [
+      "Your footage",
+      "consent from anyone visible"
+    ],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [
+    "Your footage",
+    "consent from anyone visible"
+  ],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "/mnt/project-files/Trinity Style Library.xlsx",
+    "checksum": "1ae9e4d05591cd2ec8aef1a8747263a2159161dc873830969431004bd11a4cff",
+    "locator": "Recipes!row 15"
+  },
+  "procedure": [
+    "Shot brief, filmed on a phone: {LOCATION}, natural or one practical light, chest or over-shoulder framing, one honest caption \"{HOOK}\" in a simple white box. Optional split: setup on top, final shot below.",
+    "0-1s hook. 1-6s the action in 3 short takes. 6-8s result or reaction. Real sound.",
+    "Candid frames with one line each."
+  ],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using P14 Real footage and behind the scenes",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

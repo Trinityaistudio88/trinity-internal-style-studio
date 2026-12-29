@@ -9,7 +9,8 @@ if (sys.includes('SENTINEL')) {
   // The first version of slide 3 has a known flaw: its body still says WEAK in the plan, so its file name is unknown here. Score by call count instead.
   const n = readFileSync(process.env.HOME + '/claude-calls.log', 'utf8').split('\n').filter((l) => l === 'SENTINEL').length
   say({ units: [{ unit: 'whole', score: process.env.HOME.includes('weak3') && n === 3 ? 90 : 99, findings: process.env.HOME.includes('weak3') && n === 3 ? ['Body text is vague'] : [] }] })
-} else if (sys.includes('correct finished')) say({ changes: [{ index: 2, body: 'Ask for one clear outcome and one deadline.' }] })
+} else if (sys.includes('plan one month')) say({ ideas: x.open.map((o) => ({ index: o.index, topic: 'Idea ' + o.index, hook: 'Hook ' + o.index, prompt: 'Make idea ' + o.index })) })
+else if (sys.includes('correct finished')) say({ changes: [{ index: 2, body: 'Ask for one clear outcome and one deadline.' }] })
 else {
   const b = x.brief, base = { concept: 'Test', direction: 'Calm editorial', objective: b.objective, script: 'Script', audio: 'Soft pulse', continuity: 'One moving line', hierarchy: 'Title then body', layout: 'Left aligned', architecture: 'One page', designSystem: 'Canon', responsive: '390, 820, 1440', components: ['hero'], captions: { instagram: { caption: 'Five ways to use AI agents.', hashtags: ['ai'] } }, assets: [] }
   const titles = ['Five ways', 'Plan the week', 'Draft replies', 'Sort research', 'Check numbers', 'Prepare calls', 'Save this']

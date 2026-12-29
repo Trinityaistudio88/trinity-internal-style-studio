@@ -1,0 +1,57 @@
+{
+  "id": "cinematic-business-website-builder-6-design-system",
+  "name": "Cinematic business website builder: 6. Design system",
+  "description": "## 6. Design system - Tokens from the brand colours: background, surface, text, muted, accent, accent-ink. Check contrast of at least 4.5:1 and adjust shades, not hues. - Type by mood (load only what is used): - Bold foo",
+  "category": "H",
+  "subcategory": null,
+  "purpose": "## 6. Design system - Tokens from the brand colours: background, surface, text, muted, accent, accent-ink. Check contrast of at least 4.5:1 and adjust shades, not hues. - Type by mood (load only what is used): - Bold foo",
+  "formats": [
+    "website"
+  ],
+  "recommended": "## 6. Design system - Tokens from the brand colours: background, surface, text, muted, accent, accent-ink. Check contrast of at least 4.5:1 and adjust shades, not hues. - Type by mood (load only what is used): - Bold foo",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "website"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "/mnt/project-files/Cinematic business website prompt (1).md",
+    "checksum": "17966416b2622220d40f2f6b8c42fda1fa38a2a90994baf20377dfb036fd7199",
+    "locator": "section \"6. Design system\""
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a website using Cinematic business website builder: 6. Design system",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

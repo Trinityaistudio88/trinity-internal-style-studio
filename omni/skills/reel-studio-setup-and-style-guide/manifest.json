@@ -1,0 +1,57 @@
+{
+  "id": "reel-studio-setup-and-style-guide",
+  "name": "Reel Studio setup and style guide",
+  "description": "Reel Studio: setup and style guide This guide goes with the reel-studio.skill file. It gives Claude four reel styles, the 17 effects from the first reel, one build process and rules for choosing between them automaticall",
+  "category": "B",
+  "subcategory": null,
+  "purpose": "Reel Studio: setup and style guide This guide goes with the reel-studio.skill file. It gives Claude four reel styles, the 17 effects from the first reel, one build process and rules for choosing between them automaticall",
+  "formats": [
+    "reel"
+  ],
+  "recommended": "Reel Studio: setup and style guide This guide goes with the reel-studio.skill file. It gives Claude four reel styles, the 17 effects from the first reel, one build process and rules for choosing between them automaticall",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "/mnt/project-files/Reel Studio setup and style guide.pdf",
+    "checksum": "90cd8ac416103945f3e88a3df14d75d47e23b1623e1bc057b8a02968df508090",
+    "locator": "whole document"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using Reel Studio setup and style guide",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

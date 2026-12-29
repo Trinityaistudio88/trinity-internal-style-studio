@@ -1,0 +1,57 @@
+{
+  "id": "cinematic-business-website-builder-4-missing-images",
+  "name": "Cinematic business website builder: 4. Missing images",
+  "description": "## 4. Missing images Use supplied photos first. If a signature needs extra stages or views: - With an image tool available: generate them from the supplied photo, keeping camera, geometry, product label and logo unchange",
+  "category": "A",
+  "subcategory": null,
+  "purpose": "## 4. Missing images Use supplied photos first. If a signature needs extra stages or views: - With an image tool available: generate them from the supplied photo, keeping camera, geometry, product label and logo unchange",
+  "formats": [
+    "website"
+  ],
+  "recommended": "## 4. Missing images Use supplied photos first. If a signature needs extra stages or views: - With an image tool available: generate them from the supplied photo, keeping camera, geometry, product label and logo unchange",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "website"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "/mnt/project-files/Cinematic business website prompt (1).md",
+    "checksum": "17966416b2622220d40f2f6b8c42fda1fa38a2a90994baf20377dfb036fd7199",
+    "locator": "section \"4. Missing images\""
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a website using Cinematic business website builder: 4. Missing images",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "id": "st13-brand-photo-set",
+  "name": "ST13 Brand Photo Set",
+  "description": "showing a new brand identity through 8 matching photos and a 7.5 second grid reel.",
+  "category": "B",
+  "subcategory": null,
+  "purpose": "showing a new brand identity through 8 matching photos and a 7.5 second grid reel.",
+  "formats": [
+    "reel"
+  ],
+  "recommended": "showing a new brand identity through 8 matching photos and a 7.5 second grid reel.",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/brand reel.txt",
+    "checksum": "b2191222988571356aab23f8258d206a9fe7a70f9e4c7bbd6aaba87331f90203",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using ST13 Brand Photo Set",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

@@ -1,0 +1,59 @@
+{
+  "id": "st10-niche-skills-carousel",
+  "name": "ST10 Niche Skills Carousel",
+  "description": "a list carousel with many ideas for one niche. 7 slides, 1080x1440, 56 px safe margin.",
+  "category": "C",
+  "subcategory": null,
+  "purpose": "a list carousel with many ideas for one niche. 7 slides, 1080x1440, 56 px safe margin.",
+  "formats": [
+    "carousel",
+    "static"
+  ],
+  "recommended": "a list carousel with many ideas for one niche. 7 slides, 1080x1440, 56 px safe margin.",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "carousel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/Trinity carousel prompts (1).md",
+    "checksum": "bb216c825c19e2a12131d9736cc6b648b9b5c0b860468d769976e4f573989b29",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a carousel using ST10 Niche Skills Carousel",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

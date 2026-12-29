@@ -16,6 +16,7 @@ import { TIMEZONE } from './policy.ts'
 import { addMetrics, insights } from './learning.ts'
 import { certification, recover, saveToLibrary, supplyImage, verifyStorage } from './operations.ts'
 import { route } from './governance.ts'
+import { askChange, currentBatch, pieces, planMonth } from './month.ts'
 const obj = (p: Row, required: string[] = []) => ({ type: 'object', properties: p, required, additionalProperties: false }), str = { type: 'string' }, FORMAT = { type: 'string', enum: ['reel', 'carousel', 'static', 'ad', 'branding', 'product', 'website', 'website3d'] }
 type Tool = { description: string; input: Row; run: (s: Store, a: Row) => unknown; owner?: boolean }
 // The MCP surface has no approval tool on purpose: a model can prepare a batch but only the owner can approve it.
@@ -24,7 +25,7 @@ export const TOOLS: Record<string, Tool> = {
   search_skills: { description: 'Find creative skills by plain words. Returns names and reasons only.', input: obj({ query: str, format: FORMAT, limit: { type: 'integer', minimum: 1, maximum: 20 } }, ['query']), run: (s, a) => search(s, a.query, { format: a.format, limit: a.limit ?? 5 }) },
   load_skill: { description: 'Load one skill. Level 1 card, 2 instructions, 3 full source, 4 references. Start with 2.', input: obj({ id: str, level: { type: 'integer', minimum: 1, maximum: 4 } }, ['id']), run: (s, a) => load(s, a.id, a.level ?? 2) },
   plan_request: { description: 'Show how a plain instruction would be understood, without starting work.', input: obj({ instruction: str }, ['instruction']), run: (_s, a) => interpret(a.instruction) },
-  create_production: { description: 'Start producing a deliverable from one plain instruction. Safe to repeat: the same request returns the same job.', input: obj({ instruction: str, format: FORMAT, platforms: { type: 'array', items: str }, mode: { type: 'string', enum: ['EFFICIENT', 'SMART', 'FLAGSHIP'] }, publishAt: str }, ['instruction']), run: (s, a) => enqueue(s, 'produce', a) },
+  create_production: { description: 'Start producing a deliverable from one plain instruction. Safe to repeat: the same request returns the same job.', input: obj({ instruction: str, format: FORMAT, platforms: { type: 'array', items: str }, mode: { type: 'string', enum: ['EFFICIENT', 'SMART', 'FLAGSHIP'] }, publishAt: str, seconds: { type: 'integer', minimum: 5, maximum: 60 }, slides: { type: 'integer', minimum: 2, maximum: 10 } }, ['instruction']), run: (s, a) => enqueue(s, 'produce', a) },
   get_job: { description: 'Status, output and error of one job.', input: obj({ id: str }, ['id']), run: (s, a) => s.get('select id,type,status,attempts,error,output,campaign_id,updated_at from production_jobs where id=?', a.id) ?? { error: 'not found' } },
   list_calendar: { description: 'Planned publications in date order.', input: obj({ from: str, to: str }), run: (s, a) => s.all('select id,publish_at,topic,format,platforms,status,campaign_id from content_calendar where publish_at>=? and publish_at<=? order by publish_at limit 200', a.from ?? '', a.to ?? '9999') },
   get_quality_report: { description: 'Gate result and reviews for a campaign.', input: obj({ campaign: str }, ['campaign']), run: (s, a) => { const c = s.all("select distinct checksum from asset_versions where campaign_id=? and kind in ('video','slide','site','image') and invalidated=0", a.campaign).map((r) => r.checksum as string); return { gate: certify(s, c), reviews: s.all(`select unit,stage,score,findings,reviewer from quality_reviews where asset_checksum in (${c.map(() => '?').join(',') || "''"})`, ...c) } } },
@@ -63,17 +64,21 @@ export function gateway(s: Store, o: Opt) {
     'GET /api/calendar': { run: () => s.all('select * from content_calendar order by publish_at limit 400') },
     'GET /api/publications': { run: () => s.all('select id,platform,publish_at,status,error,caption,provider_post_id from publication_jobs order by publish_at desc limit 200') },
     'GET /api/reviews': { run: () => s.all('select asset_checksum,unit,stage,score,findings,reviewer,created_at from quality_reviews order by created_at desc limit 200') },
-    'GET /api/batches': { run: () => s.all("select id,campaign_id,output from production_jobs where type='prepare' and status='done' order by created_at desc limit 50").map((j) => { const o = JSON.parse(j.output); return { job: j.id, campaign: j.campaign_id, ...o, approved: !!s.get("select id from owner_approvals where batch_hash=? and decision='approved'", o.batch), sent: s.get('select count(*) n from publication_jobs where batch_hash=?', o.batch)!.n } }) },
+    'GET /api/batches': { run: () => s.all("select id,campaign_id,output from production_jobs where type='prepare' and status='done' order by created_at desc limit 200").filter((j) => currentBatch(s, j.campaign_id)?.batch === JSON.parse(j.output).batch).map((j) => { const o = JSON.parse(j.output); return { job: j.id, campaign: j.campaign_id, ...o, approved: !!s.get("select id from owner_approvals where batch_hash=? and decision='approved'", o.batch), sent: s.get('select count(*) n from publication_jobs where batch_hash=?', o.batch)!.n } }) },
     'POST /api/accounts/sync': { run: () => syncAccounts(s, ghl()) },
     'POST /api/publications/run': { run: () => runApproved(s, ghl()) },
     'POST /api/jobs': { run: (a) => { check(TOOLS.create_production.input, a); return enqueue(s, 'produce', a) } },
     'POST /api/calendar/import': { run: (a) => importCalendar(s, String(a.source ?? 'upload'), a.csv ? csv(a.csv) : a.rows ?? []) },
+    'POST /api/month': { run: (a) => planMonth(s, a) },
+    'GET /api/pieces': { run: () => pieces(s) },
+    'GET /api/piece': { run: (_a, u) => pieces(s, u.searchParams.get('id') ?? '-')[0] ?? null },
     'POST /api/ingest': { run: () => { if (!o.drop) throw new Bad(409, 'no library folder configured'); return ingest(s, [o.drop]) } },
     'POST /api/publications/preview': { run: (a) => ({ batch: batchHash(a.publications) }) },
     'POST /api/publications/schedule': { run: (a) => schedule(s, ghl(), a.campaign, a.publications, { draft: !!a.draft, userId: a.userId }) },
     'POST /api/publications/verify': { run: () => verifyPublished(s, ghl()) },
     // Owner-only actions. The service token that n8n holds is refused here.
     'POST /api/approvals': { owner: true, run: (a) => { const h = approve(s, a.publications, 'owner'); if (a.batch !== h) throw new Bad(409, 'The batch changed since you saw it'); return { batch: h } } },
+    'POST /api/pieces/change': { owner: true, run: (a) => askChange(s, a.campaign, a.note) },
     'POST /api/assets/approve': { owner: true, run: (a) => ({ changed: s.run("update asset_versions set approval_status=? where id=? and quality_status='passed'", a.approve === false ? 'rejected' : 'approved', a.id) }) },
     'POST /api/skills/state': { owner: true, run: (a) => { setState(s, a.id, a.state, { ...a.evidence, approvedBy: 'owner' }); return { ok: true } } },
     'POST /api/jobs/supply': { owner: true, run: (a) => supplyImage(s, a.id, a.base64, o.data ?? 'data') },

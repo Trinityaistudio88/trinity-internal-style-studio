@@ -1,0 +1,63 @@
+{
+  "id": "st16-data-slide",
+  "name": "ST16 Data Slide",
+  "description": "Slide 2 proof with a bar chart. Off-white, orange glow, three bars",
+  "category": "C",
+  "subcategory": null,
+  "purpose": "Slide 2 proof with a bar chart. Off-white, orange glow, three bars",
+  "formats": [
+    "carousel",
+    "static"
+  ],
+  "recommended": "Slide 2 proof with a bar chart. Off-white, orange glow, three bars",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [
+      "Full prompt file in Google Drive"
+    ],
+    "optional": []
+  },
+  "outputs": [
+    "carousel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [
+    "Full prompt file in Google Drive"
+  ],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "/mnt/project-files/Trinity Style Library.xlsx",
+    "checksum": "1ae9e4d05591cd2ec8aef1a8747263a2159161dc873830969431004bd11a4cff",
+    "locator": "Styles!row 13"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a carousel using ST16 Data Slide",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

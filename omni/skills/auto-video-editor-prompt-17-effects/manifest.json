@@ -1,0 +1,57 @@
+{
+  "id": "auto-video-editor-prompt-17-effects",
+  "name": "Auto video editor prompt 17 effects",
+  "description": "Auto video editor prompt: 17 effects How to use it 1. Open Claude Code, or another Claude session that can run code and read your files. A plain chat can plan edits, but it may not be able to render them. 2. Paste the wh",
+  "category": "L",
+  "subcategory": null,
+  "purpose": "Auto video editor prompt: 17 effects How to use it 1. Open Claude Code, or another Claude session that can run code and read your files. A plain chat can plan edits, but it may not be able to render them. 2. Paste the wh",
+  "formats": [
+    "reel"
+  ],
+  "recommended": "Auto video editor prompt: 17 effects How to use it 1. Open Claude Code, or another Claude session that can run code and read your files. A plain chat can plan edits, but it may not be able to render them. 2. Paste the wh",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "/mnt/project-files/Auto video editor prompt 17 effects.pdf",
+    "checksum": "dc41b2fb65948ab0ef65ba3a3a8ee4f0e09354f9445a000b9946afc72de1321b",
+    "locator": "whole document"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using Auto video editor prompt 17 effects",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

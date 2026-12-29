@@ -1,0 +1,57 @@
+{
+  "id": "st19-proof-screen-reel",
+  "name": "ST19 Proof Screen Reel",
+  "description": "answering a doubt, showing how something is made or proving a result in one look. 9:16, about 11 seconds, loops.",
+  "category": "B",
+  "subcategory": null,
+  "purpose": "answering a doubt, showing how something is made or proving a result in one look. 9:16, about 11 seconds, loops.",
+  "formats": [
+    "reel"
+  ],
+  "recommended": "answering a doubt, showing how something is made or proving a result in one look. 9:16, about 11 seconds, loops.",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/Proof Screen Reel.txt",
+    "checksum": "26da3e8f40b9e22dadad57f0c7ea874a6e9fbb98bef4183bd111deae14e4ea6c",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using ST19 Proof Screen Reel",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

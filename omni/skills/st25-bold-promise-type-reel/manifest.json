@@ -1,0 +1,59 @@
+{
+  "id": "st25-bold-promise-type-reel",
+  "name": "ST25 Bold Promise Type Reel",
+  "description": "a brand statement in kinetic type with one hero image per beat. 9:16, about 14 seconds.",
+  "category": "C",
+  "subcategory": null,
+  "purpose": "a brand statement in kinetic type with one hero image per beat. 9:16, about 14 seconds.",
+  "formats": [
+    "reel",
+    "carousel"
+  ],
+  "recommended": "a brand statement in kinetic type with one hero image per beat. 9:16, about 14 seconds.",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "carousel"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/Bold Promise Type Reel.txt",
+    "checksum": "aa2ad6bb338ee4a6a29929e4bff9a9b9a87c99987b650890876075f2ef38b295",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using ST25 Bold Promise Type Reel",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

@@ -1,0 +1,59 @@
+{
+  "id": "brand-3d",
+  "name": "Brand 3D",
+  "description": "# Brand 3D Feel: polished agency promo around a real presenter. Tokens: light airy room or sky; one saturated brand color (default royal blue); heavy italic display type with soft 3D depth; thin outlined UI cards with so",
+  "category": "L",
+  "subcategory": null,
+  "purpose": "# Brand 3D Feel: polished agency promo around a real presenter. Tokens: light airy room or sky; one saturated brand color (default royal blue); heavy italic display type with soft 3D depth; thin outlined UI cards with so",
+  "formats": [
+    "reel",
+    "ad"
+  ],
+  "recommended": "# Brand 3D Feel: polished agency promo around a real presenter. Tokens: light airy room or sky; one saturated brand color (default royal blue); heavy italic display type with soft 3D depth; thin outlined UI cards with so",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "ad"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "/mnt/project-files/reel-studio.skill",
+    "checksum": "85120aa322592f877f3f2c3389b4d7071f0975ded1920e33d9c478e5fd28fe58",
+    "locator": "reel-studio/references/brand-3d.md"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using Brand 3D",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

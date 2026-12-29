@@ -11,4 +11,13 @@ One instruction becomes a plan, a render, measured checks, an independent review
 
 Run: `npm ci`, then `npm test` and `npm run typecheck`. Server setup: copy `deploy/env.example` to `deploy/.env`, fill it in, then `docker compose --env-file .env up -d --build` inside `deploy/`.
 
-The private prompt library, the skill files made from it, and account ids are left out on purpose because this repository is public.
+## The page
+
+- **Create**: paste one or more prompts, choose Reel, Carousel, Post, Ad or Website, press Create.
+- **Month**: choose what goes out on each weekday, give a theme and any own ideas, see the whole plan, change it, then start it. Pieces are made one at a time in date order and wait when a plan limit is reached.
+- **Pieces** and **Needs you**: progress, preview, change requests and the final yes.
+- **More**: all earlier pages, including the F1 to F23 style studio.
+
+The page is built from `web/src` with `node web/build.ts`. `node web/build.ts --demo <folder>` writes a preview with sample data.
+
+`library/`, `skills/` and `docs/` hold the owner's prompt library, so keep this repository private. Drive ids stay in `n8n/private.json`, which is never committed.

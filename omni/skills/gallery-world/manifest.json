@@ -1,0 +1,57 @@
+{
+  "id": "gallery-world",
+  "name": "Gallery World",
+  "description": "# Gallery World Feel: camera travelling through a museum built for the message. Tokens: rich walls (deep green, plum) or sky with classical columns; gold frames; elegant serif headlines; warm spotlights. Scene kit 1. Mon",
+  "category": "A",
+  "subcategory": null,
+  "purpose": "# Gallery World Feel: camera travelling through a museum built for the message. Tokens: rich walls (deep green, plum) or sky with classical columns; gold frames; elegant serif headlines; warm spotlights. Scene kit 1. Mon",
+  "formats": [
+    "website3d"
+  ],
+  "recommended": "# Gallery World Feel: camera travelling through a museum built for the message. Tokens: rich walls (deep green, plum) or sky with classical columns; gold frames; elegant serif headlines; warm spotlights. Scene kit 1. Mon",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "website3d"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "/mnt/project-files/reel-studio.skill",
+    "checksum": "85120aa322592f877f3f2c3389b4d7071f0975ded1920e33d9c478e5fd28fe58",
+    "locator": "reel-studio/references/gallery-world.md"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a website3d using Gallery World",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

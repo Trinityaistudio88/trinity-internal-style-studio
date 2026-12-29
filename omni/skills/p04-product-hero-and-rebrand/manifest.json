@@ -1,0 +1,71 @@
+{
+  "id": "p04-product-hero-and-rebrand",
+  "name": "P04 Product hero and rebrand",
+  "description": "Product creation, rebranding, packaging",
+  "category": "G",
+  "subcategory": null,
+  "purpose": "Product creation, rebranding, packaging",
+  "formats": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "recommended": "Product creation, rebranding, packaging",
+  "inappropriate": "Other companies' bottles, names or logos; redrawn label text",
+  "inputs": {
+    "required": [
+      "Label artwork or logo as a flat file",
+      "product photo from two angles"
+    ],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [
+    "Label artwork or logo as a flat file",
+    "product photo from two angles"
+  ],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "/mnt/project-files/Trinity Style Library.xlsx",
+    "checksum": "1ae9e4d05591cd2ec8aef1a8747263a2159161dc873830969431004bd11a4cff",
+    "locator": "Recipes!row 5"
+  },
+  "procedure": [
+    "Vertical 9:16 premium product photograph of {PRODUCT} by {BRAND}, label exactly as in the supplied artwork. Set built from the product's own story: {INGREDIENTS_OR_MATERIALS} arranged around it on {SURFACE}, seamless backdrop in {BRAND_COLOR}. One hard key light from upper left with a defined shadow, soft rim light tracing the edges, controlled glass or material reflections, a few droplets or particles frozen in air. 100 mm macro look, centered hero taking 55% of the frame height, clean space top for a two-word title.",
+    "0-2s elements drift in from off frame. 2-5s they orbit and settle around the product. 5-8s slow 15 degree orbit, light sweep across the label. 8-10s title fades in.",
+    "1 hero. 2 ingredient or material close-up. 3 detail macro. 4 old vs new. 5 in use. 6 CTA."
+  ],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using P04 Product hero and rebrand",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

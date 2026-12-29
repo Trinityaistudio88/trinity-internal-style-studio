@@ -1,0 +1,59 @@
+{
+  "id": "st1-st4-four-studio-ad-styles",
+  "name": "ST1-ST4 Four studio ad styles",
+  "description": "short ads with a person cut out on a designed set and animated text on top. Four looks, about 5 seconds each, 9:16. They also work together as a 2x2 grid with the logo in the center.",
+  "category": "L",
+  "subcategory": null,
+  "purpose": "short ads with a person cut out on a designed set and animated text on top. Four looks, about 5 seconds each, 9:16. They also work together as a 2x2 grid with the logo in the center.",
+  "formats": [
+    "reel",
+    "ad"
+  ],
+  "recommended": "short ads with a person cut out on a designed set and animated text on top. Four looks, about 5 seconds each, 9:16. They also work together as a 2x2 grid with the logo in the center.",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "ad"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/The reel by aslaniedits is a 2x2 gr.txt",
+    "checksum": "12f3a2b7f1706f675632a1f5dc270c193192ff46406e3666597f42ff71fb0c10",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using ST1-ST4 Four studio ad styles",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

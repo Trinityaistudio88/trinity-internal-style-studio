@@ -1,0 +1,71 @@
+{
+  "id": "p09-editorial-idea-page",
+  "name": "P09 Editorial idea page",
+  "description": "Lessons, AI news, cheat sheets, saves",
+  "category": "C",
+  "subcategory": null,
+  "purpose": "Lessons, AI news, cheat sheets, saves",
+  "formats": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "recommended": "Lessons, AI news, cheat sheets, saves",
+  "inappropriate": "Unverified figures; text generated inside an image model",
+  "inputs": {
+    "required": [
+      "Topic",
+      "verified facts and source"
+    ],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [
+    "Topic",
+    "verified facts and source"
+  ],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "/mnt/project-files/Trinity Style Library.xlsx",
+    "checksum": "1ae9e4d05591cd2ec8aef1a8747263a2159161dc873830969431004bd11a4cff",
+    "locator": "Recipes!row 10"
+  },
+  "procedure": [
+    "4:5 editorial page on cream #F5F1E8. Top: small tag line. Title in heavy lowercase sans, one line definition under it. Center: one simple ink diagram with a single {ACCENT} highlight. Below: 3 short lines of explanation and one italic takeaway. Footer: source and handle. Wide margins, strict grid, no gradients. Render as code so all text is exact.",
+    "Title types on, diagram draws itself line by line, accent fills last, takeaway fades in, 8s total.",
+    "1 cover with number promise. 2-7 one idea per slide, same grid. 8 recap. 9 save and follow."
+  ],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using P09 Editorial idea page",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

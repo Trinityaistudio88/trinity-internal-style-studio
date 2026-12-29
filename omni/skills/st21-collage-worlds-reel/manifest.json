@@ -1,0 +1,57 @@
+{
+  "id": "st21-collage-worlds-reel",
+  "name": "ST21 Collage Worlds Reel",
+  "description": "moods, places, eras and one product in several worlds. 9:16, about 18 seconds, 4 to 6 worlds.",
+  "category": "B",
+  "subcategory": null,
+  "purpose": "moods, places, eras and one product in several worlds. 9:16, about 18 seconds, 4 to 6 worlds.",
+  "formats": [
+    "reel"
+  ],
+  "recommended": "moods, places, eras and one product in several worlds. 9:16, about 18 seconds, 4 to 6 worlds.",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/Collage Worlds Reel.txt",
+    "checksum": "0dfa0bfe7766351600341b4f06a4fedd847793790c1cbb76bdf14e8b7195db5b",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using ST21 Collage Worlds Reel",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

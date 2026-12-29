@@ -1,0 +1,59 @@
+{
+  "id": "automatic-websites-and-ad-reels-playbook",
+  "name": "Automatic websites and ad reels playbook",
+  "description": "Automatic websites and ad reels playbook Dec 29, 2026 · Daniela What @enkywebstudio actually does The account shows 271 posts and about 58K followers, and sells custom sites plus a course. I scanned 178 reels in the grid",
+  "category": "H",
+  "subcategory": null,
+  "purpose": "Automatic websites and ad reels playbook Dec 29, 2026 · Daniela What @enkywebstudio actually does The account shows 271 posts and about 58K followers, and sells custom sites plus a course. I scanned 178 reels in the grid",
+  "formats": [
+    "reel",
+    "website"
+  ],
+  "recommended": "Automatic websites and ad reels playbook Dec 29, 2026 · Daniela What @enkywebstudio actually does The account shows 271 posts and about 58K followers, and sells custom sites plus a course. I scanned 178 reels in the grid",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "website"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "/mnt/project-files/Automatic websites and ad reels playbook.pdf",
+    "checksum": "c23610f4717d95413fd034e35c9d9b9b678385e4ebce66349cfaf41cd0725672",
+    "locator": "whole document"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using Automatic websites and ad reels playbook",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

@@ -1,0 +1,59 @@
+{
+  "id": "st20-showcase-menu-reel",
+  "name": "ST20 Showcase Menu Reel",
+  "description": "a portfolio or a list of services in one reel. 9:16, about 16 seconds. Needs 6 to 10 items with one finished clip or photo each.",
+  "category": "C",
+  "subcategory": null,
+  "purpose": "a portfolio or a list of services in one reel. 9:16, about 16 seconds. Needs 6 to 10 items with one finished clip or photo each.",
+  "formats": [
+    "reel",
+    "carousel"
+  ],
+  "recommended": "a portfolio or a list of services in one reel. 9:16, about 16 seconds. Needs 6 to 10 items with one finished clip or photo each.",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "carousel"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/Showcase Menu Reel.txt",
+    "checksum": "7cfbfe593592921905e8d21248868671c6a1a6543ba996cb353c421d5ea138bc",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using ST20 Showcase Menu Reel",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

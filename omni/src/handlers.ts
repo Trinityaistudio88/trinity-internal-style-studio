@@ -16,11 +16,12 @@ export const MEDIA = join(DATA, 'media')
 const dir = (c: string) => { const d = join(DATA, 'work', c); mkdirSync(d, { recursive: true }); return d }
 const S = { type: 'string' }, arr = (items: Row) => ({ type: 'array', items }), obj = (properties: Row, required = Object.keys(properties)) => ({ type: 'object', properties, required })
 const CREATIVE = obj({ concept: S, direction: S, objective: S, script: S, audio: S, continuity: S, hierarchy: S, layout: S, architecture: S, designSystem: S, responsive: S, components: arr(S), copy: arr(obj({ title: S, body: S, visual: S })), scenes: arr(obj({ start: { type: 'number' }, end: { type: 'number' }, layout: { enum: ['hook', 'statement', 'list', 'steps', 'quote', 'cta'] }, text: S, items: arr(S) })), assets: arr(obj({ key: S, description: S, synthetic: { type: 'boolean' } })), images: { type: 'object' }, captions: { type: 'object' } }, ['concept', 'direction', 'captions'])
+const IDEAS = obj({ ideas: arr(obj({ index: { type: 'integer' }, topic: S, hook: S, prompt: S })) })
 const REVIEW = obj({ units: arr(obj({ unit: S, score: { type: 'number' }, findings: arr(S) })) })
 const FIX = obj({ changes: arr(obj({ index: { type: 'integer' }, title: S, body: S, text: S, layout: S, items: arr(S) }, ['index'])) })
 export const handlers: Record<string, Handler> = {
   async produce(i, { store: s }) {
-    const c = createCampaign(s, i.instruction, { format: i.format, platforms: i.platforms, mode: i.mode, publishAt: i.publishAt })
+    const c = createCampaign(s, i.instruction, { format: i.format, platforms: i.platforms, mode: i.mode, publishAt: i.publishAt, seconds: i.seconds, slides: i.slides })
     if (i.calendar) s.run("update content_calendar set status='PRODUCTION',campaign_id=? where id=?", c.campaign, i.calendar)
     return { campaign: c.campaign, next: enqueue(s, 'direct', { campaign: c.campaign }, { campaign: c.campaign }).id }
   },
@@ -39,6 +40,14 @@ export const handlers: Record<string, Handler> = {
     }
     const img = [...jobs.values()]
     return { render: enqueue(s, 'render', { campaign: i.campaign, preflight: pf.hash }, { campaign: i.campaign, after: img }).id }
+  },
+  // Fills the empty days of a month. The owner reads and changes the ideas before anything is made.
+  async plan(i, { store: s }) {
+    const recent = s.all('select topic from content_calendar order by publish_at desc limit 60').map((r) => r.topic), open = (i.slots as Row[]).filter((x) => !x.topic)
+    const r = await askClaude(s, null, 'You plan one month of social content for TRINITY. Return exactly one idea for each open slot, using its index. Suit the idea to the slot format. Vary the angle, and never repeat a topic already used. Never invent figures, clients, results or offers. Topic is a short plain title. Hook is the first line people see. Prompt is two to four sentences telling the creative director what to make.', JSON.stringify({ theme: i.theme, audience: i.audience, open, taken: (i.slots as Row[]).filter((x) => x.topic).map((x) => x.topic), recent }), IDEAS, undefined, { model: modelFor('direct', 'SMART') })
+    const by = new Map((r.ideas as Row[]).map((x) => [x.index, x])), missing = open.filter((x) => !by.get(x.index)?.topic)
+    if (missing.length) throw new Error(`${missing.length} days came back without an idea`)
+    return { slots: (i.slots as Row[]).map((x) => { if (x.topic) return x; const d = by.get(x.index)!; return { ...x, topic: d.topic, hook: d.hook, prompt: d.prompt, by: 'claude' } }) }
   },
   async image(i, { store: s }) {
     const { prompt } = optimizePrompt(i.brief), masters = ((i.from ?? []) as string[]).map((k) => s.get('select id,location from asset_versions where asset_key=? and invalidated=0 order by version desc', `${i.campaign}/${k}`)).filter((m): m is Row => !!m)
@@ -67,7 +76,7 @@ export const handlers: Record<string, Handler> = {
     if (twins.length) { c.problems.push(...twins.map(([p, q]) => `slides ${p + 1} and ${q + 1} look the same`)); c.advance = c.publish = false }
     for (const a of rows) s.run('update asset_versions set quality_status=? where id=?', c.advance ? 'passed' : 'failed', a.id)
     s.run('update campaigns set status=? where id=?', c.advance ? 'REVIEW' : 'PRODUCTION', i.campaign)
-    if (c.publish && !x.format.startsWith('website') && s.get('select publish_at from campaigns where id=?', i.campaign)?.publish_at) enqueue(s, 'prepare', { campaign: i.campaign, files: rows.map((a) => a.checksum) }, { campaign: i.campaign })
+    if (c.publish && !x.format.startsWith('website') && s.get('select publish_at from campaigns where id=?', i.campaign)?.publish_at) enqueue(s, 'prepare', { campaign: i.campaign, files: rows.map((a) => a.checksum), round: s.get("select count(*) n from production_jobs where type='correct' and campaign_id=?", i.campaign)!.n }, { campaign: i.campaign })
     if (!c.publish && !x.format.startsWith('website')) { const n = s.get("select count(*) n from production_jobs where type='correct' and campaign_id=?", i.campaign)!.n; if (n < RETRY.corrections) enqueue(s, 'correct', { campaign: i.campaign, round: n + 1 }, { campaign: i.campaign }); else s.event('quality_blocked', { campaign: i.campaign, lowest: c.lowest, problems: c.problems.slice(0, 5) }) }
     learn(s, i.campaign, c)
     return c
@@ -77,6 +86,7 @@ export const handlers: Record<string, Handler> = {
     const row = s.get('select * from production_plans where campaign_id=? order by version desc', i.campaign)!, plan = JSON.parse(row.plan), video = plan.brief.format === 'reel', list = (video ? plan.creative.scenes : plan.creative.copy) as Row[]
     const latest = s.all("select id,checksum,asset_key from asset_versions a where campaign_id=? and kind in ('slide','video') and version=(select max(version) from asset_versions b where b.asset_key=a.asset_key) order by asset_key", i.campaign)
     const weak = latest.flatMap((a) => s.all('select unit,score,findings from quality_reviews where asset_checksum=? and score<?', a.checksum, 99).map((r) => ({ unit: a.asset_key.split('/').at(-1) + ' ' + r.unit, score: r.score, findings: JSON.parse(r.findings) })))
+    if (i.note) weak.push({ unit: 'The owner asked', score: 0, findings: [i.note] })
     if (!weak.length) throw new Error('Nothing below the gate has a written finding')
     const r = await askClaude(s, i.campaign, 'You correct finished creative work. Change only the listed items that caused a finding and keep everything else. Return each changed item by its zero-based index. Never change scene timing or invent facts.', JSON.stringify({ findings: weak, items: list, kind: video ? 'scenes' : 'slides' }), FIX, undefined, { model: modelFor('correct', plan.brief.mode) })
     const changes = (r.changes as Row[]).filter((c) => list[c.index]); if (!changes.length) throw new Error('No usable correction was returned')

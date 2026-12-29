@@ -1,0 +1,59 @@
+{
+  "id": "trinity-content-studio",
+  "name": "trinity-content-studio",
+  "description": "Use when asked for a Trinity or client reel, carousel, post or poster prompt; picks the right style from the Trinity Style Library sheet, avoids repeats and logs usage.",
+  "category": "C",
+  "subcategory": null,
+  "purpose": "Use when asked for a Trinity or client reel, carousel, post or poster prompt; picks the right style from the Trinity Style Library sheet, avoids repeats and logs usage.",
+  "formats": [
+    "reel",
+    "carousel"
+  ],
+  "recommended": "Use when asked for a Trinity or client reel, carousel, post or poster prompt; picks the right style from the Trinity Style Library sheet, avoids repeats and logs usage.",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "carousel"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "/mnt/project-files/trinity-content-studio.skill",
+    "checksum": "9bc18a47b26cbd8435c1063909797f3e8637260cba59b7c2b96fb25136c76ceb",
+    "locator": "trinity-content-studio/SKILL.md"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using trinity-content-studio",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}
