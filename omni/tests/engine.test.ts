@@ -46,6 +46,9 @@ test('DEPLOY-02, MP-07, EFF-I: a 30-day calendar becomes 30 jobs once, with shar
   const a = importCalendar(s, 'sheet', rows); assert.equal(a.created, 30); assert.deepEqual(a.problems, []); assert.ok(a.shared.length > 0)
   assert.equal(a.entries[0].publish_at, '2027-02-01T14:00:00.000Z') // 09:00 in Bogotá
   const b = importCalendar(s, 'sheet', rows); assert.equal(b.created, 0); assert.equal(b.existing, 30); assert.equal(s.get('select count(*) n from production_jobs')!.n, 30)
+  // The chosen format wins over words in the topic.
+  const f = importCalendar(s, 'formats', [['Static post', 'static'], ['Reel', 'reel'], ['Carousel', 'carousel'], ['Ad', 'ad'], ['Website', 'website']].map(([Format], i) => ({ Date: `2027-03-0${i + 1}`, Topic: 'How to plan a website video', Format })))
+  assert.deepEqual(f.entries.map((e) => e.format), ['static', 'reel', 'carousel', 'ad', 'website'])
   assert.match(importCalendar(s, 'sheet', [{ Date: '', Topic: 'x' }]).problems[0], /row 2/)
 })
 test('Direction: plain words become the right format, length and platforms', () => {

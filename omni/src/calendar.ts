@@ -29,7 +29,7 @@ export function importCalendar(s: Store, source: string, rows: Row[]) {
       if (!g('date') || !g('topic')) throw new Error('needs a date and a topic')
       const when = bogota(/\d:\d/.test(g('date')) ? g('date') : `${g('date')} ${(g('time') || '09:00').padStart(5, '0')}`)
       if (s.get('select id from content_calendar where source=? and publish_at=? and topic=?', source, when, g('topic'))) { existing++; return }
-      const auto = !g('format') || /auto/i.test(g('format')), b = interpret(`${auto ? '' : g('format') + ' '}${g('topic')} ${g('hook')}`)
+      const auto = !g('format') || /auto/i.test(g('format')), b = interpret(`${g('topic')} ${g('hook')}`, auto ? {} : { format: interpret(g('format')).format })
       const plats = g('platforms') ? g('platforms').toLowerCase().split(/[,/;+]\s*/).filter(Boolean) : b.platforms
       const row = s.insert('content_calendar', { id: id('cal'), source, publish_at: when, topic: g('topic'), hook: g('hook'), objective: g('objective') || b.objective, product: g('product'), audience: g('audience') || b.audience, platforms: plats, format: b.format, refs: g('refs'), cta: g('cta'), priority: /high|alta|1/i.test(g('priority')) ? 1 : 2, status: 'IDEA', raw: r })
       const j = enqueue(s, 'produce', { calendar: row.id, instruction: `${b.format} about ${g('topic')}${g('hook') ? `. Hook: ${g('hook')}` : ''}`, format: b.format, platforms: plats }, { key: 'calendar:' + row.id })
