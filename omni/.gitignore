@@ -1,0 +1,9 @@
+node_modules
+data
+.env
+*.db*
+out
+__pycache__
+workers/remotion/public/raw-*.wav
+workers/remotion/public/score-*.wav
+n8n/private.json

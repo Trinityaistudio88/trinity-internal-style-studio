@@ -1,0 +1,123 @@
+{
+  "name": "TRI-13 Static Post Rendering",
+  "description": "Turns one instruction into a reviewed single post or ad, through TRI-10.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "60788136-3b53-c8ed-c371-9583961eae5d",
+      "name": "Start by hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "9f4bd8c0-0525-3a8c-ab8f-d05536e7a88f",
+      "name": "Called by another workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        300
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "8cf23cb2-88bb-a347-92a6-d4dbf68321a1",
+      "name": "Order",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4b5b27ed-efec-bb2f-0348-efce73029c57",
+              "name": "instruction",
+              "value": "={{ $json.instruction || 'Static ad: a perfume reimagined as wearable jewelry' }}",
+              "type": "string"
+            },
+            {
+              "id": "044a98e7-c65d-4ab6-40ab-2febb0877442",
+              "name": "format",
+              "value": "static",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "include": "all"
+      }
+    },
+    {
+      "id": "f6fb55e3-7eda-c1cd-a36e-17c8c260238a",
+      "name": "Produce with TRI-10",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        672,
+        300
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "AA8ywKu9gQovvsxn"
+        },
+        "mode": "once",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Start by hand": {
+      "main": [
+        [
+          {
+            "node": "Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Called by another workflow": {
+      "main": [
+        [
+          {
+            "node": "Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Order": {
+      "main": [
+        [
+          {
+            "node": "Produce with TRI-10",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota",
+    "executionTimeout": 7800,
+    "errorWorkflow": "NpT5OFVD8dOJrCDC"
+  }
+}

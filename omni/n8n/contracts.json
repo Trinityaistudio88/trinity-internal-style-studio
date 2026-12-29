@@ -1,0 +1,355 @@
+[
+  {
+    "id": "TRI Shared",
+    "name": "Studio connection",
+    "purpose": "The only place that holds the studio address and key. Every TRI workflow calls the studio through this one.",
+    "schedule": null,
+    "timeoutSeconds": 900,
+    "calls": []
+  },
+  {
+    "id": "TRI-01",
+    "name": "Integration Discovery",
+    "purpose": "Reads what is connected, verified and blocked. No secrets are returned.",
+    "schedule": {
+      "rule": {
+        "interval": [
+          {
+            "field": "days",
+            "triggerAtHour": 6
+          }
+        ]
+      }
+    },
+    "timeoutSeconds": 900,
+    "calls": [
+      "GET /api/manifest"
+    ]
+  },
+  {
+    "id": "TRI-02",
+    "name": "Google Drive Synchronization",
+    "purpose": "Sends every prompt file in the Trinity Advertising folders to the skills vault. Unchanged files are recognised and skipped.",
+    "schedule": {
+      "rule": {
+        "interval": [
+          {
+            "field": "days",
+            "triggerAtHour": 5
+          }
+        ]
+      }
+    },
+    "timeoutSeconds": 1800,
+    "calls": [
+      "POST /api/library/upload"
+    ]
+  },
+  {
+    "id": "TRI-03",
+    "name": "Google Sheets Skills Registry",
+    "purpose": "Reads the live Trinity Style Library sheet into the skills vault. Only changed skills get a new version.",
+    "schedule": {
+      "rule": {
+        "interval": [
+          {
+            "field": "days",
+            "triggerAtHour": 5,
+            "triggerAtMinute": 20
+          }
+        ]
+      }
+    },
+    "timeoutSeconds": 900,
+    "calls": [
+      "POST /api/library/upload"
+    ]
+  },
+  {
+    "id": "TRI-04",
+    "name": "Creative Document Ingestion",
+    "purpose": "Reads the library folder on the server and indexes anything new or changed.",
+    "schedule": null,
+    "timeoutSeconds": 900,
+    "calls": [
+      "POST /api/ingest"
+    ]
+  },
+  {
+    "id": "TRI-05",
+    "name": "Intelligent Skill Selection",
+    "purpose": "Finds the few skills that fit one instruction.",
+    "schedule": null,
+    "timeoutSeconds": 900,
+    "calls": [
+      "GET /api/skills?q=..."
+    ]
+  },
+  {
+    "id": "TRI-06",
+    "name": "Claude Creative Director",
+    "purpose": "Starts or follows one step of a campaign. Planning runs on the Claude Pro sign-in held by the worker.",
+    "schedule": null,
+    "timeoutSeconds": 7500,
+    "calls": [
+      "POST /api/steps",
+      "GET /api/campaign?id=..."
+    ]
+  },
+  {
+    "id": "TRI-07",
+    "name": "OpenAI Image Adapter",
+    "purpose": "Checks that ChatGPT Plus image work is signed in on the worker. The paid OpenAI API stays off.",
+    "schedule": null,
+    "timeoutSeconds": 900,
+    "calls": [
+      "GET /api/manifest"
+    ]
+  },
+  {
+    "id": "TRI-08",
+    "name": "Gemini Image Adapter",
+    "purpose": "Checks that the Gemini app route is confirmed. Gemini has no free automatic route, so the owner makes the image and hands it in.",
+    "schedule": null,
+    "timeoutSeconds": 900,
+    "calls": [
+      "GET /api/manifest"
+    ]
+  },
+  {
+    "id": "TRI-09",
+    "name": "Intelligent Provider Router",
+    "purpose": "Names the one provider that should do a task, with the reason. It never asks several at once.",
+    "schedule": null,
+    "timeoutSeconds": 900,
+    "calls": [
+      "GET /api/route?task=..."
+    ]
+  },
+  {
+    "id": "TRI-10",
+    "name": "Reel Production",
+    "purpose": "Turns one instruction into a finished, reviewed piece that waits for approval. The other formats call this one.",
+    "schedule": null,
+    "timeoutSeconds": 7800,
+    "calls": [
+      "POST /api/jobs",
+      "GET /api/job?id=..."
+    ]
+  },
+  {
+    "id": "TRI-11",
+    "name": "Remotion Rendering",
+    "purpose": "Follows the render of a campaign. Rendering starts by itself once planning is done.",
+    "schedule": null,
+    "timeoutSeconds": 7800,
+    "calls": []
+  },
+  {
+    "id": "TRI-12",
+    "name": "Carousel Rendering",
+    "purpose": "Turns one instruction into a reviewed carousel, through TRI-10.",
+    "schedule": null,
+    "timeoutSeconds": 7800,
+    "calls": []
+  },
+  {
+    "id": "TRI-13",
+    "name": "Static Post Rendering",
+    "purpose": "Turns one instruction into a reviewed single post or ad, through TRI-10.",
+    "schedule": null,
+    "timeoutSeconds": 7800,
+    "calls": []
+  },
+  {
+    "id": "TRI-14",
+    "name": "Website Production",
+    "purpose": "Turns one instruction into a reviewed website preview, through TRI-10. It never puts a site on a live domain.",
+    "schedule": null,
+    "timeoutSeconds": 7800,
+    "calls": []
+  },
+  {
+    "id": "TRI-15",
+    "name": "SENTINEL Quality Review",
+    "purpose": "Follows the measured checks and the independent review of a campaign. The lowest score decides.",
+    "schedule": null,
+    "timeoutSeconds": 7800,
+    "calls": []
+  },
+  {
+    "id": "TRI-16",
+    "name": "Creative Corrections",
+    "purpose": "Follows targeted corrections. Two at most, and only on the parts below the gate.",
+    "schedule": null,
+    "timeoutSeconds": 7800,
+    "calls": []
+  },
+  {
+    "id": "TRI-17",
+    "name": "Media Storage",
+    "purpose": "Recomputes the checksum of every stored file each week and stops if one is missing or changed.",
+    "schedule": {
+      "rule": {
+        "interval": [
+          {
+            "field": "weeks",
+            "triggerAtDay": [
+              1
+            ],
+            "triggerAtHour": 4
+          }
+        ]
+      }
+    },
+    "timeoutSeconds": 900,
+    "calls": [
+      "POST /api/storage/verify"
+    ]
+  },
+  {
+    "id": "TRI-18",
+    "name": "Content Calendar",
+    "purpose": "Reads the content calendar sheet each morning and starts one production job per new row. A row it has seen before is not made twice.",
+    "schedule": {
+      "rule": {
+        "interval": [
+          {
+            "field": "days",
+            "triggerAtHour": 6,
+            "triggerAtMinute": 30
+          }
+        ]
+      }
+    },
+    "timeoutSeconds": 900,
+    "calls": [
+      "POST /api/calendar/import"
+    ]
+  },
+  {
+    "id": "TRI-19",
+    "name": "GHL Scheduling",
+    "purpose": "Sends batches the owner has already approved to GoHighLevel. It cannot approve anything itself.",
+    "schedule": {
+      "rule": {
+        "interval": [
+          {
+            "field": "hours",
+            "hoursInterval": 4,
+            "triggerAtMinute": 10
+          }
+        ]
+      }
+    },
+    "timeoutSeconds": 900,
+    "calls": [
+      "POST /api/publications/run"
+    ]
+  },
+  {
+    "id": "TRI-20",
+    "name": "Publication Verification",
+    "purpose": "Asks GoHighLevel what really went live. Only that answer marks a post as published.",
+    "schedule": {
+      "rule": {
+        "interval": [
+          {
+            "field": "hours",
+            "hoursInterval": 4,
+            "triggerAtMinute": 40
+          }
+        ]
+      }
+    },
+    "timeoutSeconds": 900,
+    "calls": [
+      "POST /api/publications/verify"
+    ]
+  },
+  {
+    "id": "TRI-21",
+    "name": "Performance Intelligence",
+    "purpose": "Stores results that are passed in and reads what they teach. Averages stay empty until there are five samples.",
+    "schedule": {
+      "rule": {
+        "interval": [
+          {
+            "field": "weeks",
+            "triggerAtDay": [
+              1
+            ],
+            "triggerAtHour": 8
+          }
+        ]
+      }
+    },
+    "timeoutSeconds": 900,
+    "calls": [
+      "POST /api/metrics",
+      "GET /api/insights"
+    ]
+  },
+  {
+    "id": "TRI-22",
+    "name": "Subscription Governance",
+    "purpose": "Fails loudly if any billable provider is on or any money was spent.",
+    "schedule": {
+      "rule": {
+        "interval": [
+          {
+            "field": "days",
+            "triggerAtHour": 7
+          }
+        ]
+      }
+    },
+    "timeoutSeconds": 900,
+    "calls": [
+      "GET /api/manifest"
+    ]
+  },
+  {
+    "id": "TRI-23",
+    "name": "Error Recovery",
+    "purpose": "Runs when another TRI workflow fails and every six hours. Returns jobs from lost workers to the queue and lists what needs the owner.",
+    "schedule": {
+      "rule": {
+        "interval": [
+          {
+            "field": "hours",
+            "hoursInterval": 6,
+            "triggerAtMinute": 0
+          }
+        ]
+      }
+    },
+    "timeoutSeconds": 900,
+    "calls": [
+      "POST /api/recover"
+    ]
+  },
+  {
+    "id": "TRI-24",
+    "name": "System Certification",
+    "purpose": "Checks whether the whole line is ready. It fails, and names what is missing, until every check has evidence.",
+    "schedule": {
+      "rule": {
+        "interval": [
+          {
+            "field": "weeks",
+            "triggerAtDay": [
+              1
+            ],
+            "triggerAtHour": 7,
+            "triggerAtMinute": 30
+          }
+        ]
+      }
+    },
+    "timeoutSeconds": 900,
+    "calls": [
+      "GET /api/certification"
+    ]
+  }
+]

@@ -1,0 +1,121 @@
+{
+  "name": "TRI-16 Creative Corrections",
+  "description": "Follows targeted corrections. Two at most, and only on the parts below the gate.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "83314cfe-1856-80c5-37e7-ec2ccac305eb",
+      "name": "Start by hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "2b154884-efe0-4160-0b11-773054eccc9d",
+      "name": "Called by another workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        300
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "ca6ad460-1ca7-fe22-651e-ebd1958f2988",
+      "name": "Step",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2dd4008f-27b6-3ee5-ea03-d75e5b42c867",
+              "name": "campaign",
+              "value": "={{ $json.campaign || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "392ab00c-221b-15dd-6e36-76e75afc5e36",
+              "name": "type",
+              "value": "correct",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "66f5691d-ce7a-7dbb-0f88-ab9edc17ae15",
+      "name": "Follow with TRI-06",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        672,
+        300
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "GGkBP4gMVwse1s7P"
+        },
+        "mode": "once",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Start by hand": {
+      "main": [
+        [
+          {
+            "node": "Step",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Called by another workflow": {
+      "main": [
+        [
+          {
+            "node": "Step",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Step": {
+      "main": [
+        [
+          {
+            "node": "Follow with TRI-06",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota",
+    "executionTimeout": 7800,
+    "errorWorkflow": "NpT5OFVD8dOJrCDC"
+  }
+}

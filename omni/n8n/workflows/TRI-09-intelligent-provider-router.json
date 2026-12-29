@@ -1,0 +1,121 @@
+{
+  "name": "TRI-09 Intelligent Provider Router",
+  "description": "Names the one provider that should do a task, with the reason. It never asks several at once.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "a348a16e-9d35-0e80-4aa5-891bfa70f98e",
+      "name": "Start by hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "22a0ca93-874b-d41a-a76c-6abdc7c2a851",
+      "name": "Called by another workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        300
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "a766f4b2-b9bf-89e2-dfa2-d80db50084c1",
+      "name": "Choose provider request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d2a1b66f-2b35-8847-9f5a-214d32c49fc4",
+              "name": "method",
+              "value": "GET",
+              "type": "string"
+            },
+            {
+              "id": "e898d5ae-c419-f4db-846f-0a98f1163d3e",
+              "name": "path",
+              "value": "=/api/route?task={{ encodeURIComponent($json.task || 'image') }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "0c00d9a1-47a3-defa-ba66-2fcb139bebb0",
+      "name": "Choose provider",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        672,
+        300
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1MvFhtdge8tXd1h6"
+        },
+        "mode": "once",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Start by hand": {
+      "main": [
+        [
+          {
+            "node": "Choose provider request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Called by another workflow": {
+      "main": [
+        [
+          {
+            "node": "Choose provider request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choose provider request": {
+      "main": [
+        [
+          {
+            "node": "Choose provider",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota",
+    "executionTimeout": 900,
+    "errorWorkflow": "NpT5OFVD8dOJrCDC"
+  }
+}

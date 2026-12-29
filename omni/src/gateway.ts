@@ -1,0 +1,118 @@
+// Creative Gateway: REST for n8n and the dashboard, MCP for Claude. Every route except /health needs a bearer token.
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
+import { timingSafeEqual, createHash } from 'node:crypto'
+import { readFileSync, existsSync, createReadStream, statSync } from 'node:fs'
+import { join, extname } from 'node:path'
+import { Store, type Row } from './db.ts'
+import { seedProviders, resume, verify } from './governance.ts'
+import { atlas, ingest, load, search, setState } from './skills.ts'
+import { interpret } from './director.ts'
+import { enqueue, requeue } from './queue.ts'
+import { efficiency, manifest } from './manifest.ts'
+import { csv, importCalendar } from './calendar.ts'
+import { approve, batchHash, checkSigned, LiveGhl, runApproved, schedule, syncAccounts, verifyPublished, type Pub } from './publishing.ts'
+import { certify } from './sentinel.ts'
+import { TIMEZONE } from './policy.ts'
+import { addMetrics, insights } from './learning.ts'
+import { certification, recover, saveToLibrary, supplyImage, verifyStorage } from './operations.ts'
+import { route } from './governance.ts'
+const obj = (p: Row, required: string[] = []) => ({ type: 'object', properties: p, required, additionalProperties: false }), str = { type: 'string' }, FORMAT = { type: 'string', enum: ['reel', 'carousel', 'static', 'ad', 'branding', 'product', 'website', 'website3d'] }
+type Tool = { description: string; input: Row; run: (s: Store, a: Row) => unknown; owner?: boolean }
+// The MCP surface has no approval tool on purpose: a model can prepare a batch but only the owner can approve it.
+export const TOOLS: Record<string, Tool> = {
+  get_integration_manifest: { description: 'What is connected, verified, blocked and allowed right now. Contains no secrets.', input: obj({}), run: (s) => manifest(s, Object.keys(TOOLS)) },
+  search_skills: { description: 'Find creative skills by plain words. Returns names and reasons only.', input: obj({ query: str, format: FORMAT, limit: { type: 'integer', minimum: 1, maximum: 20 } }, ['query']), run: (s, a) => search(s, a.query, { format: a.format, limit: a.limit ?? 5 }) },
+  load_skill: { description: 'Load one skill. Level 1 card, 2 instructions, 3 full source, 4 references. Start with 2.', input: obj({ id: str, level: { type: 'integer', minimum: 1, maximum: 4 } }, ['id']), run: (s, a) => load(s, a.id, a.level ?? 2) },
+  plan_request: { description: 'Show how a plain instruction would be understood, without starting work.', input: obj({ instruction: str }, ['instruction']), run: (_s, a) => interpret(a.instruction) },
+  create_production: { description: 'Start producing a deliverable from one plain instruction. Safe to repeat: the same request returns the same job.', input: obj({ instruction: str, format: FORMAT, platforms: { type: 'array', items: str }, mode: { type: 'string', enum: ['EFFICIENT', 'SMART', 'FLAGSHIP'] }, publishAt: str }, ['instruction']), run: (s, a) => enqueue(s, 'produce', a) },
+  get_job: { description: 'Status, output and error of one job.', input: obj({ id: str }, ['id']), run: (s, a) => s.get('select id,type,status,attempts,error,output,campaign_id,updated_at from production_jobs where id=?', a.id) ?? { error: 'not found' } },
+  list_calendar: { description: 'Planned publications in date order.', input: obj({ from: str, to: str }), run: (s, a) => s.all('select id,publish_at,topic,format,platforms,status,campaign_id from content_calendar where publish_at>=? and publish_at<=? order by publish_at limit 200', a.from ?? '', a.to ?? '9999') },
+  get_quality_report: { description: 'Gate result and reviews for a campaign.', input: obj({ campaign: str }, ['campaign']), run: (s, a) => { const c = s.all("select distinct checksum from asset_versions where campaign_id=? and kind in ('video','slide','site','image') and invalidated=0", a.campaign).map((r) => r.checksum as string); return { gate: certify(s, c), reviews: s.all(`select unit,stage,score,findings,reviewer from quality_reviews where asset_checksum in (${c.map(() => '?').join(',') || "''"})`, ...c) } } },
+  preview_publication: { description: 'Return the approval code for an exact batch. This does not approve or publish.', input: obj({ publications: { type: 'array', items: { type: 'object' } } }, ['publications']), run: (_s, a) => ({ batch: batchHash(a.publications as Pub[]), needs: 'Owner approval in the studio' }) },
+  get_efficiency: { description: 'Measured production efficiency. Null means there is no data yet.', input: obj({ campaign: str, provider: str }), run: (s, a) => efficiency(s, a) },
+}
+const digest = (x: string) => createHash('sha256').update(x).digest()
+const same = (a: string, b: string) => !!b && timingSafeEqual(digest(a), digest(b))
+class Bad extends Error { code: number; constructor(code: number, m: string) { super(m); this.code = code } }
+async function body(q: IncomingMessage): Promise<Row> { const c: Buffer[] = []; let n = 0; for await (const b of q) { n += b.length; if (n > 35e6) throw new Bad(413, 'too large'); c.push(b) } if (!n) return {}; try { return JSON.parse(Buffer.concat(c).toString()) } catch { throw new Bad(400, 'invalid JSON') } }
+function check(schema: Row, a: Row) {
+  for (const r of schema.required) if (a[r] === undefined) throw new Bad(400, 'missing ' + r)
+  for (const [k, v] of Object.entries(a)) { const p = schema.properties[k]; if (!p) throw new Bad(400, 'unknown field ' + k); const t = Array.isArray(v) ? 'array' : Number.isInteger(v) && p.type === 'integer' ? 'integer' : typeof v; if (t !== p.type || (p.enum && !p.enum.includes(v))) throw new Bad(400, 'invalid ' + k); if (p.type === 'integer' && ((v as number) < p.minimum || (v as number) > p.maximum)) throw new Bad(400, 'invalid ' + k) }
+}
+export type Opt = { service: string; owner: string; ghl?: ConstructorParameters<typeof LiveGhl> | null; web: string; drop?: string; mediaSecret?: string; data?: string }
+export function gateway(s: Store, o: Opt) {
+  if (o.service.length < 24 || o.owner.length < 24 || o.service === o.owner) throw new Error('Set two different tokens of at least 24 characters')
+  const fails = new Map<string, { n: number; t: number }>()
+  const ghl = () => { if (!o.ghl) throw new Bad(409, 'GoHighLevel is not connected yet'); return new LiveGhl(...o.ghl) }
+  const routes: Record<string, { owner?: boolean; run: (a: Row, u: URL) => unknown }> = {
+    'GET /api/overview': { run: () => ({ manifest: manifest(s, Object.keys(TOOLS)), efficiency: efficiency(s), campaigns: s.all('select * from campaigns order by created_at desc limit 50'), alerts: s.all("select kind,detail,created_at from system_events where kind in ('dead_letter','publish_alert','provider_suspended') order by created_at desc limit 10") }) },
+    'GET /api/manifest': { run: () => manifest(s, Object.keys(TOOLS)) },
+    'GET /api/job': { run: (_a, u) => s.get('select id,type,status,attempts,error,output,campaign_id,updated_at from production_jobs where id=?', u.searchParams.get('id')) ?? { status: 'not_found' } },
+    'GET /api/campaign': { run: (_a, u) => { const c = u.searchParams.get('id'), j = s.all('select id,type,status,error from production_jobs where campaign_id=? order by created_at', c); return { campaign: s.get('select * from campaigns where id=?', c) ?? null, jobs: j, settled: j.length > 0 && j.every((x) => !['queued', 'running'].includes(x.status)) } } },
+    'GET /api/route': { run: (_a, u) => route(s, u.searchParams.get('task') ?? '', { unattended: u.searchParams.get('unattended') === '1' }) ?? { provider: null, reason: 'No verified provider can do this at $0. The job waits for you.' } },
+    'GET /api/insights': { run: () => insights(s) },
+    'GET /api/certification': { run: () => certification(s, { ghl: !!o.ghl, media: !!o.mediaSecret, studio: existsSync(join(o.web, 'style-studio.html')) }) },
+    'POST /api/storage/verify': { run: () => verifyStorage(s) },
+    'POST /api/recover': { run: () => recover(s) },
+    'POST /api/metrics': { run: (a) => addMetrics(s, a.rows ?? []) },
+    'POST /api/library/upload': { run: (a) => { if (!o.drop) throw new Bad(409, 'no library folder configured'); return saveToLibrary(s, o.drop, a.name, a.base64) } },
+    'POST /api/steps': { run: (a) => { if (!['direct', 'render', 'review', 'correct', 'prepare'].includes(a.type)) throw new Bad(400, 'invalid step'); if (!s.get('select id from campaigns where id=?', a.campaign)) throw new Bad(404, 'unknown campaign'); const x = s.get('select * from production_jobs where type=? and campaign_id=? order by created_at desc, rowid desc', a.type, a.campaign); if (x) return { id: x.id, duplicate: true, status: x.status }; if (a.type !== 'direct') throw new Bad(409, 'This step starts by itself when the one before it finishes'); return enqueue(s, 'direct', { campaign: a.campaign }, { campaign: a.campaign }) } },
+    'GET /api/skills': { run: (_a, u) => u.searchParams.get('q') ? search(s, u.searchParams.get('q')!, { limit: 20 }) : atlas(s) },
+    'GET /api/jobs': { run: () => s.all('select id,type,status,attempts,error,campaign_id,created_at,updated_at from production_jobs order by created_at desc limit 100') },
+    'GET /api/assets': { run: () => s.all('select id,asset_key,kind,provider,width,height,quality_status,approval_status,checksum,version from asset_versions order by created_at desc limit 200') },
+    'GET /api/calendar': { run: () => s.all('select * from content_calendar order by publish_at limit 400') },
+    'GET /api/publications': { run: () => s.all('select id,platform,publish_at,status,error,caption,provider_post_id from publication_jobs order by publish_at desc limit 200') },
+    'GET /api/reviews': { run: () => s.all('select asset_checksum,unit,stage,score,findings,reviewer,created_at from quality_reviews order by created_at desc limit 200') },
+    'GET /api/batches': { run: () => s.all("select id,campaign_id,output from production_jobs where type='prepare' and status='done' order by created_at desc limit 50").map((j) => { const o = JSON.parse(j.output); return { job: j.id, campaign: j.campaign_id, ...o, approved: !!s.get("select id from owner_approvals where batch_hash=? and decision='approved'", o.batch), sent: s.get('select count(*) n from publication_jobs where batch_hash=?', o.batch)!.n } }) },
+    'POST /api/accounts/sync': { run: () => syncAccounts(s, ghl()) },
+    'POST /api/publications/run': { run: () => runApproved(s, ghl()) },
+    'POST /api/jobs': { run: (a) => { check(TOOLS.create_production.input, a); return enqueue(s, 'produce', a) } },
+    'POST /api/calendar/import': { run: (a) => importCalendar(s, String(a.source ?? 'upload'), a.csv ? csv(a.csv) : a.rows ?? []) },
+    'POST /api/ingest': { run: () => { if (!o.drop) throw new Bad(409, 'no library folder configured'); return ingest(s, [o.drop]) } },
+    'POST /api/publications/preview': { run: (a) => ({ batch: batchHash(a.publications) }) },
+    'POST /api/publications/schedule': { run: (a) => schedule(s, ghl(), a.campaign, a.publications, { draft: !!a.draft, userId: a.userId }) },
+    'POST /api/publications/verify': { run: () => verifyPublished(s, ghl()) },
+    // Owner-only actions. The service token that n8n holds is refused here.
+    'POST /api/approvals': { owner: true, run: (a) => { const h = approve(s, a.publications, 'owner'); if (a.batch !== h) throw new Bad(409, 'The batch changed since you saw it'); return { batch: h } } },
+    'POST /api/assets/approve': { owner: true, run: (a) => ({ changed: s.run("update asset_versions set approval_status=? where id=? and quality_status='passed'", a.approve === false ? 'rejected' : 'approved', a.id) }) },
+    'POST /api/skills/state': { owner: true, run: (a) => { setState(s, a.id, a.state, { ...a.evidence, approvedBy: 'owner' }); return { ok: true } } },
+    'POST /api/jobs/supply': { owner: true, run: (a) => supplyImage(s, a.id, a.base64, o.data ?? 'data') },
+    'POST /api/jobs/retry': { owner: true, run: (a) => ({ changed: requeue(s, a.id) }) },
+    'POST /api/providers/verify': { owner: true, run: (a) => { verify(s, a.provider, String(a.evidence ?? 'owner confirmed sign-in')); resume(s, a.provider); return { ok: true } } },
+  }
+  const send = (r: ServerResponse, code: number, v: unknown) => r.writeHead(code, { 'content-type': 'application/json' }).end(JSON.stringify(v ?? null))
+  const file = (r: ServerResponse, f: string) => { r.writeHead(200, { 'content-type': ({ '.mp4': 'video/mp4', '.png': 'image/png', '.html': 'text/plain' } as Row)[extname(f)] ?? 'application/octet-stream', 'content-length': statSync(f).size }); createReadStream(f).pipe(r) }
+  return createServer(async (q, r) => {
+    for (const [k, v] of Object.entries({ 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-frame-options': 'SAMEORIGIN', 'cache-control': 'no-store', 'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; frame-ancestors 'self'" })) r.setHeader(k, v)
+    try {
+      const u = new URL(q.url!, 'http://x'), ip = q.socket.remoteAddress ?? '?'
+      if (u.pathname === '/health') return send(r, 200, { ok: true, timezone: TIMEZONE })
+      if (q.method === 'GET' && (u.pathname === '/' || u.pathname === '/style-studio')) { const f = join(o.web, u.pathname === '/' ? 'index.html' : 'style-studio.html'); if (!existsSync(f)) throw new Bad(404, 'The existing F1 to F23 studio is added here once the repository is connected'); r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(readFileSync(f)); return }
+      const sg = u.pathname.match(/^\/signed\/([0-9a-f]{64})\/(\d{10})\/([0-9a-f]{64})$/)
+      if (sg) { const a = o.mediaSecret && checkSigned(o.mediaSecret, sg[1], sg[2], sg[3]) ? s.get('select location from asset_versions where checksum=?', sg[1]) : null; if (!a || !existsSync(a.location)) throw new Bad(404, 'not found'); return file(r, a.location) }
+      const t = (q.headers.authorization ?? '').replace(/^Bearer /, ''), owner = same(t, o.owner)
+      // Only wrong tokens are slowed down. Behind a proxy everyone shares one address, so a stranger must not be able to lock the owner out.
+      if (!owner && !same(t, o.service)) { const f = fails.get(ip); if (f && f.n >= 10 && Date.now() - f.t < 60_000) throw new Bad(429, 'too many attempts'); fails.set(ip, { n: f && Date.now() - f.t < 60_000 ? f.n + 1 : 1, t: Date.now() }); throw new Bad(401, 'sign in') }
+      if (u.pathname === '/mcp') {
+        if (q.method !== 'POST') throw new Bad(405, 'use POST')
+        const m = await body(q), reply = (result: unknown) => send(r, 200, { jsonrpc: '2.0', id: m.id, result }), fail = (code: number, message: string) => send(r, 200, { jsonrpc: '2.0', id: m.id ?? null, error: { code, message } })
+        if (m.id === undefined) { r.writeHead(202).end(); return }
+        if (m.method === 'initialize') return reply({ protocolVersion: m.params?.protocolVersion ?? '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'trinity-omni', version: '0.1.0' }, instructions: 'Search skills before planning. Load level 2 first. Publishing always waits for the owner.' })
+        if (m.method === 'ping') return reply({})
+        if (m.method === 'tools/list') return reply({ tools: Object.entries(TOOLS).map(([name, x]) => ({ name, description: x.description, inputSchema: x.input })) })
+        if (m.method !== 'tools/call') return fail(-32601, 'method not found')
+        const x = Object.hasOwn(TOOLS, m.params?.name) ? TOOLS[m.params.name] : null; if (!x) return fail(-32602, 'unknown tool')
+        try { check(x.input, m.params.arguments ?? {}); return reply({ content: [{ type: 'text', text: JSON.stringify(x.run(s, m.params.arguments ?? {})) }] }) } catch (e: any) { return reply({ isError: true, content: [{ type: 'text', text: e.message }] }) }
+      }
+      const media = u.pathname.match(/^\/media\/([0-9a-f]{64})$/)
+      if (media) { const a = s.get('select location from asset_versions where checksum=?', media[1]); if (!a || !existsSync(a.location)) throw new Bad(404, 'not found'); return file(r, a.location) }
+      const h = routes[`${q.method} ${u.pathname}`]; if (!h) throw new Bad(404, 'not found')
+      if (h.owner && !owner) throw new Bad(403, 'only the owner can do this')
+      return send(r, 200, await h.run(q.method === 'POST' ? await body(q) : {}, u))
+    } catch (e: any) { if (!r.headersSent) send(r, e.code && Number.isInteger(e.code) ? e.code : 422, { error: String(e.message).slice(0, 500) }) }
+  })
+}
+if (import.meta.main) {
+  const e = process.env, s = new Store(join(e.TRI_DATA ?? 'data', 'trinity.db')); seedProviders(s)
+  gateway(s, { service: e.TRI_SERVICE_TOKEN ?? '', owner: e.TRI_OWNER_TOKEN ?? '', ghl: e.GHL_TOKEN && e.GHL_LOCATION_ID ? [e.GHL_TOKEN, e.GHL_LOCATION_ID] : null, web: join(import.meta.dirname, '../web'), drop: e.TRI_LIBRARY, mediaSecret: e.TRI_MEDIA_SECRET, data: e.TRI_DATA ?? 'data' }).listen(Number(e.PORT ?? 8787), e.HOST ?? '127.0.0.1', () => console.log('gateway ready'))
+}

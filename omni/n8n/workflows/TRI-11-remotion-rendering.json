@@ -1,0 +1,121 @@
+{
+  "name": "TRI-11 Remotion Rendering",
+  "description": "Follows the render of a campaign. Rendering starts by itself once planning is done.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "c23476d8-fefd-8dd2-801f-d654248bad7c",
+      "name": "Start by hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "5f72a5b5-e173-4b05-a3fb-7b34bbad7b9d",
+      "name": "Called by another workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        300
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "d27dc651-0cdf-b348-f6ec-73ef8c882451",
+      "name": "Step",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "029060ae-eb09-69cc-8f8a-4307ab400269",
+              "name": "campaign",
+              "value": "={{ $json.campaign || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "7cf0f058-6531-ce4c-98f3-190cdb7ba2e7",
+              "name": "type",
+              "value": "render",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "14053e86-2729-64b2-04b3-4b7e93a40ab6",
+      "name": "Follow with TRI-06",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        672,
+        300
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "GGkBP4gMVwse1s7P"
+        },
+        "mode": "once",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Start by hand": {
+      "main": [
+        [
+          {
+            "node": "Step",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Called by another workflow": {
+      "main": [
+        [
+          {
+            "node": "Step",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Step": {
+      "main": [
+        [
+          {
+            "node": "Follow with TRI-06",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota",
+    "executionTimeout": 7800,
+    "errorWorkflow": "NpT5OFVD8dOJrCDC"
+  }
+}

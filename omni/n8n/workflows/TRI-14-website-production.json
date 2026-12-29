@@ -1,0 +1,123 @@
+{
+  "name": "TRI-14 Website Production",
+  "description": "Turns one instruction into a reviewed website preview, through TRI-10. It never puts a site on a live domain.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "35f8b73c-bbf2-1ee8-ad98-54a7e32a2b70",
+      "name": "Start by hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "d8109ab2-506e-844c-12de-e141859d9c86",
+      "name": "Called by another workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        300
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "37493695-9180-0b68-7b33-f21a13bab443",
+      "name": "Order",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "34d464af-d231-f57e-1afb-b5f93878c76d",
+              "name": "instruction",
+              "value": "={{ $json.instruction || 'Cinematic landing page for a futuristic beauty brand' }}",
+              "type": "string"
+            },
+            {
+              "id": "4c37b660-4aa8-f68a-c0a6-2632eb4a7aff",
+              "name": "format",
+              "value": "website",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "include": "all"
+      }
+    },
+    {
+      "id": "5e734a12-23d2-b1d3-341d-5b7bb1183e7d",
+      "name": "Produce with TRI-10",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        672,
+        300
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "AA8ywKu9gQovvsxn"
+        },
+        "mode": "once",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Start by hand": {
+      "main": [
+        [
+          {
+            "node": "Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Called by another workflow": {
+      "main": [
+        [
+          {
+            "node": "Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Order": {
+      "main": [
+        [
+          {
+            "node": "Produce with TRI-10",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota",
+    "executionTimeout": 7800,
+    "errorWorkflow": "NpT5OFVD8dOJrCDC"
+  }
+}

@@ -1,0 +1,383 @@
+{
+  "name": "TRI-10 Reel Production",
+  "description": "Turns one instruction into a finished, reviewed piece that waits for approval. The other formats call this one.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "e98438df-3ac5-f883-b666-e1f313785472",
+      "name": "Start by hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "b818cd85-9a95-36b2-394a-d26c33cc0b09",
+      "name": "Called by another workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        300
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "4c33438a-735d-2295-6588-fd5c5246c5fa",
+      "name": "Start production request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0b08ac95-acc9-e728-e1fd-704bbb730181",
+              "name": "method",
+              "value": "POST",
+              "type": "string"
+            },
+            {
+              "id": "fdd2efad-4044-7262-3870-453be618a81a",
+              "name": "path",
+              "value": "/api/jobs",
+              "type": "string"
+            },
+            {
+              "id": "52cde0e3-819b-b0e8-8a25-5195f3997951",
+              "name": "payload",
+              "value": "={{ JSON.stringify({ instruction: $json.instruction || '30-second educational reel on how to use Claude Skills', format: $json.format || 'reel', mode: $json.mode || 'SMART', platforms: $json.platforms?.length ? $json.platforms : undefined, publishAt: $json.publishAt || undefined }) }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "b29f0d59-3b0f-85df-c30b-ef57950c6d1b",
+      "name": "Start production",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        672,
+        300
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1MvFhtdge8tXd1h6"
+        },
+        "mode": "once",
+        "options": {}
+      }
+    },
+    {
+      "id": "32538734-5c1a-1c5c-344a-f36a85a832bb",
+      "name": "Wait for the worker",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        896,
+        300
+      ],
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 30,
+        "unit": "seconds"
+      },
+      "webhookId": "2b9483cb-7350-9f31-307c-500e78f16e53"
+    },
+    {
+      "id": "bc981d38-1ca0-ac7f-53ee-5c3b23479bd9",
+      "name": "Read job request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1120,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "adaa65a6-cd5b-c687-f641-181505ab54e4",
+              "name": "method",
+              "value": "GET",
+              "type": "string"
+            },
+            {
+              "id": "274f5005-aeef-a975-ee15-e3027e8865de",
+              "name": "path",
+              "value": "=/api/job?id={{ $('Start production').first().json.id }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a18a7840-0d42-fb5c-47cd-7cc2fde94fb1",
+      "name": "Read job",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1344,
+        300
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1MvFhtdge8tXd1h6"
+        },
+        "mode": "once",
+        "options": {}
+      }
+    },
+    {
+      "id": "8f9a0a65-87c3-7338-5266-8e235cc4027a",
+      "name": "Campaign created",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1568,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8f9a0a65-87c3-7338-5266-8e235cc4027a",
+              "leftValue": "={{ $json.status === 'done' }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "22a5e644-919a-a381-e0f0-17742010f586",
+      "name": "Campaign created: yes",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1792,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "92fb8f56-2766-da01-6136-fffcc2ec133a",
+      "name": "Campaign created: stop",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2016,
+        300
+      ],
+      "parameters": {
+        "errorType": "errorMessage",
+        "errorMessage": "The worker has not picked up this job yet. It is saved in the production queue."
+      }
+    },
+    {
+      "id": "98d4485b-36be-16a2-0577-d4a7f8c41e6d",
+      "name": "Campaign",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2240,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9ad2a9b2-ab09-32b9-744b-f17990795853",
+              "name": "campaign",
+              "value": "={{ JSON.parse($json.output).campaign }}",
+              "type": "string"
+            },
+            {
+              "id": "21fde919-80b1-c43d-d5a2-d5e6d6ff8c13",
+              "name": "type",
+              "value": "direct",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "b5f23c92-0a31-a0a2-cfed-d59d7bcebe7b",
+      "name": "Follow with TRI-06",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        2464,
+        300
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "GGkBP4gMVwse1s7P"
+        },
+        "mode": "once",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Start by hand": {
+      "main": [
+        [
+          {
+            "node": "Start production request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Called by another workflow": {
+      "main": [
+        [
+          {
+            "node": "Start production request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start production request": {
+      "main": [
+        [
+          {
+            "node": "Start production",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start production": {
+      "main": [
+        [
+          {
+            "node": "Wait for the worker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for the worker": {
+      "main": [
+        [
+          {
+            "node": "Read job request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read job request": {
+      "main": [
+        [
+          {
+            "node": "Read job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read job": {
+      "main": [
+        [
+          {
+            "node": "Campaign created",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Campaign created": {
+      "main": [
+        [
+          {
+            "node": "Campaign created: yes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Campaign created: stop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Campaign created: yes": {
+      "main": [
+        [
+          {
+            "node": "Campaign",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Campaign": {
+      "main": [
+        [
+          {
+            "node": "Follow with TRI-06",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota",
+    "executionTimeout": 7800,
+    "errorWorkflow": "NpT5OFVD8dOJrCDC"
+  }
+}

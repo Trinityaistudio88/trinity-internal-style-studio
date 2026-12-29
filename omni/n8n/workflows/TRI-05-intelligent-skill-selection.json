@@ -1,0 +1,121 @@
+{
+  "name": "TRI-05 Intelligent Skill Selection",
+  "description": "Finds the few skills that fit one instruction.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "ce6fb8f6-9a37-1557-f938-296ba6a110aa",
+      "name": "Start by hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "4a5b5787-6bb8-f89c-8bed-8b3470ab89e7",
+      "name": "Called by another workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        300
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "cc5af390-b915-92d5-9c95-12af42763be7",
+      "name": "Find skills request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "85604b1e-b1eb-ce84-ad40-e04b31270859",
+              "name": "method",
+              "value": "GET",
+              "type": "string"
+            },
+            {
+              "id": "01fe8b4c-69c7-d698-5550-038eb92acfa2",
+              "name": "path",
+              "value": "=/api/skills?q={{ encodeURIComponent($json.instruction || 'educational reel') }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "d607df44-256b-2a91-177d-ea73919637ae",
+      "name": "Find skills",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        672,
+        300
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1MvFhtdge8tXd1h6"
+        },
+        "mode": "once",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Start by hand": {
+      "main": [
+        [
+          {
+            "node": "Find skills request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Called by another workflow": {
+      "main": [
+        [
+          {
+            "node": "Find skills request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find skills request": {
+      "main": [
+        [
+          {
+            "node": "Find skills",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota",
+    "executionTimeout": 900,
+    "errorWorkflow": "NpT5OFVD8dOJrCDC"
+  }
+}

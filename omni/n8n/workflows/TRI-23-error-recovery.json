@@ -1,0 +1,134 @@
+{
+  "name": "TRI-23 Error Recovery",
+  "description": "Runs when another TRI workflow fails and every six hours. Returns jobs from lost workers to the queue and lists what needs the owner.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "36b437bf-21c7-42e1-847b-747edf43ede0",
+      "name": "When a workflow fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "f0996f41-9dd1-e8ca-148a-ab0663e3977e",
+      "name": "On schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "77fe0225-0936-7710-fcf0-1b555373c85e",
+      "name": "Recover jobs request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8dc49681-300a-6744-4d9b-bf6da3d898fa",
+              "name": "method",
+              "value": "POST",
+              "type": "string"
+            },
+            {
+              "id": "26813829-da87-ac4f-033c-0429d9b34084",
+              "name": "path",
+              "value": "/api/recover",
+              "type": "string"
+            },
+            {
+              "id": "6b039327-1169-fb10-e88d-e6b04296faec",
+              "name": "payload",
+              "value": "{}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a5f3e795-17c1-e591-ac17-09eaaa4d4d65",
+      "name": "Recover jobs",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        672,
+        300
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1MvFhtdge8tXd1h6"
+        },
+        "mode": "once",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "When a workflow fails": {
+      "main": [
+        [
+          {
+            "node": "Recover jobs request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On schedule": {
+      "main": [
+        [
+          {
+            "node": "Recover jobs request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recover jobs request": {
+      "main": [
+        [
+          {
+            "node": "Recover jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota",
+    "executionTimeout": 900
+  }
+}

@@ -1,0 +1,9 @@
+{ "fps": 30, "frames": 900,
+  "hook": [0, 105], "once": [105, 195], "inside": [195, 375], "drawer": [375, 555], "steps": [555, 765], "payoff": [765, 900],
+  "drops": [8, 22, 35, 47, 58], "collapse": 112, "flip": 138, "typeStart": 214, "typeRate": 2.1,
+  "scan": [432, 482], "pick": 486, "step": [570, 636, 702],
+  "captions": [
+    [0, 105, "You keep teaching Claude the same thing."], [105, 195, "Teach it once. That is a Skill."],
+    [195, 375, "A name. When to use it. The steps."], [375, 486, "Claude reads the labels."], [486, 555, "It opens only the one it needs."],
+    [555, 636, "1. In Settings, Capabilities, turn on code execution and file creation."], [636, 702, "2. Name the folder after your Skill. Put SKILL.md inside, then zip it."], [702, 765, "3. In Plugins, choose Add, then Upload plugin. Pick your zip."],
+    [765, 900, "Teach it once. Use it every time."] ] }

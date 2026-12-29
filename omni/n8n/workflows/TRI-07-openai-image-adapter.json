@@ -1,0 +1,207 @@
+{
+  "name": "TRI-07 OpenAI Image Adapter",
+  "description": "Checks that ChatGPT Plus image work is signed in on the worker. The paid OpenAI API stays off.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "0c3ffd7b-c4ba-b3f8-31a5-9ab31d475958",
+      "name": "Start by hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "c4dfc58c-1a20-d3f2-9aa5-75621b5287b7",
+      "name": "Called by another workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        300
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "9e413d52-2f63-7aa7-aebd-be76a7f24a6b",
+      "name": "Read manifest request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3ba526bd-7ce4-08a7-8e59-feba6df320c8",
+              "name": "method",
+              "value": "GET",
+              "type": "string"
+            },
+            {
+              "id": "4d4da719-9077-3c70-74a2-d5945bd347d3",
+              "name": "path",
+              "value": "/api/manifest",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "25aedb14-0780-16f4-5530-fb114631d72a",
+      "name": "Read manifest",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        672,
+        300
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1MvFhtdge8tXd1h6"
+        },
+        "mode": "once",
+        "options": {}
+      }
+    },
+    {
+      "id": "4c0bcb16-3548-c666-ed0f-af727e49501b",
+      "name": "Allowed and free",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4c0bcb16-3548-c666-ed0f-af727e49501b",
+              "leftValue": "={{ $json.providers.some(p => p.id === 'codex-image' && p.entitlementVerified && !p.suspended && !p.billable) }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c4eba79f-6bfe-78c2-fa4d-63c66dfb2f6e",
+      "name": "Allowed and free: yes",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "a1e83500-a428-b5a1-b0fb-d76b1a8c0b61",
+      "name": "Allowed and free: stop",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        300
+      ],
+      "parameters": {
+        "errorType": "errorMessage",
+        "errorMessage": "ChatGPT image work is not signed in on the worker. Images wait for you in the production queue."
+      }
+    }
+  ],
+  "connections": {
+    "Start by hand": {
+      "main": [
+        [
+          {
+            "node": "Read manifest request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Called by another workflow": {
+      "main": [
+        [
+          {
+            "node": "Read manifest request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read manifest request": {
+      "main": [
+        [
+          {
+            "node": "Read manifest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read manifest": {
+      "main": [
+        [
+          {
+            "node": "Allowed and free",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Allowed and free": {
+      "main": [
+        [
+          {
+            "node": "Allowed and free: yes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Allowed and free: stop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota",
+    "executionTimeout": 900
+  }
+}

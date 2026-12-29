@@ -1,0 +1,232 @@
+{
+  "name": "TRI-21 Performance Intelligence",
+  "description": "Stores results that are passed in and reads what they teach. Averages stay empty until there are five samples.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "c87487ff-ad23-07bb-3d20-1459413b2d62",
+      "name": "Start by hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "d51be270-889e-2cc3-1384-837c4b4e9ebb",
+      "name": "Called by another workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        300
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "b0406bc3-bef7-8a6d-3028-c6bd24ee54e1",
+      "name": "On schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        448,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "500eb72a-174d-cfd9-7b09-258f9b663a32",
+      "name": "Store results request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "89b3c418-b8f5-368b-56dc-8598edb62b41",
+              "name": "method",
+              "value": "POST",
+              "type": "string"
+            },
+            {
+              "id": "40296d4d-f841-ddab-1b1c-b463f91bfd0a",
+              "name": "path",
+              "value": "/api/metrics",
+              "type": "string"
+            },
+            {
+              "id": "6cb62506-efc8-fe3f-8eb5-d255533ba6cd",
+              "name": "payload",
+              "value": "={{ JSON.stringify({ rows: $json.rows || [] }) }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "0d4bd3b6-8ec2-9bee-6fd4-6bc0db600187",
+      "name": "Store results",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        896,
+        300
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1MvFhtdge8tXd1h6"
+        },
+        "mode": "once",
+        "options": {}
+      }
+    },
+    {
+      "id": "981e3309-89e8-ce7a-ec21-cf4ca3dcb538",
+      "name": "Read insights request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1120,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ed70fcc3-fdfd-2405-66fc-1504c9d67274",
+              "name": "method",
+              "value": "GET",
+              "type": "string"
+            },
+            {
+              "id": "6e5e72ce-9f10-a03a-e815-e6129999ac63",
+              "name": "path",
+              "value": "/api/insights",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "f25ddddb-fa6d-5c7c-6b7d-7a62c669029b",
+      "name": "Read insights",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1344,
+        300
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1MvFhtdge8tXd1h6"
+        },
+        "mode": "once",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Start by hand": {
+      "main": [
+        [
+          {
+            "node": "Store results request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Called by another workflow": {
+      "main": [
+        [
+          {
+            "node": "Store results request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On schedule": {
+      "main": [
+        [
+          {
+            "node": "Store results request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store results request": {
+      "main": [
+        [
+          {
+            "node": "Store results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store results": {
+      "main": [
+        [
+          {
+            "node": "Read insights request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read insights request": {
+      "main": [
+        [
+          {
+            "node": "Read insights",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota",
+    "executionTimeout": 900,
+    "errorWorkflow": "NpT5OFVD8dOJrCDC"
+  }
+}

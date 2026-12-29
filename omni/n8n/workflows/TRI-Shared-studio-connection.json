@@ -1,0 +1,184 @@
+{
+  "name": "TRI Shared: Studio connection",
+  "description": "The only place that holds the studio address and key. Every TRI workflow calls the studio through this one.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "fa49991b-bf2f-05ba-4856-879aca5787a9",
+      "name": "Called by a TRI workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "ceb495f1-9284-4eeb-5c35-92ee91483dab",
+      "name": "Studio address",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a2a251f0-41af-5ba4-9e2d-e587987f88a5",
+              "name": "gateway",
+              "value": "https://REPLACE-WITH-STUDIO-ADDRESS",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "2306d8b3-4237-de69-1d65-0cd109870d26",
+      "name": "Sends data",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2306d8b3-4237-de69-1d65-0cd109870d26",
+              "leftValue": "={{ $json.method }}",
+              "rightValue": "POST",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "9e6dac05-1f56-14c3-62ab-318178cc6f49",
+      "name": "Send to studio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        672,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.gateway }}{{ $json.path }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.payload || '{}' }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "credentials": {
+        "httpTemplatedCustomAuth": {
+          "id": "TRINITY_STUDIO",
+          "name": "Trinity studio"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "dfdb97b4-b486-22e7-cd33-7db2959edca4",
+      "name": "Read from studio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        896,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.gateway }}{{ $json.path }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "httpTemplatedCustomAuth": {
+          "id": "TRINITY_STUDIO",
+          "name": "Trinity studio"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "connections": {
+    "Called by a TRI workflow": {
+      "main": [
+        [
+          {
+            "node": "Studio address",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Studio address": {
+      "main": [
+        [
+          {
+            "node": "Sends data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sends data": {
+      "main": [
+        [
+          {
+            "node": "Send to studio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read from studio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota",
+    "executionTimeout": 900
+  }
+}

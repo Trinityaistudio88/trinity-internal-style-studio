@@ -1,0 +1,238 @@
+{
+  "name": "TRI-22 Subscription Governance",
+  "description": "Fails loudly if any billable provider is on or any money was spent.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "82d38cb6-a723-fefa-dc07-8d21e2daeeb4",
+      "name": "Start by hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "d7de6e24-7a7a-035e-efef-0d387881ac51",
+      "name": "Called by another workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        300
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "16ad2bb0-c131-db90-b8f2-8426fcb7f73e",
+      "name": "On schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        448,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c9933b3e-27e1-dd08-920b-62ed48706262",
+      "name": "Read limits request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "72ec5848-094e-357b-1fad-745cf01ec8fd",
+              "name": "method",
+              "value": "GET",
+              "type": "string"
+            },
+            {
+              "id": "17381487-b834-6036-148b-84de58949312",
+              "name": "path",
+              "value": "/api/manifest",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "10af760a-f238-e1fc-bfcf-597d402a0366",
+      "name": "Read limits",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        896,
+        300
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1MvFhtdge8tXd1h6"
+        },
+        "mode": "once",
+        "options": {}
+      }
+    },
+    {
+      "id": "418f3443-d92a-d343-2a12-796101612b15",
+      "name": "Spending is zero",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "418f3443-d92a-d343-2a12-796101612b15",
+              "leftValue": "={{ $json.finance.spentUsd === 0 && !$json.finance.paidFallback && $json.providers.every(p => !p.billable || p.suspended) }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "95bcd4c7-9709-0515-6ac3-47c80625fc36",
+      "name": "Spending is zero: yes",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "da5f9625-c88c-93d7-1fa3-c80b89d317c6",
+      "name": "Spending is zero: stop",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1568,
+        300
+      ],
+      "parameters": {
+        "errorType": "errorMessage",
+        "errorMessage": "A billable provider is on or money was spent."
+      }
+    }
+  ],
+  "connections": {
+    "Start by hand": {
+      "main": [
+        [
+          {
+            "node": "Read limits request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Called by another workflow": {
+      "main": [
+        [
+          {
+            "node": "Read limits request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On schedule": {
+      "main": [
+        [
+          {
+            "node": "Read limits request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read limits request": {
+      "main": [
+        [
+          {
+            "node": "Read limits",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read limits": {
+      "main": [
+        [
+          {
+            "node": "Spending is zero",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Spending is zero": {
+      "main": [
+        [
+          {
+            "node": "Spending is zero: yes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Spending is zero: stop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota",
+    "executionTimeout": 900
+  }
+}
