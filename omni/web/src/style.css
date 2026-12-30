@@ -61,3 +61,14 @@ dialog{max-height:calc(100dvh - 40px);overflow:auto;background:#0b0b0b}dialog.wi
 .cov{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center;margin-top:18px;max-width:420px}.cov img{width:100%;border-radius:10px;display:block}
 @media(max-width:1020px){.make{display:flex;flex-direction:column-reverse}.make>*{width:100%}.next{position:static}.stage{height:400px}.stage .sk{transform:scale(.86)}}
 @media(max-width:760px){nav a.desk{display:none}.bar2 input,.bar2 select{flex:1 1 100%}.tray{grid-template-columns:minmax(0,1fr)}.scs,.scs.big{grid-template-columns:repeat(2,minmax(0,1fr))}.make{flex-direction:column}.pilot .go{margin-top:0;width:100%}}
+
+/* the opening film */
+.hero{position:relative;isolation:isolate;display:flex;align-items:flex-end;min-height:clamp(290px,35vw,450px);margin:calc(-1*clamp(20px,4vw,56px)) calc(-1*clamp(20px,4vw,56px)) 0;padding:clamp(20px,4vw,56px);padding-bottom:26px;overflow:hidden}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:78% 50%;z-index:-2}
+.hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#000 2%,rgba(0,0,0,.62) 34%,transparent 62%),linear-gradient(0deg,#000 0%,rgba(0,0,0,.35) 30%,transparent 55%)}
+.hero h1{font-size:clamp(42px,6.2vw,84px);max-width:9.5em;line-height:.95}.hero p{color:var(--d);margin-top:14px;max-width:44ch;font-size:17px}.hero+.make{margin-top:18px}
+.k .hero{margin:0;padding:0 0 22px;min-height:46vh}.k .hero:after{background:linear-gradient(0deg,#000 2%,transparent 70%)}
+.block textarea:focus{border-color:#ff6a0099;box-shadow:0 0 0 1px #ff6a0055,0 18px 70px -18px #ff6a0066;outline:0}.make .go .btn:first-child:hover{box-shadow:0 0 46px #ff6a0080}
+.pic,.sc{transition:transform .5s cubic-bezier(.16,1,.3,1),box-shadow .5s}.pc:hover .pic{transform:scale(1.025);box-shadow:0 24px 80px -20px #ff6a0077}
+@media(max-width:760px){.hero{min-height:330px}.hero video{height:78%;object-position:82% 40%}.hero:after{background:linear-gradient(0deg,#000 24%,rgba(0,0,0,.5) 48%,transparent 78%)}}
+@media(prefers-reduced-motion:reduce){.pic,.sc{transition:none}.pc:hover .pic{transform:none}}

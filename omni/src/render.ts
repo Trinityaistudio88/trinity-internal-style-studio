@@ -2,9 +2,10 @@
 import { mkdirSync, writeFileSync, existsSync, readFileSync, statSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { createServer } from 'node:http'
-import { dirname, join, extname, resolve, sep } from 'node:path'
+import { basename, dirname, join, extname, resolve, sep } from 'node:path'
 import { chromium, type Browser } from 'playwright-core'
-import type { Row } from './db.ts'
+import { sha, type Row } from './db.ts'
+import { filmShot } from './cinema.ts'
 import type { Finding } from './sentinel.ts'
 import { dataUri, logoTone } from './images.ts'
 import { COVER_CSS, COVERS, coverHtml } from './covers.ts'
@@ -29,19 +30,22 @@ async function lookup(images: Row[], own: Row[]) {
 const picked = (x: Row, at: Map<string, Row>) => ((x.images ?? []) as string[]).map((k) => at.get(k)).filter((v): v is Row => !!v)
 // Filling the frame crops, so it is only allowed when almost nothing of the picture is lost.
 const fills = (x: Row, p: Row[], w: number, h: number) => p.length === 1 && x.show === 'full' && (p[0].made || Math.abs(Math.log((p[0].w / p[0].h) / (w / h))) < 0.08)
-export async function renderReel(i: { scenes: any[]; images: Row[]; own?: Row[] }, out: string, beat?: () => void) {
-  const secs = i.scenes.at(-1).end, name = `score-${secs}.wav`, raw = join(W, 'public', 'raw-' + name)
+export async function renderReel(i: { scenes: any[]; images: Row[]; own?: Row[] }, out: string, beat?: () => void, films = join(ROOT, 'data/film')) {
+  const secs = i.scenes.at(-1).end, cuts = i.scenes.slice(1).map((x) => +(+x.start).toFixed(2)).join(','), name = `score-${secs}-${sha(cuts + readFileSync(join(ROOT, 'workers/score.py'))).slice(0, 8)}.wav`, raw = join(W, 'public', 'raw-' + name)
   if (!existsSync(join(W, 'public', name))) {
-    execFileSync('python3', [join(ROOT, 'workers/score.py'), '--generic', String(secs), raw])
+    execFileSync('python3', [join(ROOT, 'workers/score.py'), '--generic', String(secs), '--cuts', cuts, raw])
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000', join(W, 'public', name)]); bundled = null
   }
   // Clips are handed to the renderer over a private local address that closes when the render ends.
   const clips = (i.own ?? []).filter((x) => x.seconds), sv = clips.length ? await serve(dirname(dirname(clips[0].location))) : null; for (const x of clips) x.url = sv!.url + x.location.split(sep).slice(-2).join('/')
+  let fs: Awaited<ReturnType<typeof serve>> | null = null
   try {
+  // Product shots are filmed first, one after another, and handed over the same way.
+  const film = new Map<Row, Row>(); for (const x of i.scenes.filter((x) => x.film)) { const m = await filmShot(x.film, +(x.end - x.start).toFixed(3), films, beat); fs ??= await serve(films); film.set(x, { src: fs.url + basename(m.location), seconds: m.seconds, w: 1080, h: 1920 }) }
   const { at, logo } = await lookup(i.images, i.own ?? []), placed = new Set(i.scenes.flatMap((x) => x.images ?? []))
   const images = i.images.filter((x) => !placed.has(String(x.asset_key).split('/').at(-1))).map((x) => at.get(String(x.asset_key).split('/').at(-1)!)!)
-  return await renderComposition('Generic', { scenes: i.scenes.map(({ images: _, ...x }) => { const p = picked({ images: _ }, at); return { ...x, pictures: p, fill: fills(x, p, 1080, 1920) } }), images, logo, audio: name }, out, beat)
-  } finally { sv?.close() }
+  return await renderComposition('Generic', { scenes: i.scenes.map(({ images: _, ...x }) => { const shot = film.get(i.scenes.find((y) => y.start === x.start)!), p = shot ? [shot] : picked({ images: _ }, at); return { ...x, pictures: p, fill: !!shot || fills(x, p, 1080, 1920) } }), images, logo, audio: name }, out, beat)
+  } finally { sv?.close(); fs?.close() }
 }
 export async function withBrowser<T>(f: (b: Browser) => Promise<T>): Promise<T> {
   const b = await chromium.launch({ executablePath: CHROME, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })

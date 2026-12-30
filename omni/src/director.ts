@@ -1,4 +1,5 @@
 // Turns one plain sentence into a brief, a preflight and a costed plan. Deterministic first; Claude writes the creative parts.
+import { filmProblems } from './cinema.ts'
 import { Store, id, now, sha, stable, type Row } from './db.ts'
 import { DEFAULT_MODE, MODES, SPECS, CANON, type Format, type Mode } from './policy.ts'
 import { select, load, library, matchReferences } from './skills.ts'
@@ -66,6 +67,7 @@ export function preflight(b: Brief, c: Row, assets: Need[]): { ok: boolean; prob
     let t = 0
     for (const x of (c.scenes ?? []) as { start: number; end: number; text?: string }[]) { if (Math.abs(x.start - t) > 0.01 || x.end <= x.start) p.push(`scene timing breaks at ${x.start}s`); t = x.end }
     if (Math.abs(t - (b.seconds ?? 0)) > 0.5) p.push(`scenes run ${t}s, brief asks ${b.seconds}s`)
+    p.push(...filmProblems(c.scenes ?? []))
   }
   if (b.cover) p.push(...coverProblems(b.cover, c.cover ?? {}))
   if (b.format === 'carousel' && (c.copy?.length ?? 0) !== b.slides) p.push(`copy covers ${c.copy?.length ?? 0} of ${b.slides} slides`)

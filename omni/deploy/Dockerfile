@@ -6,6 +6,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg python3 
 ARG CLAUDE_VERSION=2.1.358
 ARG CODEX_VERSION=0.180.0
 RUN npm install -g @anthropic-ai/claude-code@${CLAUDE_VERSION} @openai/codex@${CODEX_VERSION}
+# The 3D camera: Blender as a Python module, free software. It needs its own Python and a few graphics libraries.
+ARG BPY_VERSION=5.3.1
+ARG UV_VERSION=0.14.0
+RUN apt-get update && apt-get install -y --no-install-recommends python3-venv libxi6 libxxf86vm1 libxrender1 libsm6 libice6 libgl1 libegl1 libgomp1 && rm -rf /var/lib/apt/lists/* \
+  && python3 -m venv /opt/uv && /opt/uv/bin/pip install --no-cache-dir uv==${UV_VERSION} \
+  && UV_PYTHON_INSTALL_DIR=/opt/python /opt/uv/bin/uv venv --python 3.13 /opt/film \
+  && /opt/uv/bin/uv pip install --no-cache --python /opt/film/bin/python bpy==${BPY_VERSION} \
+  && /opt/film/bin/python -c "import bpy; print(bpy.app.version_string)" && rm -rf /root/.cache
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -14,7 +22,7 @@ ENV PLAYWRIGHT_BROWSERS_PATH=/opt/pw
 RUN npx playwright-core install chromium-headless-shell \
   && ln -s "$(find /opt/pw -type f \( -name chrome-headless-shell -o -name headless_shell \) | head -1)" /usr/local/bin/chrome-headless-shell \
   && test -x /usr/local/bin/chrome-headless-shell && mkdir -p /data /library /home/node/.codex /app/node_modules/.cache && chown -R node:node /data /library /home/node /app/workers /app/node_modules/.cache
-ENV CHROME_HEADLESS_SHELL=/usr/local/bin/chrome-headless-shell TRI_DATA=/data TRI_LIBRARY=/library
+ENV CHROME_HEADLESS_SHELL=/usr/local/bin/chrome-headless-shell TRI_DATA=/data TRI_LIBRARY=/library FILM_PYTHON=/opt/film/bin/python
 USER node
 ENTRYPOINT ["tini", "--"]
 CMD ["node", "--disable-warning=ExperimentalWarning", "src/gateway.ts"]
