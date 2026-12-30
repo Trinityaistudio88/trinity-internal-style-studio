@@ -21,11 +21,15 @@ export const MODES: Record<Mode, { maxSkills: number; maxGenerated: number; cand
   FLAGSHIP: { maxSkills: 8, maxGenerated: 10, candidates: 2, needsAuthorization: false },
   EXPERIMENTAL: { maxSkills: 6, maxGenerated: 6, candidates: 2, needsAuthorization: true },
 }
-// Smallest model that suits the task. No value means the account's own default model.
-export function modelFor(task: 'direct' | 'review' | 'correct' | 'classify', mode: Mode): string | undefined {
-  if (task === 'classify' || (task === 'correct' && mode !== 'FLAGSHIP')) return 'haiku'
-  return mode === 'FLAGSHIP' ? undefined : 'sonnet'
+// Smallest model that suits the task. Always a named model, and the reviewer is never one that writes or corrects in the same mode.
+export function modelFor(task: 'direct' | 'review' | 'correct' | 'classify', mode: Mode): string {
+  const top = mode === 'FLAGSHIP'
+  if (task === 'review') return top ? 'sonnet' : 'opus'
+  if (task === 'classify' || (task === 'correct' && !top)) return 'haiku'
+  return top ? 'opus' : 'sonnet'
 }
+// How a model is named in the records, both as a maker and as a reviewer.
+export const agent = (model: string) => `claude-code/${model}`
 export type Format = 'reel' | 'carousel' | 'static' | 'ad' | 'branding' | 'product' | 'website' | 'website3d'
 export const SPECS: Record<Format, { w: number; h: number; kind: 'video' | 'images' | 'site'; fps?: number; maxSeconds?: number }> = {
   reel: { w: 1080, h: 1920, kind: 'video', fps: 30, maxSeconds: 60 },

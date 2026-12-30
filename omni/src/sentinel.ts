@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import sharp from 'sharp'
 import { Store, id, now, sha, type Row } from './db.ts'
 import { CANON, GATES } from './policy.ts'
-export const RUBRIC_VERSION = 'r1'
+export const RUBRIC_VERSION = 'r2' // r2: the reviewer is never a model that made the piece, so r1 scores are not reused
 export type Finding = { check: string; ok: boolean; value: unknown; want?: string }
 // Share of pixels that read as the accent orange, by hue and saturation, so gold and skin tones do not count.
 export async function orangeShare(img: string | Buffer): Promise<number> {
@@ -63,14 +63,18 @@ export function saveReview(s: Store, checksum: string, stage: 'deterministic' | 
   }
 }
 export const cachedReview = (s: Store, checksum: string, stage: string) => s.all('select unit,score,findings,reviewer from quality_reviews where asset_checksum=? and stage=? and rubric_version=?', checksum, stage, RUBRIC_VERSION)
-export function certify(s: Store, checksums: string[], producer = 'director') {
+// Every model that planned or corrected a piece. Read from the records, so no caller can leave it out.
+export const makersOf = (s: Store, campaign: string): string[] => [...new Set(s.all('select plan from production_plans where campaign_id=?', campaign).flatMap((r) => (JSON.parse(r.plan).makers ?? []) as string[]))]
+export function certify(s: Store, checksums: string[]) {
   const problems: string[] = [], scores: number[] = []
   for (const c of checksums) {
     const det = cachedReview(s, c, 'deterministic'), cre = cachedReview(s, c, 'creative')
     if (!det.length) problems.push(`${c.slice(0, 8)}: no measured checks`)
     for (const r of det) if (r.score < 100) problems.push(`${c.slice(0, 8)} ${r.unit}: ${JSON.parse(r.findings).join('; ')}`)
     if (!cre.length) problems.push(`${c.slice(0, 8)}: no independent review`)
-    for (const r of cre) { scores.push(r.score); if (r.reviewer === producer) problems.push(`${c.slice(0, 8)} ${r.unit}: the maker cannot review their own work`) }
+    const by = s.all('select distinct campaign_id c from asset_versions where checksum=? and campaign_id is not null', c).map((r) => makersOf(s, r.c)), makers = by.flat()
+    if (!by.length || by.some((m) => !m.length)) problems.push(`${c.slice(0, 8)}: who made this is not recorded`)
+    for (const r of cre) { scores.push(r.score); if (!r.reviewer.includes('/')) problems.push(`${c.slice(0, 8)} ${r.unit}: the reviewer is not a named model`); else if (makers.includes(r.reviewer)) problems.push(`${c.slice(0, 8)} ${r.unit}: the maker cannot review their own work`) }
   }
   const lowest = scores.length ? Math.min(...scores) : 0
   return { lowest, advance: !problems.length && lowest >= GATES.advance, publish: !problems.length && lowest >= GATES.publish, problems }

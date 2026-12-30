@@ -66,11 +66,11 @@ export class LiveGhl implements Ghl {
   async create(body: Row) { const r = await this.call('POST', '/posts', body), p = r.results?.post?._id ?? r.results?.post?.id; if (!p) throw Object.assign(new Error('GoHighLevel returned no post id'), { ambiguous: true }); return { id: p } }
   async get(postId: string) { const r = await this.call('GET', `/posts/${encodeURIComponent(postId)}`); return r.results?.post ?? r }
 }
-export async function schedule(s: Store, ghl: Ghl, campaign: string, pubs: Pub[], opt: { draft?: boolean; userId?: string; producer?: string } = {}) {
+export async function schedule(s: Store, ghl: Ghl, campaign: string, pubs: Pub[], opt: { draft?: boolean; userId?: string } = {}) {
   const h = batchHash(pubs), connected = await ghl.accounts(), out: Row[] = []
   if (!opt.draft) {
     if (!s.get("select id from owner_approvals where batch_hash=? and decision='approved'", h)) throw new Error('This exact batch has no owner approval')
-    const c = certify(s, [...new Set(pubs.flatMap((p) => p.media.map((m) => m.checksum)))], opt.producer)
+    const c = certify(s, [...new Set(pubs.flatMap((p) => p.media.map((m) => m.checksum)))])
     if (!c.publish) throw new Error(`Quality gate: lowest score ${c.lowest}. ${c.problems.join(' | ')}`)
   }
   for (const p of pubs) {

@@ -2,7 +2,8 @@
 // Stands in for the Claude command line in tests. It returns fixed plans and fixed scores, so tests use no allowance.
 const { readFileSync, appendFileSync } = require('node:fs')
 const args = process.argv.slice(2), sys = args[args.indexOf('--append-system-prompt') + 1], x = JSON.parse(readFileSync(0, 'utf8'))
-appendFileSync(process.env.HOME + '/claude-calls.log', (sys.match(/SENTINEL|director|correct finished/) ?? ['?'])[0] + '\n')
+const who = (sys.match(/SENTINEL|director|correct finished/) ?? ['?'])[0]
+appendFileSync(process.env.HOME + '/claude-calls.log', who + '\n'); appendFileSync(process.env.HOME + '/claude-args.log', JSON.stringify({ who, args, input: JSON.stringify(x) }) + '\n')
 const say = (structured_output) => process.stdout.write(JSON.stringify({ is_error: false, usage: { input_tokens: 10, output_tokens: 5 }, structured_output }))
 if (/usage-limit/.test(JSON.stringify(x))) { process.stdout.write(JSON.stringify({ is_error: true, result: 'Claude usage limit reached' })); process.exit(1) }
 if (sys.includes('SENTINEL')) {
