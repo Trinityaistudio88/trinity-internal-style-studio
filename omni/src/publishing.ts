@@ -78,6 +78,7 @@ export async function schedule(s: Store, ghl: Ghl, campaign: string, pubs: Pub[]
     if (!connected.some((a) => a.id === p.accountId && a.platform.toLowerCase().includes(p.platform === 'youtube' ? 'youtube' : p.platform))) throw new Error(`${p.platform}: account ${p.accountId} is not connected in GoHighLevel`)
   }
   for (const p of pubs) {
+    if (!opt.draft && publishingStopped(s)) break // the emergency stop also stops a run that has already begun
     const key = sha(stable([p.platform, p.accountId, p.media.map((m) => m.checksum), bogota(p.publishAt), !!opt.draft]))
     const old = s.get('select * from publication_jobs where dedupe_key=?', key)
     if (old && old.status !== 'FAILED') { out.push({ ...old, duplicate: true }); continue }
@@ -97,16 +98,22 @@ export async function schedule(s: Store, ghl: Ghl, campaign: string, pubs: Pub[]
 }
 // "Published" is written only when the platform result says so.
 export async function verifyPublished(s: Store, ghl: Ghl) {
-  const out: Row[] = []
+  const out: Row[] = [], failed: Row[] = []
   for (const p of s.all("select * from publication_jobs where status='SCHEDULED' and provider_post_id is not null")) {
-    const r = await ghl.get(p.provider_post_id), live = r.status === 'published' && !!(r.publishedAt || r.postId)
+    let r: Row
+    // One post that cannot be read must not hide what happened to the others. Its status stays as it was.
+    try { r = await ghl.get(p.provider_post_id) } catch (e: any) { failed.push({ id: p.id, platform: p.platform, status: p.status, error: `Could not check this post: ${e.message}` }); continue }
+    const live = r.status === 'published' && !!(r.publishedAt || r.postId)
     const st = live ? 'PUBLISHED' : r.status === 'failed' ? 'FAILED' : r.status === 'deleted' ? 'CANCELLED' : 'SCHEDULED'
     s.insert('publication_results', { id: id('res'), publication_id: p.id, status: st, permalink: r.previewLink ?? null, raw: { status: r.status, error: r.error ?? null }, checked_at: now() })
     s.run('update publication_jobs set status=?,error=? where id=?', st, r.error ?? null, p.id)
     if (st === 'FAILED') s.event('publish_alert', { id: p.id, error: r.error })
     out.push({ id: p.id, platform: p.platform, status: st })
   }
-  return out
+  // When nothing could be read, GoHighLevel itself is away: say that once instead of once per post.
+  if (failed.length && !out.length) throw new Error(failed[0].error)
+  for (const f of failed) if (!s.get("select id from system_events where kind='publish_alert' and json_extract(detail,'$.id')=? and json_extract(detail,'$.error')=?", f.id, f.error)) s.event('publish_alert', { id: f.id, error: f.error })
+  return [...out, ...failed]
 }
 // GoHighLevel fetches media by address. The link is signed, names one file and expires a week after the post.
 export const signature = (secret: string, checksum: string, exp: number) => createHmac('sha256', secret).update(`${checksum}.${exp}`).digest('hex')
@@ -137,6 +144,7 @@ export const publishingStopped = (s: Store) => JSON.parse(s.get("select value fr
 export async function runApproved(s: Store, ghl: Ghl) {
   const out: Row[] = []; if (publishingStopped(s)) return out
   for (const b of s.all("select a.*, j.campaign_id c from owner_approvals a join production_jobs j on j.type='prepare' and json_extract(j.output,'$.batch')=a.batch_hash where a.decision='approved'")) {
+    if (publishingStopped(s)) break
     // A piece that was changed after this approval was prepared must be approved again.
     if (currentBatch(s, b.c)?.batch !== b.batch_hash) continue
     const pubs = JSON.parse(b.publications) as Pub[]; if (s.get("select count(*) n from publication_jobs where batch_hash=? and status<>'FAILED'", b.batch_hash)!.n >= pubs.length) continue
