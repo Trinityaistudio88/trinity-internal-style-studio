@@ -34,8 +34,8 @@ test('Studio: every page opens without an error and fits a phone', async () => {
 test('Studio: an uploaded picture and a chosen style travel with the production', async () => {
   const { p, errors } = await open(1280, 900), png = await sharp({ create: { width: 900, height: 1100, channels: 3, background: '#884422' } }).png().toBuffer()
   await p.fill('.block textarea', 'A post about our new soap'); await p.click('.shapes label:has-text("Carousel")'); await p.locator('.drop input[type=file]').setInputFiles({ name: 'soap.png', mimeType: 'image/png', buffer: png }); await p.waitForSelector('.ti'); await p.fill('.ti input', 'on the last slide')
-  await p.click('button:has-text("Choose a style")'); await p.click('dialog .sc:has-text("Torn-through")'); await p.waitForSelector('.pick:has-text("ST27")'); await p.click('button:has-text("Create carousel")'); await p.waitForSelector('.pc')
-  const i = JSON.parse(s.get("select input from production_jobs where type='produce' order by rowid desc")!.input); assert.equal(i.style, 'ST27'); assert.equal(i.images[0].use, 'show'); assert.equal(i.images[0].note, 'on the last slide'); assert.deepEqual(errors, [])
+  await p.click('button:has-text("Choose a style")'); await p.click('dialog .sc:has-text("Same thing")'); await p.waitForSelector('.pick:has-text("ST33")'); await p.click('button:has-text("Create carousel")'); await p.waitForSelector('.pc')
+  const i = JSON.parse(s.get("select input from production_jobs where type='produce' order by rowid desc")!.input); assert.equal(i.style, 'ST33'); assert.equal(i.images[0].use, 'show'); assert.equal(i.images[0].note, 'on the last slide'); assert.deepEqual(errors, [])
 })
 test('Studio: an idea is dragged to another day, and the emergency stop stops', async () => {
   const day = (n: number) => new Date(Date.now() + n * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/Bogota' }); loadProgram(s, day(2)); const { p, errors } = await open(1360, 900); await p.click('nav a:has-text("Autopilot")'); await p.waitForSelector('.ev[draggable]')

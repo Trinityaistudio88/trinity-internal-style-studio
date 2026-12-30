@@ -1,9 +1,10 @@
 // Versioned creative canon and operating policy. Source: Master Prompt 05, sections 02, 38 and 39.
 // Change these only through a new version that the owner has approved.
-export const POLICY_VERSION = '1.1.0' // 1.1.0: brand bible v1.0 replaces the first colours and fonts, 29 December 2026
+export const POLICY_VERSION = '1.2.0' // 1.2.0: the 10% orange limit has no exceptions, 30 December 2026.
+// 1.1.0: brand bible v1.0 replaces the first colours and fonts, 29 December 2026
 export const CANON = {
   colors: { black: '#000000', graphite: '#161616', orange: '#FF6A00', white: '#F4F3EF', smoke: '#B3B3B3' },
-  orangeMaxShare: 0.1, // flat design only; the owner's own pictures and clips are not measured
+  orangeMaxShare: 0.1, // adopted 30 December 2026: measured on every finished picture, cover, second of film and web page, whoever supplied it
   fonts: { display: 'Archivo ExtraBold 800', body: 'Inter', quote: 'Cormorant Garamond Italic', status: 'brand bible 1.0' },
   styleTemplates: Array.from({ length: 23 }, (_, i) => `F${i + 1}`),
 } as const

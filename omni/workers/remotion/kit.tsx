@@ -1,6 +1,6 @@
 import React from 'react'
 import { AbsoluteFill, Easing, continueRender, delayRender, interpolate, staticFile, useCurrentFrame } from 'remotion'
-export const C = { obsidian: '#0A0A0A', charcoal: '#1A1714', raised: '#26211C', ivory: '#F5EFE3', dim: '#A79F92', orange: '#E86A17', gold: '#C9A24B' }
+export const C = { obsidian: '#0A0A0A', charcoal: '#1A1714', raised: '#26211C', ivory: '#F5EFE3', dim: '#A79F92', orange: '#FF6A00', gold: '#C9A24B' }
 // Brand bible 1.0. C stays for the earlier Claude Skills film; new pieces use B and the headline face.
 export const B = { black: '#000000', graphite: '#161616', orange: '#FF6A00', white: '#F4F3EF', smoke: '#B3B3B3' }
 export const serif = 'TriSerif', sans = 'TriSans', head = 'TriHead'

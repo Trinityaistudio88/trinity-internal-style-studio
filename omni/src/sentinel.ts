@@ -1,5 +1,5 @@
 // SENTINEL: measured checks first, then an independent creative review of every unit. The lowest unit decides.
-import { execFileSync, spawnSync } from 'node:child_process'
+import { capture } from './run.ts'
 import { mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import sharp from 'sharp'
@@ -20,23 +20,23 @@ export async function orangeShare(img: string | Buffer): Promise<number> {
   }
   return n / (info.width * info.height)
 }
-export async function checkImage(file: string, w: number, h: number, photo = false): Promise<Finding[]> {
+export async function checkImage(file: string, w: number, h: number): Promise<Finding[]> {
   const m = await sharp(file).metadata(), st = await sharp(file).stats(), o = await orangeShare(file)
   return [
     { check: 'dimensions', ok: m.width === w && m.height === h, value: `${m.width}x${m.height}`, want: `${w}x${h}` },
     { check: 'not blank', ok: Math.max(...st.channels.map((c) => c.stdev)) > 4, value: +Math.max(...st.channels.map((c) => c.stdev)).toFixed(1), want: '> 4' },
-    { check: 'orange share', ok: photo || o <= CANON.orangeMaxShare, value: photo ? 'owner picture, not measured' : +(o * 100).toFixed(2) + '%', want: '<= 10%' },
+    { check: 'orange share', ok: o <= CANON.orangeMaxShare, value: +(o * 100).toFixed(2) + '%', want: '<= 10%' },
     { check: 'file size', ok: readFileSync(file).length < 8e6, value: readFileSync(file).length, want: '< 8 MB' },
   ]
 }
-export async function checkVideo(file: string, x: { w: number; h: number; fps: number; seconds: number; samples?: number; photo?: boolean }): Promise<Finding[]> {
-  const p = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', file], { encoding: 'utf8' }))
+export async function checkVideo(file: string, x: { w: number; h: number; fps: number; seconds: number; samples?: number }): Promise<Finding[]> {
+  const p = JSON.parse(capture('ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', file]))
   const v = p.streams.find((s: Row) => s.codec_type === 'video'), a = p.streams.find((s: Row) => s.codec_type === 'audio'), dur = +p.format.duration
-  const ln = spawnSync('ffmpeg', ['-hide_banner', '-i', file, '-af', 'ebur128=peak=true', '-vf', 'blackdetect=d=0.4:pix_th=0.04,freezedetect=n=0.0004:d=1.5', '-f', 'null', '-'], { encoding: 'utf8', maxBuffer: 1e8 }).stderr
+  const ln = capture('ffmpeg', ['-hide_banner', '-i', file, '-af', 'ebur128=peak=true', '-vf', 'blackdetect=d=0.4:pix_th=0.04,freezedetect=n=0.0004:d=1.5', '-f', 'null', '-'], { timeout: 600_000, errors: true })
   const tail = ln.slice(ln.lastIndexOf('Summary:')), I = +(tail.match(/I:\s+(-?[\d.]+) LUFS/)?.[1] ?? NaN), TP = +(tail.match(/Peak:\s+(-?[\d.]+) dBFS/)?.[1] ?? NaN)
   const [n, d] = v.r_frame_rate.split('/').map(Number), shares: number[] = []
   for (let i = 0; i < (x.samples ?? 15); i++) {
-    const buf = execFileSync('ffmpeg', ['-v', 'error', '-ss', String((dur * (i + 0.5)) / (x.samples ?? 15)), '-i', file, '-frames:v', '1', '-f', 'image2pipe', '-vcodec', 'png', '-'], { maxBuffer: 5e7 })
+    const buf = capture('ffmpeg', ['-v', 'error', '-ss', String((dur * (i + 0.5)) / (x.samples ?? 15)), '-i', file, '-frames:v', '1', '-f', 'image2pipe', '-vcodec', 'png', '-'], { raw: true })
     shares.push(await orangeShare(buf))
   }
   const worst = Math.max(...shares)
@@ -50,7 +50,7 @@ export async function checkVideo(file: string, x: { w: number; h: number; fps: n
     { check: 'true peak', ok: TP <= -1, value: `${TP} dBFS`, want: '<= -1' },
     { check: 'no black gaps', ok: !/black_start/.test(ln), value: (ln.match(/black_start/g) ?? []).length },
     { check: 'no frozen section over 1.5s', ok: !/freeze_start/.test(ln), value: (ln.match(/freeze_start: [\d.]+/g) ?? []).join(', ') || 0 },
-    { check: 'orange share, worst sampled frame', ok: !!x.photo || worst <= CANON.orangeMaxShare, value: x.photo ? 'owner picture, not measured' : (worst * 100).toFixed(2) + '%', want: '<= 10%' },
+    { check: 'orange share, worst sampled frame', ok: worst <= CANON.orangeMaxShare, value: (worst * 100).toFixed(2) + '%', want: '<= 10%' },
   ]
 }
 export type UnitReview = { unit: string; score: number; findings: string[] }
@@ -100,6 +100,6 @@ export function certify(s: Store, checksums: string[]) {
 export async function dhash(img: string | Buffer): Promise<bigint> { const d = await sharp(img).grayscale().resize(17, 16, { fit: 'fill' }).raw().toBuffer(); let h = 0n; for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) h = (h << 1n) | BigInt(d[y * 17 + x] > d[y * 17 + x + 1] ? 1 : 0); return h }
 export async function nearDuplicates(files: string[], within = 4): Promise<[number, number][]> { const h = await Promise.all(files.map(dhash)), out: [number, number][] = []; for (let i = 0; i < h.length; i++) for (let j = i + 1; j < h.length; j++) if ([...(h[i] ^ h[j]).toString(2)].filter((b) => b === '1').length <= within) out.push([i, j]); return out }
 // A reviewer cannot open a video, so it gets contact sheets: 2 frames a second, 6 frames to a sheet, time printed by order.
-export function contactSheets(video: string, out: string): string[] { mkdirSync(out, { recursive: true }); for (const f of readdirSync(out)) rmSync(join(out, f)); execFileSync('ffmpeg', ['-v', 'error', '-i', video, '-vf', 'fps=2,scale=480:-2,tile=3x2:padding=8', join(out, 'sheet-%02d.png')]); return readdirSync(out).sort().map((f) => join(out, f)) }
+export function contactSheets(video: string, out: string): string[] { mkdirSync(out, { recursive: true }); for (const f of readdirSync(out)) rmSync(join(out, f)); capture('ffmpeg', ['-v', 'error', '-i', video, '-vf', 'fps=2,scale=480:-2,tile=3x2:padding=8', join(out, 'sheet-%02d.png')], { timeout: 300_000 }); return readdirSync(out).sort().map((f) => join(out, f)) }
 export const detUnit = (unit: string, f: Finding[]): UnitReview => ({ unit, score: f.every((x) => x.ok) ? 100 : 0, findings: f.filter((x) => !x.ok).map((x) => `${x.check}: ${x.value} (want ${x.want ?? 'ok'})`) })
 export const fileSum = (f: string) => sha(readFileSync(f))

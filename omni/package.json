@@ -2,6 +2,7 @@
   "name": "trinity-omni-creative-studio",
   "version": "0.1.0",
   "private": true,
+  "license": "UNLICENSED",
   "type": "module",
   "description": "Production engine that extends the TRINITY Internal Style Studio (F1-F23).",
   "engines": {

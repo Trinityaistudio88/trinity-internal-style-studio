@@ -14,7 +14,7 @@
 - Full production packet export (copy or download `.md`): storyboard beats, start/end frame prompts (end = edit of start), motion prompt, negative prompt, edit/sound spec, sacred counts, fail modes, caption, and QA gates.
 - Project save / load / delete.
 - Profile library: 37 entries with borrow/reject technique notes and blocked/provisional flags.
-- Canonical palette only: obsidian `#0A0A0A`, charcoal `#1A1714`, ivory `#F5EFE3`, burnt orange `#E86A17` ≤5%, champagne gold `#C9A24B` micro-accent. English UI.
+- Canonical palette only: obsidian `#0A0A0A`, charcoal `#1A1714`, ivory `#F5EFE3`, burnt orange `#FF6A00` ≤10%, champagne gold `#C9A24B` micro-accent. English UI.
 
 ## Differences from the live Space
 | Live Space (`trinity-internal-style-studio`, fullstack) | This static build |
@@ -25,7 +25,7 @@
 
 ## QA gates (unchanged)
 - Visual advance **≥95**; publish **≥99** independent min-frame/slide (98 fails, no rounding/averaging) + Dani exact batch.
-- Text-free plates, real triquetra/type composited in edit, orange ≤5% histogram, sacred counts exact, AI label, keyword DM test before any batch.
+- Text-free plates, real triquetra/type composited in edit, orange ≤10% histogram, sacred counts exact, AI label, keyword DM test before any batch.
 - No asset is claimed ≥95/≥99 here; Dani's verdict pending.
 
 ## Source-of-truth & honest gaps

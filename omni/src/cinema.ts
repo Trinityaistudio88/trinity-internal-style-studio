@@ -1,6 +1,6 @@
 // The studio's own camera. Product shots are modelled, lit and filmed on this computer with Blender, so they cost nothing.
 // It films objects only: never people, never a logo, never words.
-import { spawn } from 'node:child_process'
+import { program } from './run.ts'
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { sha, stable } from './db.ts'
@@ -32,11 +32,12 @@ export function shotSpec(f: Row, seconds: number) {
   const pick = Object.fromEntries(Object.keys(FILM).map((k) => [k, f[k]])), macro = f.frame === 'macro'
   return { ...pick, ...(f.color ? { color: linear(f.color) } : {}), frames: Math.min(240, Math.ceil(seconds * (f.form === 'morph' ? 15 : 10))), step: 1, w: 504, h: 896, samples: 12, exposure: 0.6, height: macro ? 2 : f.form === 'bracelet' || f.form === 'morph' ? 0.6 : 1.5, angle: f.move === 'orbit' ? -45 : macro ? -28 : -14, ...(macro ? { lens: 85, fstop: 2 } : {}), wet: f.wet ? (macro ? 240 : 140) : 0, bubbles: f.bubbles ? 16 : 0, turn: f.turn ? 38 : 0, lift: f.form === 'bracelet' && f.set === 'halo' ? 0.75 : 0, sweep: f.move === 'still' || f.move === 'push' ? 1 : 0 }
 }
-const run = (cmd: string, args: string[], beat: () => void) => new Promise<void>((ok, no) => { let tail = ''; const c = spawn(cmd, args, { env: { PATH: process.env.PATH, HOME: process.env.HOME ?? '/tmp', LANG: 'C.UTF-8' } }); const see = (b: Buffer) => { tail = (tail + b).slice(-1500); beat() }; c.stdout.on('data', see); c.stderr.on('data', see); c.on('error', no); c.on('close', (n) => n ? no(new Error('Filming failed: ' + tail.trim().split('\n').slice(-3).join(' '))) : ok()) })
+// The camera reports every frame, so twenty silent minutes mean it hangs. The lab is silent, so it only has a total.
+const run = (cmd: string, args: string[], beat: () => void, limit: { timeoutMs: number; quietMs?: number }) => program(cmd, args, { ...limit, env: { PATH: process.env.PATH, HOME: process.env.HOME ?? '/tmp', LANG: 'C.UTF-8' }, onOutput: beat }).catch((e) => { throw new Error('Filming failed: ' + e.message) })
 // The lab: smooth motion, bloom around bright edges, a warm grade, then full size.
 export const LAB = "split[a][b];[b]curves=all='0/0 0.6/0 1/1',gblur=sigma=14[g];[a][g]blend=all_mode=screen:all_opacity=0.4,eq=contrast=1.07:saturation=1.1:gamma=1.05,scale=1080:1920:flags=lanczos,unsharp=5:5:0.6,format=yuv420p"
 export async function develop(frames: string, fps: number, seconds: number, out: string, beat: () => void = () => {}) {
-  await run('ffmpeg', ['-v', 'error', '-y', '-framerate', String(fps), '-start_number', '1', '-i', join(frames, '%04d.png'), '-filter_complex', `[0:v]tpad=stop_mode=clone:stop_duration=1,minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,format=gbrp,${LAB}[v]`, '-map', '[v]', '-t', String(seconds), '-c:v', 'libx264', '-crf', '14', '-preset', 'medium', '-g', '15', out], beat)
+  await run('ffmpeg', ['-v', 'error', '-y', '-framerate', String(fps), '-start_number', '1', '-i', join(frames, '%04d.png'), '-filter_complex', `[0:v]tpad=stop_mode=clone:stop_duration=1,minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,format=gbrp,${LAB}[v]`, '-map', '[v]', '-t', String(seconds), '-c:v', 'libx264', '-crf', '14', '-preset', 'medium', '-g', '15', out], beat, { timeoutMs: 45 * 60_000 })
   return out
 }
 // A shot already filmed is reused, and a stopped one carries on from its last frame.
@@ -44,7 +45,7 @@ export async function filmShot(film: Row, seconds: number, dir: string, beat: ()
   const spec = shotSpec(film, seconds), key = sha(stable({ spec, seconds, code: sha(SOURCES.map((x) => readFileSync(join(SCRIPT, '..', x)).toString('base64')).join()), LAB })).slice(0, 20), out = join(dir, key + '.mp4'), work = join(dir, key)
   if (!existsSync(out)) {
     mkdirSync(work, { recursive: true }); writeFileSync(join(work, 'spec.json'), JSON.stringify(spec))
-    await run(PYTHON, [SCRIPT, join(work, 'spec.json'), work], beat)
+    await run(PYTHON, [SCRIPT, join(work, 'spec.json'), work], beat, { timeoutMs: 4 * 3600_000, quietMs: 20 * 60_000 })
     await develop(work, spec.frames / seconds, seconds, out + '.part.mp4', beat); renameSync(out + '.part.mp4', out); rmSync(work, { recursive: true, force: true })
   }
   return { location: out, seconds }

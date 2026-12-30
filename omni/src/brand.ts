@@ -6,7 +6,7 @@ import { Store } from './db.ts'
 import { register } from './assets.ts'
 export const BRAND_RULES = [
   'Brand: Trinity Ad. Making ordinary products impossible to ignore. Voice: short, confident, sharp, useful. English unless the brief says otherwise.',
-  'Headlines are Archivo ExtraBold, short, with ONE orange idea: name those exact words in accent. Body is Inter.',
+  'Headlines are Archivo ExtraBold, short, with ONE orange idea: name those exact words in accent. Orange may cover at most 10% of any finished picture, also when it comes from a photo, a clip or a filmed product, so never fill the frame with an orange picture. Body is Inter.',
   'Founder lock: if a person is needed, it is only the owner, Daniela Wild, from a supplied photo or footage used exactly as it is. Never generate, redraw or replace a person, and never invent speech, quotes or stories for the founder. Product-only is always a good alternative.',
   'Logo lock: never draw, describe or generate the logo or the wordmark. The renderer places supplied artwork, or nothing.',
   'Use one or two motifs per piece: halo, arrow, before and after line, underline, covered product, lit pedestal. Do not put them all on every post.',

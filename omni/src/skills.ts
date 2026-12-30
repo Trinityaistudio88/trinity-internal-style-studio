@@ -1,7 +1,7 @@
 // Skills Vault: ingest documents, keep versions, search, and hand out only the level of detail a task needs.
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join, basename, extname } from 'node:path'
-import { execFileSync } from 'node:child_process'
+import { capture } from './run.ts'
 import { Store, id, now, sha, stable, type Row } from './db.ts'
 import type { Format } from './policy.ts'
 
@@ -51,9 +51,9 @@ export type Draft = { slug: string; name: string; description: string; text: str
 function extract(path: string): string {
   const e = extname(path).toLowerCase()
   if (['.md', '.txt', '.json', '.csv', '.html'].includes(e)) return readFileSync(path, 'utf8')
-  if (e === '.pdf') return execFileSync('pdftotext', ['-layout', path, '-'], { encoding: 'utf8', maxBuffer: 5e7 })
+  if (e === '.pdf') return capture('pdftotext', ['-layout', path, '-'])
   // Archives and spreadsheets are read as data by an isolated Python process. Nothing inside them is executed.
-  if (e === '.xlsx' || e === '.skill' || e === '.docx') return execFileSync('python3', ['-I', join(import.meta.dirname, 'extract.py'), path], { encoding: 'utf8', maxBuffer: 5e7 })
+  if (e === '.xlsx' || e === '.skill' || e === '.docx') return capture('python3', ['-I', join(import.meta.dirname, 'extract.py'), path])
   if (e === '.py') return readFileSync(path, 'utf8') // indexed as text only
   return ''
 }
