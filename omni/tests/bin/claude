@@ -9,7 +9,8 @@ if (/usage-limit/.test(JSON.stringify(x))) { process.stdout.write(JSON.stringify
 if (sys.includes('SENTINEL')) {
   // The first version of slide 3 has a known flaw: its body still says WEAK in the plan, so its file name is unknown here. Score by call count instead.
   const n = readFileSync(process.env.HOME + '/claude-calls.log', 'utf8').split('\n').filter((l) => l === 'SENTINEL').length
-  say({ units: [{ unit: 'whole', score: process.env.HOME.includes('weak3') && n === 3 ? 90 : 99, findings: process.env.HOME.includes('weak3') && n === 3 ? ['Body text is vague'] : [] }] })
+  const weak = process.env.HOME.includes('weak3') && n === 3
+  say({ units: x.units.map((unit) => ({ unit, score: weak ? 90 : 99, findings: weak ? ['Body text is vague'] : [] })) })
 } else if (sys.includes('plan one month')) say({ ideas: x.open.map((o) => ({ index: o.index, topic: 'Idea ' + o.index, hook: 'Hook ' + o.index, prompt: 'Make idea ' + o.index })) })
 else if (sys.includes('correct finished')) say({ changes: [{ index: 2, body: 'Ask for one clear outcome and one deadline.' }] })
 else {

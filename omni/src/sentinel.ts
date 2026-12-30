@@ -5,7 +5,8 @@ import { join } from 'node:path'
 import sharp from 'sharp'
 import { Store, id, now, sha, type Row } from './db.ts'
 import { CANON, GATES } from './policy.ts'
-export const RUBRIC_VERSION = 'r2' // r2: the reviewer is never a model that made the piece, so r1 scores are not reused
+// r2: the reviewer is never a model that made the piece. r3: every unit has its own score. Older scores are not reused.
+export const RUBRIC_VERSION = 'r3'
 export type Finding = { check: string; ok: boolean; value: unknown; want?: string }
 // Share of pixels that read as the accent orange, by hue and saturation, so gold and skin tones do not count.
 export async function orangeShare(img: string | Buffer): Promise<number> {
@@ -53,10 +54,25 @@ export async function checkVideo(file: string, x: { w: number; h: number; fps: n
   ]
 }
 export type UnitReview = { unit: string; score: number; findings: string[] }
+// What has to be scored in one file: every second of a video, every screen width of a website, a slide or cover as a whole.
+export const SITE_UNITS = ['390px', '820px', '1440px']
+export function unitsFor(s: Store, checksum: string): string[] {
+  const a = s.get('select kind,campaign_id from asset_versions where checksum=? and campaign_id is not null order by rowid desc', checksum)
+  if (a?.kind === 'site') return SITE_UNITS
+  if (a?.kind !== 'video') return ['whole']
+  const p = JSON.parse(s.get('select plan from production_plans where campaign_id=? order by version desc', a.campaign_id)!.plan), secs = p.creative?.scenes?.at(-1)?.end ?? p.brief.seconds
+  return Array.from({ length: Math.ceil(secs) }, (_, i) => `second ${i + 1}`)
+}
 // Reviews are cached by file checksum: unchanged media is never reviewed twice, changed media always is.
 export function saveReview(s: Store, checksum: string, stage: 'deterministic' | 'creative', reviewer: string, units: UnitReview[]) {
+  if (stage === 'creative') {
+    const want = unitsFor(s, checksum), got = units.map((u) => u.unit), twice = got.filter((u, i) => got.indexOf(u) !== i), missing = want.filter((u) => !got.includes(u)), extra = got.filter((u) => !want.includes(u))
+    if (twice.length) throw new Error('The reviewer scored a unit more than once: ' + twice.join(', '))
+    if (missing.length) throw new Error('The review is incomplete, not scored: ' + missing.join(', '))
+    if (extra.length) throw new Error('The reviewer scored an unknown unit: ' + extra.join(', '))
+  }
+  for (const u of units) if (!Number.isFinite(u.score) || u.score < 0 || u.score > 100) throw new Error('score out of range')
   for (const u of units) {
-    if (!Number.isFinite(u.score) || u.score < 0 || u.score > 100) throw new Error('score out of range')
     const old = s.get('select id from quality_reviews where asset_checksum=? and unit=? and stage=? and rubric_version=?', checksum, u.unit, stage, RUBRIC_VERSION) // keep the id so copies elsewhere update instead of clashing
     if (old) s.run('delete from quality_reviews where id=?', old.id)
     s.insert('quality_reviews', { id: old?.id ?? id('rev'), asset_checksum: checksum, unit: u.unit, stage, score: u.score, findings: u.findings, reviewer, rubric_version: RUBRIC_VERSION, created_at: now() })
@@ -72,6 +88,7 @@ export function certify(s: Store, checksums: string[]) {
     if (!det.length) problems.push(`${c.slice(0, 8)}: no measured checks`)
     for (const r of det) if (r.score < 100) problems.push(`${c.slice(0, 8)} ${r.unit}: ${JSON.parse(r.findings).join('; ')}`)
     if (!cre.length) problems.push(`${c.slice(0, 8)}: no independent review`)
+    else { const gap = unitsFor(s, c).filter((u) => !cre.some((r) => r.unit === u)); if (gap.length) problems.push(`${c.slice(0, 8)}: not scored: ${gap.join(', ')}`) }
     const by = s.all('select distinct campaign_id c from asset_versions where checksum=? and campaign_id is not null', c).map((r) => makersOf(s, r.c)), makers = by.flat()
     if (!by.length || by.some((m) => !m.length)) problems.push(`${c.slice(0, 8)}: who made this is not recorded`)
     for (const r of cre) { scores.push(r.score); if (!r.reviewer.includes('/')) problems.push(`${c.slice(0, 8)} ${r.unit}: the reviewer is not a named model`); else if (makers.includes(r.reviewer)) problems.push(`${c.slice(0, 8)} ${r.unit}: the maker cannot review their own work`) }

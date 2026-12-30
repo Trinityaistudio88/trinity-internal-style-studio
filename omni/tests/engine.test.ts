@@ -119,15 +119,15 @@ test('DEPLOY-11: stored media is found by checksum and damage is reported', asyn
 })
 test('MP-12, DEPLOY-10: a deficient file fails, one weak slide blocks the set and nothing is averaged', async () => {
   const s = store(), d = dir(); assert.ok((await checkImage(await png(join(d, 'o.png'), '#E86A17'), 1080, 1350)).some((x) => x.check === 'orange share' && !x.ok)); assert.ok((await checkImage(await png(join(d, 'w.png'), '#0A0A0A', 1000, 1000), 1080, 1350)).some((x) => x.check === 'dimensions' && !x.ok))
-  const ok = (c: string, score: number) => { owned(s, c); saveReview(s, c, 'deterministic', 'm', [{ unit: 'u', score: 100, findings: [] }]); saveReview(s, c, 'creative', 'claude-code/opus', [{ unit: 'u', score, findings: [] }]) }
+  const ok = (c: string, score: number) => { owned(s, c); saveReview(s, c, 'deterministic', 'm', [{ unit: 'u', score: 100, findings: [] }]); saveReview(s, c, 'creative', 'claude-code/opus', [{ unit: 'whole', score, findings: [] }]) }
   ok('a', 100); ok('b', 98.9); assert.deepEqual([certify(s, ['a', 'b']).publish, certify(s, ['a', 'b']).advance, certify(s, ['a', 'b']).lowest], [false, true, 98.9]); ok('c', 94.9); assert.equal(certify(s, ['a', 'c']).advance, false); assert.equal(certify(s, ['zz']).advance, false)
-  owned(s, 'd'); saveReview(s, 'd', 'deterministic', 'm', [{ unit: 'u', score: 100, findings: [] }]); saveReview(s, 'd', 'creative', 'claude-code/sonnet', [{ unit: 'u', score: 100, findings: [] }]); assert.equal(certify(s, ['d']).publish, false)
+  owned(s, 'd'); saveReview(s, 'd', 'deterministic', 'm', [{ unit: 'u', score: 100, findings: [] }]); saveReview(s, 'd', 'creative', 'claude-code/sonnet', [{ unit: 'whole', score: 100, findings: [] }]); assert.equal(certify(s, ['d']).publish, false)
   const x = await png(join(d, '1.png'), '#0A0A0A', 1080, 1350, 'One'), y = await png(join(d, '2.png'), '#0A0A0A', 1080, 1350, 'One'); assert.deepEqual(await nearDuplicates([x, y]), [[0, 1]])
 })
 test('DEPLOY-12, MP-08 (simulated GoHighLevel): drafts, exact approval, no duplicates, honest status', async () => {
   const s = store(), c = owned(s, 'sum1'), p = pub('sum1'), g = ghl(); assert.equal((await schedule(s, g, c, [p], { draft: true }))[0].status, 'DRAFT'); assert.equal(g.sent[0].status, 'draft'); assert.ok(!('scheduleDate' in g.sent[0]))
   await assert.rejects(schedule(s, g, c, [p]), /no owner approval/); approve(s, [p], 'owner'); await assert.rejects(schedule(s, g, c, [p]), /Quality gate/)
-  saveReview(s, 'sum1', 'deterministic', 'm', [{ unit: 'u', score: 100, findings: [] }]); saveReview(s, 'sum1', 'creative', 'claude-code/opus', [{ unit: 'u', score: 99, findings: [] }])
+  saveReview(s, 'sum1', 'deterministic', 'm', [{ unit: 'u', score: 100, findings: [] }]); saveReview(s, 'sum1', 'creative', 'claude-code/opus', [{ unit: 'whole', score: 99, findings: [] }])
   assert.equal((await schedule(s, g, c, [p]))[0].status, 'SCHEDULED'); assert.equal((await schedule(s, g, c, [p]))[0].duplicate, true); assert.equal(g.sent.length, 2)
   await assert.rejects(schedule(s, g, c, [{ ...p, caption: 'Changed' }]), /no owner approval/); assert.notEqual(batchHash([p]), batchHash([{ ...p, publishAt: new Date(+new Date(future) + 6e4).toISOString() }]))
   assert.equal((await verifyPublished(s, ghl()))[0].status, 'SCHEDULED'); assert.equal((await verifyPublished(s, ghl({ state: { status: 'published', publishedAt: 'x' } })))[0].status, 'PUBLISHED')
