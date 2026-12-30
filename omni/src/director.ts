@@ -7,6 +7,7 @@ import { route } from './governance.ts'
 import { findReusable } from './assets.ts'
 import { resolveImages, type OwnImage } from './images.ts'
 import { PERSON } from './brand.ts'
+import { pickTechniques, techniqueText } from './packs.ts'
 import { chooseCover, COVERS, coverProblems } from './covers.ts'
 export type Brief = { instruction: string; format: Format; platforms: string[]; seconds?: number; slides?: number; method?: 'A' | 'B' | 'C' | 'D'; audience: string; objective: string; mode: Mode; inferred: string[]; style?: string; images?: OwnImage[]; cover?: string }
 export function interpret(instruction: string, o: Partial<Brief> = {}): Brief {
@@ -100,12 +101,12 @@ export function createCampaign(s: Store, instruction: string, o: Omit<Partial<Br
   if (wanted || (b.format === 'carousel' && !firstSlide) || b.format === 'reel') b.cover = chooseCover(instruction, s.all("select json_extract(plan,'$.brief.cover') c from production_plans where version=1 and json_extract(plan,'$.brief.cover') is not null order by created_at desc, rowid desc limit 8").map((r) => r.c), coverCode)?.code
   const max = MODES[b.mode].maxSkills, chosen = chooseStyle(s, instruction.replace(/\bST(2[6-9]|3[0-3])\b/g, ''), b.format, wanted && style ? undefined : style), found = select(s, instruction, b.format, max), named = chosen && { id: chosen.id, name: chosen.name, why: chosen.why }
   if (chosen) b.style = chosen.code ?? chosen.id
-  const skills = [...(named ? [named] : []), ...found.filter((k) => k.id !== chosen?.id && !COVERS.some((c) => k.id.startsWith(c.code.toLowerCase() + '-')) && (!chosen?.code || !/^(st|p)\d+/.test(k.id)))].slice(0, max), references = matchReferences(s, instruction, b.format, 2, recentReferences(s)), brief = id('brf'), cmp = id('cmp')
+  const skills = [...(named ? [named] : []), ...found.filter((k) => k.id !== chosen?.id && !COVERS.some((c) => k.id.startsWith(c.code.toLowerCase() + '-')) && (!chosen?.code || !/^(st|p)\d+/.test(k.id)))].slice(0, max), references = matchReferences(s, instruction, b.format, 2, recentReferences(s)), techniques = pickTechniques(s, instruction, b.format), brief = id('brf'), cmp = id('cmp')
   return s.tx(() => {
     s.insert('creative_briefs', { id: brief, instruction, inferred: b, created_at: now() })
     s.insert('campaigns', { id: cmp, name: titleOf(instruction), brief_id: brief, mode: b.mode, status: 'PRODUCTION', publish_at: o.publishAt, created_at: now() })
-    s.insert('production_plans', { id: id('pln'), campaign_id: cmp, version: 1, plan: { brief: b, skills, references, policy: CANON }, created_at: now() })
-    for (const k of skills) s.insert('skill_execution_logs', { id: id('skl'), skill_id: k.id, campaign_id: cmp, reason: k.why, created_at: now() })
+    s.insert('production_plans', { id: id('pln'), campaign_id: cmp, version: 1, plan: { brief: b, skills, techniques, references, policy: CANON }, created_at: now() })
+    for (const k of [...skills, ...techniques]) s.insert('skill_execution_logs', { id: id('skl'), skill_id: k.id, campaign_id: cmp, reason: k.why, created_at: now() })
     return { campaign: cmp, brief: b, skills }
   })
 }
@@ -117,7 +118,7 @@ export function contextFor(s: Store, campaign: string, role: 'director' | 'image
   const plan = JSON.parse(p.plan)
   switch (role) {
     // The lead style and every numbered style arrive complete. Long manuals are shortened and say so.
-    case 'director': return { brief: { ...plan.brief, images: undefined }, canon: CANON, skills: plan.skills.map((k: Row, i: number) => load(s, k.id, 2, undefined, i === 0 || /^(st|p)\d+/.test(k.id))), references: (plan.references ?? []).map(({ id, type, what, use, prompt }: Row) => ({ id, type, what, use, prompt })), images: ownFiles(s, plan.brief), ...(plan.brief.cover ? { cover: { ...COVERS.find((c) => c.code === plan.brief.cover)!, topic: undefined } } : {}) }
+    case 'director': return { brief: { ...plan.brief, images: undefined }, canon: CANON, skills: plan.skills.map((k: Row, i: number) => load(s, k.id, 2, undefined, i === 0 || /^(st|p)\d+/.test(k.id))), techniques: techniqueText(s, (plan.techniques ?? []).map((t: Row) => t.id)), references: (plan.references ?? []).map(({ id, type, what, use, prompt }: Row) => ({ id, type, what, use, prompt })), images: ownFiles(s, plan.brief), ...(plan.brief.cover ? { cover: { ...COVERS.find((c) => c.code === plan.brief.cover)!, topic: undefined } } : {}) }
     case 'image': return { palette: CANON.colors, images: plan.creative?.images ?? {}, spec: SPECS[plan.brief.format as Format] }
     case 'renderer': return { spec: SPECS[plan.brief.format as Format], canon: CANON, scenes: plan.creative?.scenes, copy: plan.creative?.copy }
     case 'reviewer': return { objective: plan.brief.objective, audience: plan.brief.audience, format: plan.brief.format, seconds: plan.creative?.scenes?.at(-1)?.end ?? plan.brief.seconds, canon: CANON, ...(plan.brief.cover ? { cover: `${plan.brief.format === 'reel' ? 'The separate cover picture' : 'Slide 1'} follows the owner's thumbnail style ${plan.brief.cover}, ${COVERS.find((c) => c.code === plan.brief.cover)!.name}: warm white or orange ground, Inter Black and Instrument Serif. That look is correct there and wrong on every other slide or scene.` } : {}), ownerImages: ownFiles(s, plan.brief).filter((x) => x.use !== 'inspire') }

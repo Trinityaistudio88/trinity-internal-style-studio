@@ -21,6 +21,8 @@ import { TIMEZONE } from './policy.ts'
 import { addMetrics, insights } from './learning.ts'
 import { certification, recover, saveToLibrary, supplyImage, verifyStorage } from './operations.ts'
 import { route } from './governance.ts'
+import { techniques } from './packs.ts'
+import { connectInstagram, instagram, type Meta, researchView, runResearch, setWatch, useIdea } from './research.ts'
 import { askChange, currentBatch, pieces, planMonth } from './month.ts'
 // Small samples of the owner's thumbnail styles. They show the founder, so they are only given to a signed-in page.
 const covers = () => COVERS.map((c) => { const f = join(import.meta.dirname, `../library/brand/covers/${c.code}.webp`); return { code: c.code, name: c.name, needs: c.needs ?? null, image: existsSync(f) ? 'data:image/webp;base64,' + readFileSync(f).toString('base64') : null } })
@@ -29,7 +31,7 @@ type Tool = { description: string; input: Row; run: (s: Store, a: Row) => unknow
 // The MCP surface has no approval tool on purpose: a model can prepare a batch but only the owner can approve it.
 export const TOOLS: Record<string, Tool> = {
   get_integration_manifest: { description: 'What is connected, verified, blocked and allowed right now. Contains no secrets.', input: obj({}), run: (s) => manifest(s, Object.keys(TOOLS)) },
-  search_skills: { description: 'Find creative skills by plain words. Returns names and reasons only.', input: obj({ query: str, format: FORMAT, limit: { type: 'integer', minimum: 1, maximum: 20 } }, ['query']), run: (s, a) => search(s, a.query, { format: a.format, limit: a.limit ?? 5 }) },
+  search_skills: { description: 'Find creative skills by plain words. Returns names and reasons only.', input: obj({ query: str, format: FORMAT, limit: { type: 'integer', minimum: 1, maximum: 20 } }, ['query']), run: (s, a) => search(s, a.query, { format: a.format, limit: a.limit ?? 5, packs: true }) },
   load_skill: { description: 'Load one skill. Level 1 card, 2 instructions, 3 full source, 4 references. Start with 2.', input: obj({ id: str, level: { type: 'integer', minimum: 1, maximum: 4 } }, ['id']), run: (s, a) => load(s, a.id, a.level ?? 2) },
   plan_request: { description: 'Show how a plain instruction would be understood, without starting work.', input: obj({ instruction: str }, ['instruction']), run: (_s, a) => interpret(a.instruction) },
   create_production: { description: 'Start producing a deliverable from one plain instruction. Safe to repeat: the same request returns the same job.', input: obj({ instruction: str, format: FORMAT, platforms: { type: 'array', items: str }, mode: { type: 'string', enum: ['EFFICIENT', 'SMART', 'FLAGSHIP'] }, publishAt: str, seconds: { type: 'integer', minimum: 5, maximum: 60 }, slides: { type: 'integer', minimum: 2, maximum: 10 }, style: { type: 'string', description: 'Optional style code such as ST12 or P04, or a skill id' }, images: { type: 'array', description: 'Pictures already uploaded by the owner: { id, use: show | logo | inspire, note }', items: obj({ id: str, use: { type: 'string', enum: [...USES] }, note: str }, ['id', 'use']) } }, ['instruction']), run: (s, a) => { const f = interpret(a.instruction, a.format ? { format: a.format } : {}).format; resolveImages(s, a.images, f); if (a.style) chooseStyle(s, '', f, a.style); return enqueue(s, 'produce', a) } },
@@ -48,7 +50,7 @@ function check(schema: Row, a: Row) {
   for (const r of schema.required) if (a[r] === undefined) throw new Bad(400, 'missing ' + r)
   for (const [k, v] of Object.entries(a)) { const p = schema.properties[k]; if (!p) throw new Bad(400, 'unknown field ' + k); const t = Array.isArray(v) ? 'array' : Number.isInteger(v) && p.type === 'integer' ? 'integer' : typeof v; if (t !== p.type || (p.enum && !p.enum.includes(v))) throw new Bad(400, 'invalid ' + k); if (p.type === 'integer' && ((v as number) < p.minimum || (v as number) > p.maximum)) throw new Bad(400, 'invalid ' + k) }
 }
-export type Opt = { service: string; owner: string; ghl?: ConstructorParameters<typeof LiveGhl> | null; web: string; drop?: string; mediaSecret?: string; data?: string }
+export type Opt = { service: string; owner: string; ghl?: ConstructorParameters<typeof LiveGhl> | null; web: string; meta?: Meta | null; drop?: string; mediaSecret?: string; data?: string }
 export function gateway(s: Store, o: Opt) {
   if (o.service.length < 24 || o.owner.length < 24 || o.service === o.owner) throw new Error('Set two different tokens of at least 24 characters')
   const fails = new Map<string, { n: number; t: number }>()
@@ -66,7 +68,7 @@ export function gateway(s: Store, o: Opt) {
     'POST /api/metrics': { run: (a) => addMetrics(s, a.rows ?? []) },
     'POST /api/library/upload': { run: (a) => { if (!o.drop) throw new Bad(409, 'no library folder configured'); return saveToLibrary(s, o.drop, a.name, a.base64) } },
     'POST /api/steps': { run: (a) => { if (!['direct', 'render', 'review', 'correct', 'prepare'].includes(a.type)) throw new Bad(400, 'invalid step'); if (!s.get('select id from campaigns where id=?', a.campaign)) throw new Bad(404, 'unknown campaign'); const x = s.get('select * from production_jobs where type=? and campaign_id=? order by created_at desc, rowid desc', a.type, a.campaign); if (x) return { id: x.id, duplicate: true, status: x.status }; if (a.type !== 'direct') throw new Bad(409, 'This step starts by itself when the one before it finishes'); return enqueue(s, 'direct', { campaign: a.campaign }, { campaign: a.campaign }) } },
-    'GET /api/skills': { run: (_a, u) => u.searchParams.get('q') ? search(s, u.searchParams.get('q')!, { limit: 20 }) : atlas(s) },
+    'GET /api/skills': { run: (_a, u) => u.searchParams.get('q') ? search(s, u.searchParams.get('q')!, { limit: 20, packs: true }) : atlas(s) },
     'GET /api/jobs': { run: () => s.all('select id,type,status,attempts,error,campaign_id,created_at,updated_at from production_jobs order by created_at desc limit 100') },
     'GET /api/assets': { run: () => s.all('select id,asset_key,kind,provider,width,height,quality_status,approval_status,checksum,version from asset_versions order by created_at desc limit 200') },
     'GET /api/calendar': { run: () => s.all('select * from content_calendar where status<>\'REMOVED\' order by publish_at limit 400') },
@@ -82,6 +84,12 @@ export function gateway(s: Store, o: Opt) {
     'GET /api/piece': { run: (_a, u) => pieces(s, u.searchParams.get('id') ?? '-')[0] ?? null },
     'POST /api/ingest': { run: () => ingestBundled(s, o.drop) },
     'GET /api/library': { run: () => library(s) },
+    'GET /api/techniques': { run: () => techniques(s) },
+    'GET /api/research': { run: () => researchView(s, !!(o.meta ?? instagram())) },
+    'POST /api/research/watch': { owner: true, run: (a) => setWatch(s, a) },
+    'POST /api/research/run': { owner: true, run: () => { const m = o.meta ?? instagram(); if (!m) throw new Bad(409, 'Instagram is not connected yet'); return runResearch(s, m, o.data ?? 'data') } },
+    'POST /api/research/trends': { owner: true, run: () => enqueue(s, 'trends', { asked: new Date().toISOString().slice(0, 13) }) },
+    'POST /api/research/idea': { owner: true, run: (a) => useIdea(s, a) },
     'GET /api/references': { run: () => references(s) },
     'GET /api/images': { run: () => listImages(s) },
     'POST /api/publications/preview': { run: (a) => ({ batch: batchHash(a.publications) }) },
@@ -149,7 +157,7 @@ export function gateway(s: Store, o: Opt) {
 }
 if (import.meta.main) {
   const e = process.env, s = new Store(join(e.TRI_DATA ?? 'data', 'trinity.db')); seedProviders(s)
-  seedBrain(s)
+  seedBrain(s); connectInstagram(s, e, e.TRI_DATA ?? 'data')
   try { const r = ingestBundled(s, e.TRI_LIBRARY); console.log(`library: ${r.files} files, ${r.newSkills} new, ${r.updated} updated`) } catch (x: any) { console.error('library was not read: ' + x.message) }
   // The saved skills are only the fallback when the original files are not in this copy.
   const saved = join(import.meta.dirname, '../skills'); if (!s.get('select id from skills limit 1') && existsSync(saved)) console.log('skills restored:', restoreSkills(s, saved))

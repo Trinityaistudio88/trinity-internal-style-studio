@@ -22,6 +22,8 @@ services:
       TRI_SERVICE_TOKEN: ${TRI_SERVICE_TOKEN:?set it in .env}
       TRI_MEDIA_SECRET: ${TRI_MEDIA_SECRET:?set it in .env}
       TRI_PUBLIC_URL: ${TRI_PUBLIC_URL:?set it in .env}
+      META_TOKEN: ${META_TOKEN:-}
+      META_IG_USER: ${META_IG_USER:-}
       GHL_TOKEN: ${GHL_TOKEN:-}
       GHL_LOCATION_ID: ${GHL_LOCATION_ID:-}
     ports: ["127.0.0.1:${TRI_PORT:-8787}:8787"]
