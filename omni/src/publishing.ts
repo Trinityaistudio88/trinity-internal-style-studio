@@ -117,7 +117,7 @@ export function prepare(s: Store, campaign: string, o: { base: string; secret: s
   const plan = JSON.parse(s.get('select plan from production_plans where campaign_id=? order by version desc', campaign)!.plan), f = plan.brief.format as string
   if (f.startsWith('website')) throw new Error('Websites are delivered as a preview, not a social post')
   if (!c.publish_at) throw new Error('This campaign has no publish date')
-  const kind = f === 'reel' ? 'video' : 'slide', files = s.all('select * from asset_versions a where campaign_id=? and kind=? and invalidated=0 and version=(select max(version) from asset_versions b where b.asset_key=a.asset_key) order by asset_key', campaign, kind)
+  const kind = f === 'reel' ? 'video' : 'slide', files = s.all('select * from asset_versions a where campaign_id=? and kind=? and invalidated=0 and version=(select max(version) from asset_versions b where b.asset_key=a.asset_key) order by length(asset_key),asset_key', campaign, kind)
   const front = f === 'reel' ? s.get("select checksum from asset_versions where campaign_id=? and kind='cover' and invalidated=0 order by version desc", campaign) : undefined, missing: string[] = [], publications: Pub[] = []
   for (const platform of plan.brief.platforms as Platform[]) {
     const d = s.get('select * from platform_destinations where platform=? and verified_at is not null', platform); if (!d) { missing.push(platform); continue }
