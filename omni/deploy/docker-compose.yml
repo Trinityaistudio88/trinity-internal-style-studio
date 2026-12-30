@@ -40,6 +40,9 @@ services:
       CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN:-}
       CODEX_HOME: /home/node/.codex
       RENDER_CONCURRENCY: ${RENDER_CONCURRENCY:-2}
+      # The worker writes the signed media links into each batch that waits for approval.
+      TRI_PUBLIC_URL: ${TRI_PUBLIC_URL:?set it in .env}
+      TRI_MEDIA_SECRET: ${TRI_MEDIA_SECRET:?set it in .env}
     volumes: ["data:/data", "library:/library", "codex:/home/node/.codex"]
     shm_size: 1g
     mem_limit: ${WORKER_MEMORY:-4g}
