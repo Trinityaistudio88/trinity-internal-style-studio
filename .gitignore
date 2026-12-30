@@ -4,3 +4,9 @@
 node_modules/
 dist/
 .DS_Store
+# This repository is public. Strategy, analytics and client material stay out of it.
+private/
+*.docx
+*.xlsx
+*top30*
+*masterbook*
