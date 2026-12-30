@@ -11,6 +11,7 @@
     "start": "node --disable-warning=ExperimentalWarning src/gateway.ts",
     "worker": "node --disable-warning=ExperimentalWarning src/worker.ts",
     "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.ts",
+    "test:coverage": "node --disable-warning=ExperimentalWarning --experimental-test-coverage --test-coverage-include=src/**/*.ts --test-coverage-lines=90 --test tests/*.test.ts",
     "typecheck": "tsc --noEmit",
     "ingest": "node --disable-warning=ExperimentalWarning src/cli.ts ingest",
     "n8n:build": "node n8n/build.ts",
