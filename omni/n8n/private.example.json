@@ -2,5 +2,6 @@
  "driveFolders": [
   "DRIVE_FOLDER_ID"
  ],
- "styleLibrarySheet": "STYLE_LIBRARY_SHEET_ID"
+ "styleLibrarySheet": "STYLE_LIBRARY_SHEET_ID",
+ "calendarSheet": "REPLACE-WITH-CALENDAR-SHEET-ID"
 }
