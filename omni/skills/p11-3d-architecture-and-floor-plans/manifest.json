@@ -1,0 +1,73 @@
+{
+  "id": "p11-3d-architecture-and-floor-plans",
+  "name": "P11 3D architecture and floor plans",
+  "description": "Developers, architects, plan-to-render app",
+  "category": "C",
+  "subcategory": null,
+  "purpose": "Developers, architects, plan-to-render app",
+  "formats": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "recommended": "Developers, architects, plan-to-render app",
+  "inappropriate": "Changing the layout; rights-free claims on someone else's project",
+  "inputs": {
+    "required": [
+      "DWG or PDF plan",
+      "finishes list",
+      "project name"
+    ],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [
+    "DWG or PDF plan",
+    "finishes list",
+    "project name"
+  ],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/Trinity Style Library.xlsx",
+    "checksum": "1ae9e4d05591cd2ec8aef1a8747263a2159161dc873830969431004bd11a4cff",
+    "locator": "Recipes!row 12"
+  },
+  "procedure": [
+    "Vertical 9:16 photoreal 3D cutaway of the real {PROJECT} built from its floor plan: roof removed, furnished rooms, warm interior lamps, soft dusk sky or dark matte backdrop, accurate walls, doors and windows from the plan. Stacked title boxes \"{HOOK}\" with one line in {ACCENT}. Small note: illustrative render.",
+    "0-2s flat plan. 2-4s walls rise. 4-7s furniture drops in. 7-10s camera flies into the main room, then pulls back.",
+    "1 render. 2 the plan. 3-5 rooms. 6 CTA."
+  ],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using P11 3D architecture and floor plans",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

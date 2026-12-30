@@ -1,0 +1,61 @@
+{
+  "id": "st21-collage-worlds-reel",
+  "name": "ST21 Collage Worlds Reel",
+  "description": "A fixed headline over a dim cinematic backdrop. Tall scene cards slide sideways like a gallery. Each card is a little world made of layered paper cut-outs that move at different depths.",
+  "category": "L",
+  "subcategory": null,
+  "purpose": "A fixed headline over a dim cinematic backdrop. Tall scene cards slide sideways like a gallery. Each card is a little world made of layered paper cut-outs that move at different depths.",
+  "formats": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "recommended": "A fixed headline over a dim cinematic backdrop. Tall scene cards slide sideways like a gallery. Each card is a little world made of layered paper cut-outs that move at different depths.",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/Collage Worlds Reel.txt",
+    "checksum": "555e37c5e4532e40fe2f4f3d30be13251ef12d397548ab67fe806c91e38d3a4f",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using ST21 Collage Worlds Reel",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

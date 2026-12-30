@@ -1,0 +1,61 @@
+{
+  "id": "st12-animated-carousel-set",
+  "name": "ST12 Animated Carousel Set",
+  "description": "SLIDEINPOPREEL",
+  "category": "C",
+  "subcategory": null,
+  "purpose": "SLIDEINPOPREEL",
+  "formats": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "recommended": "SLIDEINPOPREEL",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/SLIDEINPOPREEL.txt",
+    "checksum": "33e270d56e0db23a2fab40e05ab9951b3dd839362053b713aaa9b4b2c13c9089",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using ST12 Animated Carousel Set",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

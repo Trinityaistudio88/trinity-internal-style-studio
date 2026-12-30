@@ -1,0 +1,10 @@
+# Lets an n8n container on this server reach the studio at http://omni-gateway:8787 without opening any port.
+# The studio joins the network n8n already uses; n8n itself is not changed or restarted.
+# Use: docker compose --env-file .env -f docker-compose.yml -f docker-compose.n8n.yml up -d
+services:
+  gateway:
+    networks:
+      omni: {}
+      n8n: { aliases: [omni-gateway] }
+networks:
+  n8n: { external: true, name: "${N8N_NETWORK:?set it in .env}" }

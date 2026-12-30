@@ -1,0 +1,39 @@
+{
+  "name": "trinity-omni-creative-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Production engine that extends the TRINITY Internal Style Studio (F1-F23).",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/gateway.ts",
+    "worker": "node --disable-warning=ExperimentalWarning src/worker.ts",
+    "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "ingest": "node --disable-warning=ExperimentalWarning src/cli.ts ingest",
+    "n8n:build": "node n8n/build.ts",
+    "schema:build": "node src/schema.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource/archivo": "^6.0.1",
+    "@fontsource/instrument-serif": "^6.0.0",
+    "@remotion/bundler": "^4.0.552",
+    "@remotion/cli": "^4.0.552",
+    "@remotion/renderer": "^4.0.552",
+    "playwright-core": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.552",
+    "sharp": "^0.35.6",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}

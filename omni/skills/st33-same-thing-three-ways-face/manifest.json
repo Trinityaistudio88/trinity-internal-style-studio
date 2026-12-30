@@ -1,0 +1,59 @@
+{
+  "id": "st33-same-thing-three-ways-face",
+  "name": "ST33 SAME THING, THREE WAYS (face)",
+  "description": "Thumbnail or cover. Warm white. Headline \"{LEAD_IN}\" (light) + \"{TOPIC}\" (heavy). Centre: three identical {PRODUCT} in a row, each with a different orange-family lid or label and a different typography treatment. I stand",
+  "category": "C",
+  "subcategory": null,
+  "purpose": "Thumbnail or cover. Warm white. Headline \"{LEAD_IN}\" (light) + \"{TOPIC}\" (heavy). Centre: three identical {PRODUCT} in a row, each with a different orange-family lid or label and a different typography treatment. I stand",
+  "formats": [
+    "carousel",
+    "static"
+  ],
+  "recommended": "Thumbnail or cover. Warm white. Headline \"{LEAD_IN}\" (light) + \"{TOPIC}\" (heavy). Centre: three identical {PRODUCT} in a row, each with a different orange-family lid or label and a different typography treatment. I stand",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "carousel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/Trinity Thumbnail Styles.txt",
+    "checksum": "ada4ce27d728be25979e349cbcd7210e133b1b600f38c19bcb055d18d68c6e15",
+    "locator": "style ST33"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a carousel using ST33 SAME THING, THREE WAYS (face)",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

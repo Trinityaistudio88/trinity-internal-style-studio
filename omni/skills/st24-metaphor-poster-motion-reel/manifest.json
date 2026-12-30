@@ -1,0 +1,61 @@
+{
+  "id": "st24-metaphor-poster-motion-reel",
+  "name": "ST24 Metaphor Poster Motion Reel",
+  "description": "A title at the top and three tall rounded posters moving at once. Each poster says one idea with one symbolic object and very few words: hourglass for time, puzzle piece for fit, lone figure for focus.",
+  "category": "D",
+  "subcategory": null,
+  "purpose": "A title at the top and three tall rounded posters moving at once. Each poster says one idea with one symbolic object and very few words: hourglass for time, puzzle piece for fit, lone figure for focus.",
+  "formats": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "recommended": "A title at the top and three tall rounded posters moving at once. Each poster says one idea with one symbolic object and very few words: hourglass for time, puzzle piece for fit, lone figure for focus.",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/Metaphor Poster Motion Reel.txt",
+    "checksum": "fd6284c37c449dc870eb1a875fa891dfb3792eb6be1bf9d3eb325355e399fe78",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using ST24 Metaphor Poster Motion Reel",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

@@ -1,0 +1,57 @@
+{
+  "id": "cinematic-business-website-builder-10-done-means",
+  "name": "Cinematic business website builder: 10. Done means",
+  "description": "## 10. Done means - [ ] Looks custom for this business, not a template - [ ] Signature effect works on a mid-range phone - [ ] Logo and colours are exact - [ ] Every fact came from me or my images - [ ] Main action reach",
+  "category": "H",
+  "subcategory": null,
+  "purpose": "## 10. Done means - [ ] Looks custom for this business, not a template - [ ] Signature effect works on a mid-range phone - [ ] Logo and colours are exact - [ ] Every fact came from me or my images - [ ] Main action reach",
+  "formats": [
+    "website"
+  ],
+  "recommended": "## 10. Done means - [ ] Looks custom for this business, not a template - [ ] Signature effect works on a mid-range phone - [ ] Logo and colours are exact - [ ] Every fact came from me or my images - [ ] Main action reach",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "website"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/Cinematic business website prompt.md",
+    "checksum": "17966416b2622220d40f2f6b8c42fda1fa38a2a90994baf20377dfb036fd7199",
+    "locator": "section \"10. Done means\""
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a website using Cinematic business website builder: 10. Done means",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

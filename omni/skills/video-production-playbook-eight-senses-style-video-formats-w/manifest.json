@@ -1,0 +1,59 @@
+{
+  "id": "video-production-playbook-eight-senses-style-video-formats-w",
+  "name": "Video production playbook: Eight Senses style: Video formats: when to use each and how to build it",
+  "description": "## Video formats: when to use each and how to build it Use F1 to sell, F2 to show expertise, F3 to tell a story, and F4 for premium brand moments. | Format | Use when | Input needed | Length | | --- | --- | --- | --- | |",
+  "category": "B",
+  "subcategory": null,
+  "purpose": "## Video formats: when to use each and how to build it Use F1 to sell, F2 to show expertise, F3 to tell a story, and F4 for premium brand moments. | Format | Use when | Input needed | Length | | --- | --- | --- | --- | |",
+  "formats": [
+    "reel",
+    "static"
+  ],
+  "recommended": "## Video formats: when to use each and how to build it Use F1 to sell, F2 to show expertise, F3 to tell a story, and F4 for premium brand moments. | Format | Use when | Input needed | Length | | --- | --- | --- | --- | |",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/Trinity AI video playbook.md",
+    "checksum": "25dce6ee5986570806fc0e52d0748efbe9fbfaa20a52859464d2e66661e0bddd",
+    "locator": "section \"Video formats: when to use each and how to build it\""
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using Video production playbook: Eight Senses style: Video formats: when to use each and how to build it",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

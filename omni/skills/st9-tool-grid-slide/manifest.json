@@ -1,0 +1,57 @@
+{
+  "id": "st9-tool-grid-slide",
+  "name": "ST9 Tool Grid Slide",
+  "description": "arrow prompt",
+  "category": "C",
+  "subcategory": null,
+  "purpose": "arrow prompt",
+  "formats": [
+    "carousel"
+  ],
+  "recommended": "arrow prompt",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "carousel"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/arrow prompt.txt",
+    "checksum": "257fba71582386bec202c9af5f85ee967922c2d713b4c20bd7c1ea1a044e4837",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a carousel using ST9 Tool Grid Slide",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

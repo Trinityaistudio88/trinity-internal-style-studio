@@ -1,0 +1,61 @@
+{
+  "id": "cinematic-business-website-builder-3-pick-one-signature-expe",
+  "name": "Cinematic business website builder: 3. Pick ONE signature experience",
+  "description": "## 3. Pick ONE signature experience | Business | Signature | What happens | | --- | --- | --- | | Drinks, food products, cosmetics, retail | A. Product stage | Product floats centre, giant name behind it, switching item ",
+  "category": "H",
+  "subcategory": null,
+  "purpose": "## 3. Pick ONE signature experience | Business | Signature | What happens | | --- | --- | --- | | Drinks, food products, cosmetics, retail | A. Product stage | Product floats centre, giant name behind it, switching item ",
+  "formats": [
+    "reel",
+    "website3d",
+    "website"
+  ],
+  "recommended": "## 3. Pick ONE signature experience | Business | Signature | What happens | | --- | --- | --- | | Drinks, food products, cosmetics, retail | A. Product stage | Product floats centre, giant name behind it, switching item ",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "website3d",
+    "website"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/Cinematic business website prompt.md",
+    "checksum": "17966416b2622220d40f2f6b8c42fda1fa38a2a90994baf20377dfb036fd7199",
+    "locator": "section \"3. Pick ONE signature experience\""
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using Cinematic business website builder: 3. Pick ONE signature experience",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

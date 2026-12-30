@@ -1,0 +1,73 @@
+{
+  "id": "p12-3d-character-story",
+  "name": "P12 3D character story",
+  "description": "Explaining automation, brand mascot",
+  "category": "C",
+  "subcategory": null,
+  "purpose": "Explaining automation, brand mascot",
+  "formats": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "recommended": "Explaining automation, brand mascot",
+  "inappropriate": "Any existing company mascot or film character",
+  "inputs": {
+    "required": [
+      "Mascot reference sheet (front",
+      "side",
+      "expressions)"
+    ],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [
+    "Mascot reference sheet (front",
+    "side",
+    "expressions)"
+  ],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/Trinity Style Library.xlsx",
+    "checksum": "1ae9e4d05591cd2ec8aef1a8747263a2159161dc873830969431004bd11a4cff",
+    "locator": "Recipes!row 13"
+  },
+  "procedure": [
+    "Vertical 9:16 stylized 3D scene, soft global illumination, my own original mascot {MASCOT} in {SETTING} doing {ACTION}, readable silhouette, warm key and cool rim, clear headline area on top.",
+    "Beat 1 problem, beat 2 mascot acts, beat 3 result on screen, beat 4 CTA. 2.5s each, one camera move per beat.",
+    "One scene per slide with a short caption."
+  ],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using P12 3D character story",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

@@ -1,0 +1,59 @@
+{
+  "id": "st27-torn-through-portrait-face",
+  "name": "ST27 TORN-THROUGH PORTRAIT (face)",
+  "description": "Thumbnail or cover. Solid deep orange paper background, ripped open in the middle. Through the hole: me, {EXPRESSION}, in an original scene representing {TOPIC}. Above the tear: serif \"What if\" + giant \"{SUBJECT}\" + near",
+  "category": "C",
+  "subcategory": null,
+  "purpose": "Thumbnail or cover. Solid deep orange paper background, ripped open in the middle. Through the hole: me, {EXPRESSION}, in an original scene representing {TOPIC}. Above the tear: serif \"What if\" + giant \"{SUBJECT}\" + near",
+  "formats": [
+    "carousel",
+    "static"
+  ],
+  "recommended": "Thumbnail or cover. Solid deep orange paper background, ripped open in the middle. Through the hole: me, {EXPRESSION}, in an original scene representing {TOPIC}. Above the tear: serif \"What if\" + giant \"{SUBJECT}\" + near",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "carousel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/Trinity Thumbnail Styles.txt",
+    "checksum": "ada4ce27d728be25979e349cbcd7210e133b1b600f38c19bcb055d18d68c6e15",
+    "locator": "style ST27"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a carousel using ST27 TORN-THROUGH PORTRAIT (face)",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

@@ -1,0 +1,47 @@
+[
+  {
+    "id": "01",
+    "path": "references/01-founder-hero.webp",
+    "original_filename": "WhatsApp Image 2026-12-29 at 10..webp",
+    "width": 900,
+    "height": 1600,
+    "sha256": "72e9e09781c08777d3109047ff757ae7d8ad566f0d195b5c2ca1d5dbd48b9bb5",
+    "unchanged_from_upload": true
+  },
+  {
+    "id": "02",
+    "path": "references/02-original-logo.webp",
+    "original_filename": "WhatsApp Image 2026-12-29 at 10.28.52 AM.webp",
+    "width": 900,
+    "height": 1600,
+    "sha256": "2a1fc28ea31c34dabb170d85c8bccc4079246436204489dfb39a9c472b163c38",
+    "unchanged_from_upload": true
+  },
+  {
+    "id": "03",
+    "path": "references/03-manifesto.webp",
+    "original_filename": "WhatsApp Image 2026-12-29 at 10.28.52s AM.webp",
+    "width": 1092,
+    "height": 1440,
+    "sha256": "36ad110d4777f579f1454d918efa52b5e1f8da4da107fd5d824bc54fd5241d3c",
+    "unchanged_from_upload": true
+  },
+  {
+    "id": "04",
+    "path": "references/04-product-editorial.webp",
+    "original_filename": "WhatsApp Image 2026-12-29 at 10.39.32 AM.webp",
+    "width": 1092,
+    "height": 1440,
+    "sha256": "bc31df4dbc3167e1322e05abe4082c361d38968c50b38274c6f5a5121e83456a",
+    "unchanged_from_upload": true
+  },
+  {
+    "id": "05",
+    "path": "references/05-ordinary-is-expensive.webp",
+    "original_filename": "WhatsApp Image 2026-12-29 at e10.28.53 AM.webp",
+    "width": 900,
+    "height": 1600,
+    "sha256": "ede56d987ddcd13d13a941f3f3d20d3357b0bd6a0c7c5ad921eaf54b08fd53a1",
+    "unchanged_from_upload": true
+  }
+]

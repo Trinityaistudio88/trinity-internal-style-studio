@@ -1,0 +1,59 @@
+{
+  "id": "st23-surreal-worlds-reel",
+  "name": "ST23 Surreal Worlds Reel",
+  "description": "SURREAL WORLDS REEL (one person, five dream backgrounds, words orbiting), about 9 s, 9:16",
+  "category": "B",
+  "subcategory": null,
+  "purpose": "SURREAL WORLDS REEL (one person, five dream backgrounds, words orbiting), about 9 s, 9:16",
+  "formats": [
+    "reel",
+    "static"
+  ],
+  "recommended": "SURREAL WORLDS REEL (one person, five dream backgrounds, words orbiting), about 9 s, 9:16",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/Surreal Worlds Reel.txt",
+    "checksum": "985417872505c355faef86a227aee042d456d01361a80f1ac6c6c94434d5cd21",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using ST23 Surreal Worlds Reel",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

@@ -1,0 +1,127 @@
+{
+  "name": "TRI-04 Creative Document Ingestion",
+  "description": "Reads the library folder on the server and indexes anything new or changed.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "673b9435-2303-974a-d3a8-0d830c9424d2",
+      "name": "Start by hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "3a682dc6-e700-54ff-3d4d-d013291aa267",
+      "name": "Called by another workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        300
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "eac4407e-5953-e067-9fb6-f3fd0bbe3076",
+      "name": "Index library request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5e6bb473-5178-aadd-ea81-b03755e78ca2",
+              "name": "method",
+              "value": "POST",
+              "type": "string"
+            },
+            {
+              "id": "290a548a-3f7c-8eda-9e4f-39b878bb10d3",
+              "name": "path",
+              "value": "/api/ingest",
+              "type": "string"
+            },
+            {
+              "id": "8a1e0535-6e4b-b308-777a-1616f26053ff",
+              "name": "payload",
+              "value": "{}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "74ee4873-d44e-0164-703e-98c0c62d4adc",
+      "name": "Index library",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        672,
+        300
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1MvFhtdge8tXd1h6"
+        },
+        "mode": "once",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Start by hand": {
+      "main": [
+        [
+          {
+            "node": "Index library request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Called by another workflow": {
+      "main": [
+        [
+          {
+            "node": "Index library request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Index library request": {
+      "main": [
+        [
+          {
+            "node": "Index library",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota",
+    "executionTimeout": 900,
+    "errorWorkflow": "NpT5OFVD8dOJrCDC"
+  }
+}

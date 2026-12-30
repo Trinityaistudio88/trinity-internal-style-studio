@@ -1,0 +1,63 @@
+{
+  "id": "trinity-ad-02-reference-asset-authority",
+  "name": "TRINITY AD: 02 — Reference asset authority",
+  "description": "## 02 — Reference asset authority These files are unmodified copies of the owner's supplied images, not new AI-generated content. Relative paths refer to the accompanying kit. Upload the five files along with this Markdo",
+  "category": "F",
+  "subcategory": null,
+  "purpose": "## 02 — Reference asset authority These files are unmodified copies of the owner's supplied images, not new AI-generated content. Relative paths refer to the accompanying kit. Upload the five files along with this Markdo",
+  "formats": [
+    "static",
+    "ad",
+    "branding",
+    "product"
+  ],
+  "recommended": "## 02 — Reference asset authority These files are unmodified copies of the owner's supplied images, not new AI-generated content. Relative paths refer to the accompanying kit. Upload the five files along with this Markdo",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "static",
+    "ad",
+    "branding",
+    "product"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/TRINITY-AD-MASTER-BRAND-BIBLE.md",
+    "checksum": "fa4e90aee849332e28a6f52e1a575933d0938beb91dc81b352235c697068a3f6",
+    "locator": "section \"02 — Reference asset authority\""
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a static using TRINITY AD: 02 — Reference asset authority",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

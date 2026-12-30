@@ -1,0 +1,121 @@
+{
+  "name": "TRI-15 SENTINEL Quality Review",
+  "description": "Follows the measured checks and the independent review of a campaign. The lowest score decides.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "43646405-b60a-fa54-5560-8a75f7f399fc",
+      "name": "Start by hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "1a034344-9c0f-04b3-7012-a419c3bf83f8",
+      "name": "Called by another workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        300
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "7b4240d6-c59e-f76a-ee64-10d507eefb95",
+      "name": "Step",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7267a39d-aedc-f0fd-e50a-8694c365a9bc",
+              "name": "campaign",
+              "value": "={{ $json.campaign || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "8a2e6d4c-bf3b-74fa-2777-2613e1868cc0",
+              "name": "type",
+              "value": "review",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "1dc2823b-9145-f590-c9ed-83a40b5ce5ea",
+      "name": "Follow with TRI-06",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        672,
+        300
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "GGkBP4gMVwse1s7P"
+        },
+        "mode": "once",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Start by hand": {
+      "main": [
+        [
+          {
+            "node": "Step",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Called by another workflow": {
+      "main": [
+        [
+          {
+            "node": "Step",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Step": {
+      "main": [
+        [
+          {
+            "node": "Follow with TRI-06",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota",
+    "executionTimeout": 7800,
+    "errorWorkflow": "NpT5OFVD8dOJrCDC"
+  }
+}

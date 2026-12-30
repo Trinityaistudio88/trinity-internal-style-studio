@@ -1,0 +1,75 @@
+{
+  "id": "p01-website-showcase-board",
+  "name": "P01 Website showcase board",
+  "description": "Selling web design; showing a client site",
+  "category": "H",
+  "subcategory": null,
+  "purpose": "Selling web design; showing a client site",
+  "formats": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "recommended": "Selling web design; showing a client site",
+  "inappropriate": "Fake reviews or numbers; a real business presented as a client when it is a concept (label it Concept)",
+  "inputs": {
+    "required": [
+      "Site screenshots or a built demo page",
+      "product cutout",
+      "logo",
+      "client name"
+    ],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [
+    "Site screenshots or a built demo page",
+    "product cutout",
+    "logo",
+    "client name"
+  ],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/Trinity Style Library.xlsx",
+    "checksum": "1ae9e4d05591cd2ec8aef1a8747263a2159161dc873830969431004bd11a4cff",
+    "locator": "Recipes!row 2"
+  },
+  "procedure": [
+    "Vertical 9:16 studio board, soft warm white #FBF7F2 background with a faint paper grain. Top 18%: headline \"{HOOK}\" in heavy tight sans, near-black, last word in {ACCENT}. Middle: front-facing desktop browser mockup showing the real {CLIENT} website hero with {PRODUCT} large and centered. Lower: modern phone mockup, overlapping the desktop by 10%, showing the same page in mobile layout. Two short side labels with hairline rules: \"{LABEL_1}\" and \"Desktop and mobile\". Small white sticker lower left, tilted 4 degrees: \"DM {KEYWORD}\". Soft contact shadows, one top-left key light, crisp UI text, generous margins, nothing within 120 px of the edges.",
+    "0.0-0.8s headline rises 24 px and fades in. 0.8-2.0s desktop scales from 96% to 100%, phone slides up. 2.0-7.0s both screens change variant in sync three times; page accent color follows the product. 7.0-9.0s slow 3% push in, sticker pops with a small overshoot. Hold 1s.",
+    "1 cover (the board). 2 desktop hero. 3 mobile. 4 one interaction. 5 before the redesign. 6 CTA with keyword."
+  ],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using P01 Website showcase board",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

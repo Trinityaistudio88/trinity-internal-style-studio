@@ -1,0 +1,59 @@
+{
+  "id": "cinematic-business-website-builder-7-motion-rules",
+  "name": "Cinematic business website builder: 7. Motion rules",
+  "description": "## 7. Motion rules - GSAP + ScrollTrigger for timelines. Smooth scroll optional; never hijack or block native scrolling on touch. - Animate only transform, opacity and shader uniforms. - Easing `power3.out`, 0.6-1.0 s. S",
+  "category": "L",
+  "subcategory": null,
+  "purpose": "## 7. Motion rules - GSAP + ScrollTrigger for timelines. Smooth scroll optional; never hijack or block native scrolling on touch. - Animate only transform, opacity and shader uniforms. - Easing `power3.out`, 0.6-1.0 s. S",
+  "formats": [
+    "website3d",
+    "website"
+  ],
+  "recommended": "## 7. Motion rules - GSAP + ScrollTrigger for timelines. Smooth scroll optional; never hijack or block native scrolling on touch. - Animate only transform, opacity and shader uniforms. - Easing `power3.out`, 0.6-1.0 s. S",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "website3d",
+    "website"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/Cinematic business website prompt.md",
+    "checksum": "17966416b2622220d40f2f6b8c42fda1fa38a2a90994baf20377dfb036fd7199",
+    "locator": "section \"7. Motion rules\""
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a website3d using Cinematic business website builder: 7. Motion rules",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

@@ -1,0 +1,232 @@
+{
+  "name": "TRI-03 Google Sheets Skills Registry",
+  "description": "Reads the live Trinity Style Library sheet into the skills vault. Only changed skills get a new version.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "ed21a84b-023a-77bc-c15a-aee1b24c2f5d",
+      "name": "Start by hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "aadfdfa1-f3b9-6709-92c5-45bdf93e0704",
+      "name": "Called by another workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        300
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "64dc952e-073c-392b-cdf4-ddf2ff7a1b59",
+      "name": "On schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        448,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 5,
+              "triggerAtMinute": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "6a85a24d-98c6-6dc1-e96a-871f67f5d5f0",
+      "name": "Export style library",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        672,
+        300
+      ],
+      "parameters": {
+        "resource": "file",
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "STYLE_LIBRARY_SHEET_ID"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {
+              "sheetsToFormat": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "TRINITY_DRIVE",
+          "name": "Trinity Google Drive"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "7c49993a-e4b7-b686-ad12-dfcef48022c6",
+      "name": "Prepare file",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        300
+      ],
+      "parameters": {
+        "operation": "binaryToPropery",
+        "binaryPropertyName": "data",
+        "destinationKey": "base64",
+        "options": {}
+      }
+    },
+    {
+      "id": "76c28f57-1a17-ea56-842b-20c47f6a15e0",
+      "name": "Update the vault request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1120,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fb0f058e-af31-f53c-c991-183fbd0d474f",
+              "name": "method",
+              "value": "POST",
+              "type": "string"
+            },
+            {
+              "id": "359387ee-8817-7922-4354-0ccf8f3d4d5c",
+              "name": "path",
+              "value": "/api/library/upload",
+              "type": "string"
+            },
+            {
+              "id": "d5ac261a-124e-5737-d388-aa04238734cd",
+              "name": "payload",
+              "value": "={{ JSON.stringify({ name: 'Trinity Style Library.xlsx', base64: $json.base64 }) }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "13e682be-8cc7-0ce5-e0ef-77e7dd58c49b",
+      "name": "Update the vault",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1344,
+        300
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1MvFhtdge8tXd1h6"
+        },
+        "mode": "once",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Start by hand": {
+      "main": [
+        [
+          {
+            "node": "Export style library",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Called by another workflow": {
+      "main": [
+        [
+          {
+            "node": "Export style library",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On schedule": {
+      "main": [
+        [
+          {
+            "node": "Export style library",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Export style library": {
+      "main": [
+        [
+          {
+            "node": "Prepare file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare file": {
+      "main": [
+        [
+          {
+            "node": "Update the vault request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update the vault request": {
+      "main": [
+        [
+          {
+            "node": "Update the vault",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota",
+    "executionTimeout": 900,
+    "errorWorkflow": "NpT5OFVD8dOJrCDC"
+  }
+}

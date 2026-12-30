@@ -1,0 +1,63 @@
+{
+  "id": "trinity-ad-08-creative-range-recognizable-not-monotonous",
+  "name": "TRINITY AD: 08 — Creative range: recognizable, not monotonous",
+  "description": "## 08 — Creative range: recognizable, not monotonous Use the right campaign mode; each mode preserves the brand DNA without cloning the same composition. | Mode | Art direction | Best use | |---|---|---| | Founder manife",
+  "category": "G",
+  "subcategory": null,
+  "purpose": "## 08 — Creative range: recognizable, not monotonous Use the right campaign mode; each mode preserves the brand DNA without cloning the same composition. | Mode | Art direction | Best use | |---|---|---| | Founder manife",
+  "formats": [
+    "website",
+    "ad",
+    "branding",
+    "product"
+  ],
+  "recommended": "## 08 — Creative range: recognizable, not monotonous Use the right campaign mode; each mode preserves the brand DNA without cloning the same composition. | Mode | Art direction | Best use | |---|---|---| | Founder manife",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "website",
+    "ad",
+    "branding",
+    "product"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/TRINITY-AD-MASTER-BRAND-BIBLE.md",
+    "checksum": "fa4e90aee849332e28a6f52e1a575933d0938beb91dc81b352235c697068a3f6",
+    "locator": "section \"08 — Creative range: recognizable, not monotonous\""
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a website using TRINITY AD: 08 — Creative range: recognizable, not monotonous",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

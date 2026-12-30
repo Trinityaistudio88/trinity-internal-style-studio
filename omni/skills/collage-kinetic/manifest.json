@@ -1,0 +1,59 @@
+{
+  "id": "collage-kinetic",
+  "name": "Collage Kinetic",
+  "description": "# Collage Kinetic Feel: editorial poster in motion. Best with a voiceover. Tokens: off-white paper background; black ink; ONE accent (emerald, cobalt or violet); condensed heavy sans plus small thin captions; fine grain.",
+  "category": "L",
+  "subcategory": null,
+  "purpose": "# Collage Kinetic Feel: editorial poster in motion. Best with a voiceover. Tokens: off-white paper background; black ink; ONE accent (emerald, cobalt or violet); condensed heavy sans plus small thin captions; fine grain.",
+  "formats": [
+    "carousel",
+    "static"
+  ],
+  "recommended": "# Collage Kinetic Feel: editorial poster in motion. Best with a voiceover. Tokens: off-white paper background; black ink; ONE accent (emerald, cobalt or violet); condensed heavy sans plus small thin captions; fine grain.",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "carousel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/reel-studio.skill",
+    "checksum": "85120aa322592f877f3f2c3389b4d7071f0975ded1920e33d9c478e5fd28fe58",
+    "locator": "reel-studio/references/collage-kinetic.md"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a carousel using Collage Kinetic",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

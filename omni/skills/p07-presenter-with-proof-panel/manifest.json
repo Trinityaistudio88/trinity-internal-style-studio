@@ -1,0 +1,73 @@
+{
+  "id": "p07-presenter-with-proof-panel",
+  "name": "P07 Presenter with proof panel",
+  "description": "Founder reels, advice, news, case studies",
+  "category": "B",
+  "subcategory": null,
+  "purpose": "Founder reels, advice, news, case studies",
+  "formats": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "recommended": "Founder reels, advice, news, case studies",
+  "inappropriate": "A stranger's face or words; results you cannot show",
+  "inputs": {
+    "required": [
+      "Your video or photo",
+      "proof screenshots",
+      "script"
+    ],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [
+    "Your video or photo",
+    "proof screenshots",
+    "script"
+  ],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/Trinity Style Library.xlsx",
+    "checksum": "1ae9e4d05591cd2ec8aef1a8747263a2159161dc873830969431004bd11a4cff",
+    "locator": "Recipes!row 8"
+  },
+  "procedure": [
+    "Vertical 9:16: presenter (use my own photo, identity unchanged) from the waist up in the lower 60%, soft studio key from 45 degrees and a subtle rim, background a single calm {BRAND_COLOR} set or warm room. Above the head a floating rounded panel showing {PROOF} (screenshot, three example covers or a diagram). Headline \"{HOOK}\": small serif lead-in plus one giant bold word.",
+    "0-1.5s hook text and panel pop in. Then one idea per 2s: panel content swaps on each sentence, word-by-word captions at chest height, punch-in of 8% on the key line. End with keyword CTA.",
+    "1 face plus hook. 2-5 one point each with its proof. 6 summary. 7 CTA."
+  ],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using P07 Presenter with proof panel",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

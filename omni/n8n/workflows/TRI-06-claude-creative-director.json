@@ -1,0 +1,304 @@
+{
+  "name": "TRI-06 Claude Creative Director",
+  "description": "Starts or follows one step of a campaign. Planning runs on the Claude Pro sign-in held by the worker.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "951be8a1-c8b2-e0fd-cff4-0d473ff343ad",
+      "name": "Start by hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "5384d0cc-9b3d-ff4d-5869-c00b0ee68eb3",
+      "name": "Called by another workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        300
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "dedc6a72-b131-59d5-a869-ff0a878e2c03",
+      "name": "Request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "07d2fe28-6b4f-549a-0f10-01bc242903de",
+              "name": "method",
+              "value": "POST",
+              "type": "string"
+            },
+            {
+              "id": "3e2d360d-c38f-cee5-0de4-3091942dc3c6",
+              "name": "path",
+              "value": "/api/steps",
+              "type": "string"
+            },
+            {
+              "id": "2336812b-71fa-3d14-8427-537b11b7fb5b",
+              "name": "campaign",
+              "value": "={{ $json.campaign || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "511454cb-fc63-69c5-50f6-cb4412e6e068",
+              "name": "payload",
+              "value": "={{ JSON.stringify({ type: $json.type || 'direct', campaign: $json.campaign }) }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "46983c02-2f56-d3b6-ebff-7b2a0f606262",
+      "name": "Run step",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        672,
+        300
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1MvFhtdge8tXd1h6"
+        },
+        "mode": "once",
+        "options": {}
+      }
+    },
+    {
+      "id": "b88e1147-daba-6d60-a4d7-ba0e7e91fc7e",
+      "name": "Wait three minutes",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        896,
+        300
+      ],
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 3,
+        "unit": "minutes"
+      },
+      "webhookId": "ac814c2c-674b-053d-fdaf-6641dcc75d1f"
+    },
+    {
+      "id": "314048e0-ff30-217e-9cb0-20d036769cd8",
+      "name": "Read campaign request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1120,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1e86ee8-8a5a-b333-9997-1cbda8fe8257",
+              "name": "method",
+              "value": "GET",
+              "type": "string"
+            },
+            {
+              "id": "1e645808-a3b6-4bbc-1980-273df5e34881",
+              "name": "path",
+              "value": "=/api/campaign?id={{ encodeURIComponent($('Request').first().json.campaign) }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "b95a9ff9-6de6-43fd-b98d-65f52d3817f7",
+      "name": "Read campaign",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1344,
+        300
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1MvFhtdge8tXd1h6"
+        },
+        "mode": "once",
+        "options": {}
+      }
+    },
+    {
+      "id": "4ecd40fb-4f06-a238-c36f-7545b2e24688",
+      "name": "Finished or out of time",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1568,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4ecd40fb-4f06-a238-c36f-7545b2e24688",
+              "leftValue": "={{ $json.settled || $runIndex >= 39 }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "8cdaed03-4416-20f0-18c3-4f326605152c",
+      "name": "Result",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1792,
+        300
+      ],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Start by hand": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Called by another workflow": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request": {
+      "main": [
+        [
+          {
+            "node": "Run step",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run step": {
+      "main": [
+        [
+          {
+            "node": "Wait three minutes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait three minutes": {
+      "main": [
+        [
+          {
+            "node": "Read campaign request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read campaign request": {
+      "main": [
+        [
+          {
+            "node": "Read campaign",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read campaign": {
+      "main": [
+        [
+          {
+            "node": "Finished or out of time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finished or out of time": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait three minutes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota",
+    "executionTimeout": 7500,
+    "errorWorkflow": "NpT5OFVD8dOJrCDC"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "id": "st17-lesson-slide",
+  "name": "ST17 Lesson Slide",
+  "description": "slide3",
+  "category": "C",
+  "subcategory": null,
+  "purpose": "slide3",
+  "formats": [
+    "static"
+  ],
+  "recommended": "slide3",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/slide3.txt",
+    "checksum": "604fb88ed6d86d957809cb17b7d004807630a7154dd738c00955f0383869d983",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a static using ST17 Lesson Slide",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

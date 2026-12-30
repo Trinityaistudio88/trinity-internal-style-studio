@@ -1,0 +1,57 @@
+{
+  "id": "st1-st4-four-studio-ad-styles",
+  "name": "ST1-ST4 Four studio ad styles",
+  "description": "The reel by aslaniedits is a 2x2 gr",
+  "category": "A",
+  "subcategory": null,
+  "purpose": "The reel by aslaniedits is a 2x2 gr",
+  "formats": [
+    "reel"
+  ],
+  "recommended": "The reel by aslaniedits is a 2x2 gr",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/The reel by aslaniedits is a 2x2 gr.txt",
+    "checksum": "ca5689d83d43d001cfeb323f4887048ad21c9af8f2d7062a932839e4c51dbdd4",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using ST1-ST4 Four studio ad styles",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

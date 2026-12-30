@@ -1,0 +1,65 @@
+{
+  "id": "trinity-ad-12-websites-landing-pages-and-digital-product-exp",
+  "name": "TRINITY AD: 12 — Websites, landing pages and digital product experiences",
+  "description": "## 12 — Websites, landing pages and digital product experiences For Trinity-owned sites: black/graphite foundation, confident editorial typography, disciplined orange CTA, exceptional image/video assets, clear value prop",
+  "category": "L",
+  "subcategory": null,
+  "purpose": "## 12 — Websites, landing pages and digital product experiences For Trinity-owned sites: black/graphite foundation, confident editorial typography, disciplined orange CTA, exceptional image/video assets, clear value prop",
+  "formats": [
+    "reel",
+    "website3d",
+    "website",
+    "static",
+    "ad"
+  ],
+  "recommended": "## 12 — Websites, landing pages and digital product experiences For Trinity-owned sites: black/graphite foundation, confident editorial typography, disciplined orange CTA, exceptional image/video assets, clear value prop",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "website3d",
+    "website",
+    "static",
+    "ad"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/TRINITY-AD-MASTER-BRAND-BIBLE.md",
+    "checksum": "fa4e90aee849332e28a6f52e1a575933d0938beb91dc81b352235c697068a3f6",
+    "locator": "section \"12 — Websites, landing pages and digital product experiences\""
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using TRINITY AD: 12 — Websites, landing pages and digital product experiences",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

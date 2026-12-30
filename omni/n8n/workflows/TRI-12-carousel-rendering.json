@@ -1,0 +1,123 @@
+{
+  "name": "TRI-12 Carousel Rendering",
+  "description": "Turns one instruction into a reviewed carousel, through TRI-10.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "b752f303-cfd3-c7d0-ba43-b7842ce374ca",
+      "name": "Start by hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "7c52ce89-5cf0-6e73-39be-ccf95e5f1d94",
+      "name": "Called by another workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        300
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "b0077b56-34f9-9ec8-8f2b-217b55dd3b97",
+      "name": "Order",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8ef77fea-0cc4-da86-cf0d-00776fc6fc73",
+              "name": "instruction",
+              "value": "={{ $json.instruction || 'Seven-slide carousel: five ways to use AI agents' }}",
+              "type": "string"
+            },
+            {
+              "id": "927cbff4-a83f-a16d-43d4-9343fbf7c509",
+              "name": "format",
+              "value": "carousel",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "include": "all"
+      }
+    },
+    {
+      "id": "0029281a-98ac-9a6d-bed5-859ce4c01de3",
+      "name": "Produce with TRI-10",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        672,
+        300
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "AA8ywKu9gQovvsxn"
+        },
+        "mode": "once",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Start by hand": {
+      "main": [
+        [
+          {
+            "node": "Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Called by another workflow": {
+      "main": [
+        [
+          {
+            "node": "Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Order": {
+      "main": [
+        [
+          {
+            "node": "Produce with TRI-10",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota",
+    "executionTimeout": 7800,
+    "errorWorkflow": "NpT5OFVD8dOJrCDC"
+  }
+}

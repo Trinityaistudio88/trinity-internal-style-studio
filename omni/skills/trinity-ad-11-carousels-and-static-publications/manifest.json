@@ -1,0 +1,59 @@
+{
+  "id": "trinity-ad-11-carousels-and-static-publications",
+  "name": "TRINITY AD: 11 — Carousels and static publications",
+  "description": "## 11 — Carousels and static publications Working format: 1080 × 1350 (4:5) for portrait carousel/static posts, optionally 1080 square when needed. Preview platform crop and logo safe space. Each slide is its own designe",
+  "category": "C",
+  "subcategory": null,
+  "purpose": "## 11 — Carousels and static publications Working format: 1080 × 1350 (4:5) for portrait carousel/static posts, optionally 1080 square when needed. Preview platform crop and logo safe space. Each slide is its own designe",
+  "formats": [
+    "carousel",
+    "static"
+  ],
+  "recommended": "## 11 — Carousels and static publications Working format: 1080 × 1350 (4:5) for portrait carousel/static posts, optionally 1080 square when needed. Preview platform crop and logo safe space. Each slide is its own designe",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "carousel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/TRINITY-AD-MASTER-BRAND-BIBLE.md",
+    "checksum": "fa4e90aee849332e28a6f52e1a575933d0938beb91dc81b352235c697068a3f6",
+    "locator": "section \"11 — Carousels and static publications\""
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a carousel using TRINITY AD: 11 — Carousels and static publications",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

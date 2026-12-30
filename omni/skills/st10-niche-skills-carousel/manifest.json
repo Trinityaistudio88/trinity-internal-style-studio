@@ -1,0 +1,59 @@
+{
+  "id": "st10-niche-skills-carousel",
+  "name": "ST10 Niche Skills Carousel",
+  "description": "Trinity carousel prompts (1)",
+  "category": "C",
+  "subcategory": null,
+  "purpose": "Trinity carousel prompts (1)",
+  "formats": [
+    "carousel",
+    "static"
+  ],
+  "recommended": "Trinity carousel prompts (1)",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "carousel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/Trinity carousel prompts (1).md",
+    "checksum": "c8a8b9d277500e25be47586c289f6dc974bc692660ea5ee05f79339d7a2854cc",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a carousel using ST10 Niche Skills Carousel",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

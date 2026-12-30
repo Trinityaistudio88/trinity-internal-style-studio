@@ -1,0 +1,59 @@
+{
+  "id": "st29-sketch-roadmap-small-face",
+  "name": "ST29 SKETCH ROADMAP (small face)",
+  "description": "Thumbnail or cover. Cream paper texture (#FBF7F2). Condensed headline \"{HEADLINE}\" with the second line in orange. Below: hand-drawn flowchart with three orange labelled branches \"{P1}\" \"{P2}\" \"{P3}\", 4-5 short bullets e",
+  "category": "C",
+  "subcategory": null,
+  "purpose": "Thumbnail or cover. Cream paper texture (#FBF7F2). Condensed headline \"{HEADLINE}\" with the second line in orange. Below: hand-drawn flowchart with three orange labelled branches \"{P1}\" \"{P2}\" \"{P3}\", 4-5 short bullets e",
+  "formats": [
+    "carousel",
+    "static"
+  ],
+  "recommended": "Thumbnail or cover. Cream paper texture (#FBF7F2). Condensed headline \"{HEADLINE}\" with the second line in orange. Below: hand-drawn flowchart with three orange labelled branches \"{P1}\" \"{P2}\" \"{P3}\", 4-5 short bullets e",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "carousel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/Trinity Thumbnail Styles.txt",
+    "checksum": "ada4ce27d728be25979e349cbcd7210e133b1b600f38c19bcb055d18d68c6e15",
+    "locator": "style ST29"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a carousel using ST29 SKETCH ROADMAP (small face)",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

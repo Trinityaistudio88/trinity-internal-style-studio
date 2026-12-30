@@ -1,0 +1,57 @@
+{
+  "id": "cinematic-business-website-builder-2-inputs",
+  "name": "Cinematic business website builder: 2. Inputs",
+  "description": "## 2. Inputs Required: photos, logo, brand colours. Optional: business name, what it sells, prices, address, hours, phone or WhatsApp, social links, language. 1. Open and look at every image. Work out the business type, ",
+  "category": "F",
+  "subcategory": null,
+  "purpose": "## 2. Inputs Required: photos, logo, brand colours. Optional: business name, what it sells, prices, address, hours, phone or WhatsApp, social links, language. 1. Open and look at every image. Work out the business type, ",
+  "formats": [
+    "website"
+  ],
+  "recommended": "## 2. Inputs Required: photos, logo, brand colours. Optional: business name, what it sells, prices, address, hours, phone or WhatsApp, social links, language. 1. Open and look at every image. Work out the business type, ",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "website"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/Cinematic business website prompt.md",
+    "checksum": "17966416b2622220d40f2f6b8c42fda1fa38a2a90994baf20377dfb036fd7199",
+    "locator": "section \"2. Inputs\""
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a website using Cinematic business website builder: 2. Inputs",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

@@ -1,0 +1,59 @@
+{
+  "id": "trinity-ad-16-machine-friendly-campaign-record",
+  "name": "TRINITY AD: 16 — Machine-friendly campaign record",
+  "description": "## 16 — Machine-friendly campaign record ```json { \"brand_version\": \"1.0\", \"campaign_id\": \"unique-slug\", \"brief\": {\"goal\": \"\", \"audience\": \"\", \"language\": \"en\", \"mode\": \"\"}, \"assets\": [{\"id\": \"\", \"source_file\": \"\", \"role",
+  "category": "F",
+  "subcategory": null,
+  "purpose": "## 16 — Machine-friendly campaign record ```json { \"brand_version\": \"1.0\", \"campaign_id\": \"unique-slug\", \"brief\": {\"goal\": \"\", \"audience\": \"\", \"language\": \"en\", \"mode\": \"\"}, \"assets\": [{\"id\": \"\", \"source_file\": \"\", \"role",
+  "formats": [
+    "reel",
+    "ad"
+  ],
+  "recommended": "## 16 — Machine-friendly campaign record ```json { \"brand_version\": \"1.0\", \"campaign_id\": \"unique-slug\", \"brief\": {\"goal\": \"\", \"audience\": \"\", \"language\": \"en\", \"mode\": \"\"}, \"assets\": [{\"id\": \"\", \"source_file\": \"\", \"role",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "ad"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/TRINITY-AD-MASTER-BRAND-BIBLE.md",
+    "checksum": "fa4e90aee849332e28a6f52e1a575933d0938beb91dc81b352235c697068a3f6",
+    "locator": "section \"16 — Machine-friendly campaign record\""
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using TRINITY AD: 16 — Machine-friendly campaign record",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

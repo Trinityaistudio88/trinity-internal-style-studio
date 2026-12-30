@@ -1,0 +1,57 @@
+{
+  "id": "video-production-playbook-eight-senses-style-brief-template-",
+  "name": "Video production playbook: Eight Senses style: Brief template and quality checklist",
+  "description": "## Brief template and quality checklist Copy, fill and send with this file: ```markdown Format: F1 / F2 / F3 / F4 Topic: Objection or hook (under 8 words): Before asset: After asset or raw clip: What must be seen: Facts ",
+  "category": "B",
+  "subcategory": null,
+  "purpose": "## Brief template and quality checklist Copy, fill and send with this file: ```markdown Format: F1 / F2 / F3 / F4 Topic: Objection or hook (under 8 words): Before asset: After asset or raw clip: What must be seen: Facts ",
+  "formats": [
+    "reel"
+  ],
+  "recommended": "## Brief template and quality checklist Copy, fill and send with this file: ```markdown Format: F1 / F2 / F3 / F4 Topic: Objection or hook (under 8 words): Before asset: After asset or raw clip: What must be seen: Facts ",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/Trinity AI video playbook.md",
+    "checksum": "25dce6ee5986570806fc0e52d0748efbe9fbfaa20a52859464d2e66661e0bddd",
+    "locator": "section \"Brief template and quality checklist\""
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using Video production playbook: Eight Senses style: Brief template and quality checklist",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

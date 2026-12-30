@@ -1,0 +1,57 @@
+{
+  "id": "st18-recap-slide",
+  "name": "ST18 Recap Slide",
+  "description": "final slide",
+  "category": "C",
+  "subcategory": null,
+  "purpose": "final slide",
+  "formats": [
+    "carousel"
+  ],
+  "recommended": "final slide",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "carousel"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/final slide.txt",
+    "checksum": "d7a97d297a7599667d0242c11cae9296a392cbaf7891b361e6fa1c85e7d033b5",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a carousel using ST18 Recap Slide",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

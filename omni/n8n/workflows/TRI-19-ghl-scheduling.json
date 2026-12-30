@@ -1,0 +1,159 @@
+{
+  "name": "TRI-19 GHL Scheduling",
+  "description": "Sends batches the owner has already approved to GoHighLevel. It cannot approve anything itself.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "6e05f34f-821e-ec6f-da35-68eea4c6a4a7",
+      "name": "Start by hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "fe273352-9c3d-7921-5dd1-b840b05da516",
+      "name": "Called by another workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        300
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "f20ba8fc-4da4-f90b-262d-85bca4ec8964",
+      "name": "On schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        448,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 4,
+              "triggerAtMinute": 10
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a79682ac-a3ec-55e1-5bbc-cf52df26ffee",
+      "name": "Send approved batches request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "70c7e81b-c9f2-9c5c-5b14-2d90b29c7f92",
+              "name": "method",
+              "value": "POST",
+              "type": "string"
+            },
+            {
+              "id": "7a444346-9625-91ea-c287-7ab94193c5fd",
+              "name": "path",
+              "value": "/api/publications/run",
+              "type": "string"
+            },
+            {
+              "id": "86b77831-6817-32a1-cad7-e2d67ee3908d",
+              "name": "payload",
+              "value": "{}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "09db032e-8ac4-7ba7-a925-d87ac8508e5b",
+      "name": "Send approved batches",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        896,
+        300
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1MvFhtdge8tXd1h6"
+        },
+        "mode": "once",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Start by hand": {
+      "main": [
+        [
+          {
+            "node": "Send approved batches request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Called by another workflow": {
+      "main": [
+        [
+          {
+            "node": "Send approved batches request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On schedule": {
+      "main": [
+        [
+          {
+            "node": "Send approved batches request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send approved batches request": {
+      "main": [
+        [
+          {
+            "node": "Send approved batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota",
+    "executionTimeout": 900,
+    "errorWorkflow": "NpT5OFVD8dOJrCDC"
+  }
+}

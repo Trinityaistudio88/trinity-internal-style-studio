@@ -1,0 +1,59 @@
+{
+  "id": "reel-studio",
+  "name": "reel-studio",
+  "description": "Edit vertical short-form reels in code: captions, motion graphics, named styles. Use for any clip, script or product to turn into a reel. Picks style and effects automatically.",
+  "category": "B",
+  "subcategory": null,
+  "purpose": "Edit vertical short-form reels in code: captions, motion graphics, named styles. Use for any clip, script or product to turn into a reel. Picks style and effects automatically.",
+  "formats": [
+    "reel",
+    "ad"
+  ],
+  "recommended": "Edit vertical short-form reels in code: captions, motion graphics, named styles. Use for any clip, script or product to turn into a reel. Picks style and effects automatically.",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "ad"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/reel-studio.skill",
+    "checksum": "85120aa322592f877f3f2c3389b4d7071f0975ded1920e33d9c478e5fd28fe58",
+    "locator": "reel-studio/SKILL.md"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using reel-studio",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

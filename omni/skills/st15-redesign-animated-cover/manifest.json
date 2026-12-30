@@ -1,0 +1,59 @@
+{
+  "id": "st15-redesign-animated-cover",
+  "name": "ST15 Redesign Animated Cover",
+  "description": "carrousel Reel Video",
+  "category": "B",
+  "subcategory": null,
+  "purpose": "carrousel Reel Video",
+  "formats": [
+    "reel",
+    "static"
+  ],
+  "recommended": "carrousel Reel Video",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/carrousel Reel Video.txt",
+    "checksum": "87671be7ee253952fe3b4f4957e8af80018af14f7ab247e0c120a16662ede8fb",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using ST15 Redesign Animated Cover",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

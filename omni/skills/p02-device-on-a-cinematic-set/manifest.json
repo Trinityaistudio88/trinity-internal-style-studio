@@ -1,0 +1,73 @@
+{
+  "id": "p02-device-on-a-cinematic-set",
+  "name": "P02 Device on a cinematic set",
+  "description": "App, site, dashboard or editing proof",
+  "category": "A",
+  "subcategory": null,
+  "purpose": "App, site, dashboard or editing proof",
+  "formats": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "recommended": "App, site, dashboard or editing proof",
+  "inappropriate": "AI-invented UI text; income or trading claims",
+  "inputs": {
+    "required": [
+      "Real screen recording",
+      "device angle",
+      "logo"
+    ],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [
+    "Real screen recording",
+    "device angle",
+    "logo"
+  ],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/Trinity Style Library.xlsx",
+    "checksum": "1ae9e4d05591cd2ec8aef1a8747263a2159161dc873830969431004bd11a4cff",
+    "locator": "Recipes!row 3"
+  },
+  "procedure": [
+    "Vertical 9:16 photoreal scene: a {DEVICE} on a {SURFACE} in a {SETTING} that fits {INDUSTRY}. Screen faces camera at a slight 12 degree angle and shows the real {SCREEN} perfectly legible. Two or three real props from the trade, softly out of focus. Warm practical light behind, cool fill from the side, gentle screen glow on the desk. 35 mm lens, shallow depth of field. Headline \"{HOOK}\" in a clean white box or bold white type in the top quarter.",
+    "0-1s static with headline. 1-3s slow dolly toward screen. 3-8s screen recording plays on the device (composited, not regenerated). 8-10s slight parallax, CTA line appears at bottom.",
+    "1 the set. 2-4 screen close-ups with one benefit each. 5 CTA."
+  ],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using P02 Device on a cinematic set",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

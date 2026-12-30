@@ -1,0 +1,57 @@
+{
+  "id": "cinematic-business-website-builder-5-page-structure",
+  "name": "Cinematic business website builder: 5. Page structure",
+  "description": "## 5. Page structure 1. Header: logo, 3-4 links, one main action. 2. Hero with the signature effect. Headline of 6 words or fewer, readable within 1 second. 3. Offer: menu, products, services or projects, from real items",
+  "category": "H",
+  "subcategory": null,
+  "purpose": "## 5. Page structure 1. Header: logo, 3-4 links, one main action. 2. Hero with the signature effect. Headline of 6 words or fewer, readable within 1 second. 3. Offer: menu, products, services or projects, from real items",
+  "formats": [
+    "website"
+  ],
+  "recommended": "## 5. Page structure 1. Header: logo, 3-4 links, one main action. 2. Hero with the signature effect. Headline of 6 words or fewer, readable within 1 second. 3. Offer: menu, products, services or projects, from real items",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "website"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/Cinematic business website prompt.md",
+    "checksum": "17966416b2622220d40f2f6b8c42fda1fa38a2a90994baf20377dfb036fd7199",
+    "locator": "section \"5. Page structure\""
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a website using Cinematic business website builder: 5. Page structure",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

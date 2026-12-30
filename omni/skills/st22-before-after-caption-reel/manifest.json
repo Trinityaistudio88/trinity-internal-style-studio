@@ -1,0 +1,57 @@
+{
+  "id": "st22-before-after-caption-reel",
+  "name": "ST22 Before After Caption Reel",
+  "description": "BEFORE / AFTER CAPTION REEL (talking video upgraded on screen), about 15 s, 9:16",
+  "category": "B",
+  "subcategory": null,
+  "purpose": "BEFORE / AFTER CAPTION REEL (talking video upgraded on screen), about 15 s, 9:16",
+  "formats": [
+    "reel"
+  ],
+  "recommended": "BEFORE / AFTER CAPTION REEL (talking video upgraded on screen), about 15 s, 9:16",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/Before After Caption Reel.txt",
+    "checksum": "c2efc0f1e49d63816e70d277466766e4bbad8c03b61ee2958508cdf996a48a8d",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using ST22 Before After Caption Reel",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

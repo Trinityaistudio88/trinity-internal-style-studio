@@ -1,0 +1,57 @@
+{
+  "id": "st16-data-slide",
+  "name": "ST16 Data Slide",
+  "description": "slide 2",
+  "category": "C",
+  "subcategory": null,
+  "purpose": "slide 2",
+  "formats": [
+    "carousel"
+  ],
+  "recommended": "slide 2",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "carousel"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/slide 2.txt",
+    "checksum": "7cad26ad7252f234420e48b55603453b6e0fcdf95a6c57f6796904995720fd3c",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a carousel using ST16 Data Slide",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

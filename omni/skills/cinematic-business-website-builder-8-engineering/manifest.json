@@ -1,0 +1,59 @@
+{
+  "id": "cinematic-business-website-builder-8-engineering",
+  "name": "Cinematic business website builder: 8. Engineering",
+  "description": "## 8. Engineering - Static site, no framework needed: `index.html`, `css/tokens.css`, `css/main.css`, `js/content.js`, `js/site.js`, `js/signature.js`, `img/`. - All text, prices and links live only in `content.js`. - Im",
+  "category": "H",
+  "subcategory": null,
+  "purpose": "## 8. Engineering - Static site, no framework needed: `index.html`, `css/tokens.css`, `css/main.css`, `js/content.js`, `js/site.js`, `js/signature.js`, `img/`. - All text, prices and links live only in `content.js`. - Im",
+  "formats": [
+    "website",
+    "static"
+  ],
+  "recommended": "## 8. Engineering - Static site, no framework needed: `index.html`, `css/tokens.css`, `css/main.css`, `js/content.js`, `js/site.js`, `js/signature.js`, `img/`. - All text, prices and links live only in `content.js`. - Im",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "website",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/Cinematic business website prompt.md",
+    "checksum": "17966416b2622220d40f2f6b8c42fda1fa38a2a90994baf20377dfb036fd7199",
+    "locator": "section \"8. Engineering\""
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a website using Cinematic business website builder: 8. Engineering",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

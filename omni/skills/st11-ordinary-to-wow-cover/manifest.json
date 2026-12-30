@@ -1,0 +1,59 @@
+{
+  "id": "st11-ordinary-to-wow-cover",
+  "name": "ST11 Ordinary to Wow Cover",
+  "description": "singleimage prompt",
+  "category": "D",
+  "subcategory": null,
+  "purpose": "singleimage prompt",
+  "formats": [
+    "carousel",
+    "static"
+  ],
+  "recommended": "singleimage prompt",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "carousel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/singleimage prompt.txt",
+    "checksum": "023164bdc707b88e573a64078425af410d92d7ae6191987986c42fc48b32d472",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a carousel using ST11 Ordinary to Wow Cover",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

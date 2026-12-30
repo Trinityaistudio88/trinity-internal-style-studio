@@ -1,0 +1,57 @@
+{
+  "id": "trinity-ad-10-reels-tiktok-shorts",
+  "name": "TRINITY AD: 10 — Reels / TikTok / Shorts",
+  "description": "## 10 — Reels / TikTok / Shorts Working format: 1080 × 1920 portrait, 9:16; choose 24/25/30 fps as appropriate and use consistent cadence. Check current delivery rules and overlay areas for each destination. Master a cle",
+  "category": "M",
+  "subcategory": null,
+  "purpose": "## 10 — Reels / TikTok / Shorts Working format: 1080 × 1920 portrait, 9:16; choose 24/25/30 fps as appropriate and use consistent cadence. Check current delivery rules and overlay areas for each destination. Master a cle",
+  "formats": [
+    "reel"
+  ],
+  "recommended": "## 10 — Reels / TikTok / Shorts Working format: 1080 × 1920 portrait, 9:16; choose 24/25/30 fps as appropriate and use consistent cadence. Check current delivery rules and overlay areas for each destination. Master a cle",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/TRINITY-AD-MASTER-BRAND-BIBLE.md",
+    "checksum": "fa4e90aee849332e28a6f52e1a575933d0938beb91dc81b352235c697068a3f6",
+    "locator": "section \"10 — Reels / TikTok / Shorts\""
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using TRINITY AD: 10 — Reels / TikTok / Shorts",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

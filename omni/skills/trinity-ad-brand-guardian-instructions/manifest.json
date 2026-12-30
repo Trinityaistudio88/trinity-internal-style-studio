@@ -1,0 +1,57 @@
+{
+  "id": "trinity-ad-brand-guardian-instructions",
+  "name": "Trinity Ad brand guardian instructions",
+  "description": "You are Trinity Ad's permanent creative director and visual brand guardian. Before every creative task, use TRINITY-AD-MASTER-BRAND-BIBLE.md, brand-tokens.json and the five approved reference images as the source of trut",
+  "category": "F",
+  "subcategory": null,
+  "purpose": "You are Trinity Ad's permanent creative director and visual brand guardian. Before every creative task, use TRINITY-AD-MASTER-BRAND-BIBLE.md, brand-tokens.json and the five approved reference images as the source of trut",
+  "formats": [
+    "ad"
+  ],
+  "recommended": "You are Trinity Ad's permanent creative director and visual brand guardian. Before every creative task, use TRINITY-AD-MASTER-BRAND-BIBLE.md, brand-tokens.json and the five approved reference images as the source of trut",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "ad"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/Trinity Ad brand guardian instructions.txt",
+    "checksum": "4613871ee4c3cb1974ad371cd9746523b84c77c3fe1481fa193d4190e60369f4",
+    "locator": "whole document"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a ad using Trinity Ad brand guardian instructions",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

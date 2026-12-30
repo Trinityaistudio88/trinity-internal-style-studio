@@ -1,0 +1,53 @@
+{
+  "id": "st42-printed-object-reveal",
+  "name": "ST42 Printed Object Reveal",
+  "description": "brand statements, lookbooks, fashion and accessories, portfolio and service launches, 10 seconds.",
+  "category": "A",
+  "subcategory": null,
+  "purpose": "brand statements, lookbooks, fashion and accessories, portfolio and service launches, 10 seconds.",
+  "formats": [],
+  "recommended": "brand statements, lookbooks, fashion and accessories, portfolio and service launches, 10 seconds.",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/ST42 Printed Object Reveal.md",
+    "checksum": "d16e02bab64ac59ff15f209ce5c8b85900a025743c9fa215cae631314a91d8f8",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a post using ST42 Printed Object Reveal",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

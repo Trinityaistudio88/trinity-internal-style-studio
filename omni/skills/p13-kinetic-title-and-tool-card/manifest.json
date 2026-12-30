@@ -1,0 +1,73 @@
+{
+  "id": "p13-kinetic-title-and-tool-card",
+  "name": "P13 Kinetic title and tool card",
+  "description": "Series covers, announcements, posters",
+  "category": "C",
+  "subcategory": null,
+  "purpose": "Series covers, announcements, posters",
+  "formats": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "recommended": "Series covers, announcements, posters",
+  "inappropriate": "Unreadable thin type; more than one focal point",
+  "inputs": {
+    "required": [
+      "Title",
+      "subtitle",
+      "logo"
+    ],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [
+    "Title",
+    "subtitle",
+    "logo"
+  ],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/Trinity Style Library.xlsx",
+    "checksum": "1ae9e4d05591cd2ec8aef1a8747263a2159161dc873830969431004bd11a4cff",
+    "locator": "Recipes!row 14"
+  },
+  "procedure": [
+    "Vertical 9:16 near-black or solid {BRAND_COLOR}. One glossy 3D object or cutout representing {TOPIC}, floating with a soft rim light. Title in giant condensed type, one-line subtitle, up to three small proof chips. Strong hierarchy, 8% margins, nothing else.",
+    "Object drops and settles, title slams in word by word, chips tick in, light sweep, 6s loop.",
+    "Same card as slide 1; one fact per following slide."
+  ],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using P13 Kinetic title and tool card",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

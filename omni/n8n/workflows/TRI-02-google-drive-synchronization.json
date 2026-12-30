@@ -1,0 +1,269 @@
+{
+  "name": "TRI-02 Google Drive Synchronization",
+  "description": "Sends every prompt file in the Trinity Advertising folders to the skills vault. Unchanged files are recognised and skipped.",
+  "active": false,
+  "nodes": [
+    {
+      "id": "cac1fe54-dade-d1f5-a04c-f40f17554331",
+      "name": "Start by hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "acddafcb-c653-f403-353f-d3d7025e7917",
+      "name": "Called by another workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        300
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "a375d59a-b8b4-fb39-d947-ff0dff54af7b",
+      "name": "On schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        448,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "0f1b38e2-e22c-0208-479f-665226ed6686",
+      "name": "List prompt files",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        672,
+        300
+      ],
+      "parameters": {
+        "resource": "fileFolder",
+        "operation": "search",
+        "searchMethod": "query",
+        "queryString": "('DRIVE_FOLDER_ID' in parents) and mimeType contains 'text/' and trashed = false",
+        "returnAll": true,
+        "options": {
+          "fields": [
+            "id",
+            "name",
+            "mimeType"
+          ]
+        }
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "TRINITY_DRIVE",
+          "name": "Trinity Google Drive"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "0eaa4daf-d916-02ca-c08f-4daecf98bd98",
+      "name": "Download file",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        896,
+        300
+      ],
+      "parameters": {
+        "resource": "file",
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.id }}"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "TRINITY_DRIVE",
+          "name": "Trinity Google Drive"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "25a37c78-0219-dc86-0a0a-b8847df3ead9",
+      "name": "Prepare file",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        1120,
+        300
+      ],
+      "parameters": {
+        "operation": "binaryToPropery",
+        "binaryPropertyName": "data",
+        "destinationKey": "base64",
+        "options": {}
+      }
+    },
+    {
+      "id": "d13b7a16-d68e-4e48-91b0-a2f374a7c5d4",
+      "name": "Index in the vault request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1344,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6035d92b-96f9-d501-e470-64ab3065d4a9",
+              "name": "method",
+              "value": "POST",
+              "type": "string"
+            },
+            {
+              "id": "78efb0fd-1112-1335-7785-8be91bf59048",
+              "name": "path",
+              "value": "/api/library/upload",
+              "type": "string"
+            },
+            {
+              "id": "d95a21ef-1887-fc45-01a3-75b6ee2d0afc",
+              "name": "payload",
+              "value": "={{ JSON.stringify({ name: $('List prompt files').item.json.name, base64: $json.base64 }) }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "90755b44-7ff9-ff77-df79-e13df078037f",
+      "name": "Index in the vault",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1568,
+        300
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1MvFhtdge8tXd1h6"
+        },
+        "mode": "each",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Start by hand": {
+      "main": [
+        [
+          {
+            "node": "List prompt files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Called by another workflow": {
+      "main": [
+        [
+          {
+            "node": "List prompt files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On schedule": {
+      "main": [
+        [
+          {
+            "node": "List prompt files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List prompt files": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Prepare file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare file": {
+      "main": [
+        [
+          {
+            "node": "Index in the vault request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Index in the vault request": {
+      "main": [
+        [
+          {
+            "node": "Index in the vault",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota",
+    "executionTimeout": 1800,
+    "errorWorkflow": "NpT5OFVD8dOJrCDC"
+  }
+}

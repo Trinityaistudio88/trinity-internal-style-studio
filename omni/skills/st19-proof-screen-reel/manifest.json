@@ -1,0 +1,57 @@
+{
+  "id": "st19-proof-screen-reel",
+  "name": "ST19 Proof Screen Reel",
+  "description": "A proof reel. One headline stays on screen the whole time while a monitor on a desk shows the work happening on the left and the finished result playing on the right. Short enough to loop.",
+  "category": "B",
+  "subcategory": null,
+  "purpose": "A proof reel. One headline stays on screen the whole time while a monitor on a desk shows the work happening on the left and the finished result playing on the right. Short enough to loop.",
+  "formats": [
+    "reel"
+  ],
+  "recommended": "A proof reel. One headline stays on screen the whole time while a monitor on a desk shows the work happening on the left and the finished result playing on the right. Short enough to loop.",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/Proof Screen Reel.txt",
+    "checksum": "d177ea39c00991a11c38576d6abad31bebff58b2f1441d1898a79f12c153cd19",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using ST19 Proof Screen Reel",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

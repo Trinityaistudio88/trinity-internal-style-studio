@@ -1,0 +1,59 @@
+{
+  "id": "st7-ai-explainer-carousel",
+  "name": "ST7 AI Explainer Carousel",
+  "description": "explaining AI topics, tools and methods.",
+  "category": "C",
+  "subcategory": null,
+  "purpose": "explaining AI topics, tools and methods.",
+  "formats": [
+    "carousel",
+    "static"
+  ],
+  "recommended": "explaining AI topics, tools and methods.",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "carousel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/AI Explainer Carousel.txt",
+    "checksum": "44cd85fed8457fedf4040bc920fc8f1fafcb4b93870ded4ec099daf6fba32ccb",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a carousel using ST7 AI Explainer Carousel",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

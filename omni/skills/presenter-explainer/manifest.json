@@ -1,0 +1,57 @@
+{
+  "id": "presenter-explainer",
+  "name": "Presenter Explainer",
+  "description": "# Presenter Explainer Feel: clear, warm, information-first talking head. Tokens: warm accent (default orange); giant headline word behind the presenter; word-synced captions; rounded white and accent cards. Scene kit 1. ",
+  "category": "B",
+  "subcategory": null,
+  "purpose": "# Presenter Explainer Feel: clear, warm, information-first talking head. Tokens: warm accent (default orange); giant headline word behind the presenter; word-synced captions; rounded white and accent cards. Scene kit 1. ",
+  "formats": [
+    "static"
+  ],
+  "recommended": "# Presenter Explainer Feel: clear, warm, information-first talking head. Tokens: warm accent (default orange); giant headline word behind the presenter; word-synced captions; rounded white and accent cards. Scene kit 1. ",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/reel-studio.skill",
+    "checksum": "85120aa322592f877f3f2c3389b4d7071f0975ded1920e33d9c478e5fd28fe58",
+    "locator": "reel-studio/references/presenter-explainer.md"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a static using Presenter Explainer",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

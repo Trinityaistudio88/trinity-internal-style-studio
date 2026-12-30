@@ -1,0 +1,57 @@
+{
+  "id": "st13-brand-photo-set",
+  "name": "ST13 Brand Photo Set",
+  "description": "brand reel",
+  "category": "F",
+  "subcategory": null,
+  "purpose": "brand reel",
+  "formats": [
+    "static"
+  ],
+  "recommended": "brand reel",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/brand reel.txt",
+    "checksum": "05c291b80e895900b512ef8caf06df535ac5df1c8cee0bde694845889b778460",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a static using ST13 Brand Photo Set",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

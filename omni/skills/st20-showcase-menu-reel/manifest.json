@@ -1,0 +1,59 @@
+{
+  "id": "st20-showcase-menu-reel",
+  "name": "ST20 Showcase Menu Reel",
+  "description": "A portfolio in one reel. A comment bubble states a doubt, a title promises a number, a menu on the left highlights one item at a time, and the panel on the right plays that item's example. A message box closes it.",
+  "category": "B",
+  "subcategory": null,
+  "purpose": "A portfolio in one reel. A comment bubble states a doubt, a title promises a number, a menu on the left highlights one item at a time, and the panel on the right plays that item's example. A message box closes it.",
+  "formats": [
+    "reel",
+    "carousel"
+  ],
+  "recommended": "A portfolio in one reel. A comment bubble states a doubt, a title promises a number, a menu on the left highlights one item at a time, and the panel on the right plays that item's example. A message box closes it.",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "carousel"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/Showcase Menu Reel.txt",
+    "checksum": "c2f669de407ca8732c3b41400def9cf8fb2f34297eddd31b9fd29ab7521549ab",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using ST20 Showcase Menu Reel",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

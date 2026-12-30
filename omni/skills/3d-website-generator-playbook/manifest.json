@@ -1,0 +1,59 @@
+{
+  "id": "3d-website-generator-playbook",
+  "name": "3D website generator playbook",
+  "description": "3D website generator playbook Dec 29, 2026 · Daniela What the reel shows The 33-second reel by lindsay.ai claims a “$10,000 website” built without writing code, using Claude Code plus three add-ons. I read its on-screen ",
+  "category": "I",
+  "subcategory": null,
+  "purpose": "3D website generator playbook Dec 29, 2026 · Daniela What the reel shows The 33-second reel by lindsay.ai claims a “$10,000 website” built without writing code, using Claude Code plus three add-ons. I read its on-screen ",
+  "formats": [
+    "reel",
+    "website3d"
+  ],
+  "recommended": "3D website generator playbook Dec 29, 2026 · Daniela What the reel shows The 33-second reel by lindsay.ai claims a “$10,000 website” built without writing code, using Claude Code plus three add-ons. I read its on-screen ",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "website3d"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/3D website generator playbook (1).pdf",
+    "checksum": "3ccf3e69e7065759d7f53afbc117a48fdfec58e8691abd6c0d45bc1d9225b25a",
+    "locator": "whole document"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using 3D website generator playbook",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

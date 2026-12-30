@@ -1,0 +1,57 @@
+{
+  "id": "st6-product-reinvention",
+  "name": "ST6 Product Reinvention",
+  "description": "new product creation and product rebranding.",
+  "category": "L",
+  "subcategory": null,
+  "purpose": "new product creation and product rebranding.",
+  "formats": [
+    "reel"
+  ],
+  "recommended": "new product creation and product rebranding.",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/Product Reinvention Reel.txt",
+    "checksum": "a73dba0adc67de4601ea63d34a02fa27d5173f66a81dea0899d2b8c71974f3b4",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using ST6 Product Reinvention",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

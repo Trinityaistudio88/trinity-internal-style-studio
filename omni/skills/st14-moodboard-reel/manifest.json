@@ -1,0 +1,57 @@
+{
+  "id": "st14-moodboard-reel",
+  "name": "ST14 Moodboard Reel",
+  "description": "Moodboard Reel",
+  "category": "F",
+  "subcategory": null,
+  "purpose": "Moodboard Reel",
+  "formats": [
+    "reel"
+  ],
+  "recommended": "Moodboard Reel",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/drive/Moodboard Reel.txt",
+    "checksum": "ef6fad4b57b73682a46a614ba4c079bfc3bb56f11f606a9a7a3611c2f03e5b96",
+    "locator": "Drive style file"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using ST14 Moodboard Reel",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 2
+}

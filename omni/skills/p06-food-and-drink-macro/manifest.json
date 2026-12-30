@@ -1,0 +1,73 @@
+{
+  "id": "p06-food-and-drink-macro",
+  "name": "P06 Food and drink macro",
+  "description": "Restaurants, bars, cafes",
+  "category": "C",
+  "subcategory": null,
+  "purpose": "Restaurants, bars, cafes",
+  "formats": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "recommended": "Restaurants, bars, cafes",
+  "inappropriate": "AI food presented as the real dish; fake deadlines",
+  "inputs": {
+    "required": [
+      "Real dish photos or video",
+      "menu name",
+      "booking link"
+    ],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "carousel",
+    "static"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [
+    "Real dish photos or video",
+    "menu name",
+    "booking link"
+  ],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/Trinity Style Library.xlsx",
+    "checksum": "1ae9e4d05591cd2ec8aef1a8747263a2159161dc873830969431004bd11a4cff",
+    "locator": "Recipes!row 7"
+  },
+  "procedure": [
+    "Vertical 9:16 appetizing macro of the real {DISH} from {BUSINESS}: natural side window light or one warm spot, dark or brand-color background, visible texture, steam or condensation, shallow depth of field, a hand adding the last touch. Short dish name in bold white low in frame.",
+    "Prefer real footage. 0-1.5s tight detail. 1.5-4s action (pour, torch, pull, garnish). 4-7s slide along the plate. 7-8s name and booking line. Keep the real kitchen sound.",
+    "1 hero dish. 2 ingredients. 3 hands at work. 4 table with guests (consent). 5 booking CTA."
+  ],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using P06 Food and drink macro",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}
