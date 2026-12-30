@@ -30,11 +30,11 @@ test('Emergency stop: pressed during a run, it stops the next piece and the next
   assert.equal(s.get("select count(*) n from system_events where kind='publish_retry'")!.n, 0)
 })
 test('Approval: a version the owner has since asked to change cannot be sent by its old approval', async () => {
-  const s = store(), a = piece(s, 'a'), SV = 's'.repeat(32), sent: Row[] = []; approve(s, a.pubs, 'owner'); job(s, a.c, 'correct', {})
+  const s = store(), a = piece(s, 'a'), SV = 's'.repeat(32), OW = 'o'.repeat(32), sent: Row[] = []; approve(s, a.pubs, 'owner'); job(s, a.c, 'correct', {})
   const http = (async (_u: string, o: RequestInit) => { if (o.method === 'POST') sent.push(JSON.parse(String(o.body))); return new Response(JSON.stringify(o.method === 'POST' ? { results: { post: { _id: 'p1' } } } : { results: { accounts: [{ id: 'acc1', platform: 'instagram', name: 'IG' }] } })) }) as typeof fetch
-  const g = gateway(s, { service: SV, owner: 'o'.repeat(32), web: join(import.meta.dirname, '../web'), ghl: ['t', 'loc', http] }); await new Promise<void>((r) => g.listen(0, '127.0.0.1', () => r()))
+  const g = gateway(s, { service: SV, owner: OW, web: join(import.meta.dirname, '../web'), ghl: ['t', 'loc', http] }); await new Promise<void>((r) => g.listen(0, '127.0.0.1', () => r()))
   try {
-    const post = (b: Row) => fetch(`http://127.0.0.1:${(g.address() as { port: number }).port}/api/publications/schedule`, { method: 'POST', headers: { authorization: 'Bearer ' + SV }, body: JSON.stringify(b) }).then((r) => r.status)
+    const post = (b: Row) => fetch(`http://127.0.0.1:${(g.address() as { port: number }).port}/api/publications/schedule`, { method: 'POST', headers: { authorization: 'Bearer ' + OW }, body: JSON.stringify(b) }).then((r) => r.status)
     assert.equal(await post({ campaign: a.c, publications: a.pubs }), 409); assert.equal(sent.length, 0)
     const ok = piece(s, 'b'); approve(s, ok.pubs, 'owner'); assert.equal(await post({ campaign: a.c, publications: ok.pubs }), 409) // another piece's batch
     assert.equal(await post({ campaign: ok.c, publications: ok.pubs }), 200); assert.equal(sent.length, 1)

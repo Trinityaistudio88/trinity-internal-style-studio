@@ -6,18 +6,28 @@ One instruction becomes a plan, a render, measured checks, an independent review
 
 - `src/` engine, gateway (HTTP and MCP), worker, publishing, Supabase copy
 - `workers/remotion/` video, `projects/` finished pieces, `web/` dashboard
-- `n8n/` the 24 workflows as importable files, with placeholders for private ids
+- `n8n/` the workflows as importable files, with placeholders for private ids
 - `deploy/` Docker files for the server, the Supabase migration, backup script
 
-Run: `npm ci`, then `npm test` and `npm run typecheck`. Server setup: copy `deploy/env.example` to `deploy/.env`, fill it in, then `docker compose --env-file .env up -d --build` inside `deploy/`. Then `./tailscale.sh` gives it a private https address, plus a public one for signed media links only. Add `-f docker-compose.yml -f docker-compose.n8n.yml` to let n8n on the same server reach it.
+Run: `npm ci`, then `npm test` and `npm run typecheck`. Server setup: copy `deploy/env.example` to `deploy/.env`, fill it in, then `docker compose --env-file .env up -d --build` inside `deploy/`. Then `./tailscale.sh` gives it a private https address with nothing open to the internet. When posts are ready to go out, `./tailscale.sh public` also opens the signed media links GoHighLevel downloads, and `./tailscale.sh private` closes them again. A link works only while its file is in a batch the owner approved, and the emergency stop closes them all. Add `-f docker-compose.yml -f docker-compose.n8n.yml` to let n8n on the same server reach it.
 
 On start the original files in `library/` are loaded into the vault. The saved skills in `skills/` are the fallback.
 
 ## Brand, pictures and covers
 
-The look follows the brand bible in `library/files` (black, graphite, orange, Archivo and Inter). Founder photos are used as they are: no generator may touch the face, glasses or logo. Covers use the owner's thumbnail styles ST26 to ST33 (`src/covers.ts`), drawn in code so words are exact. ST30 and ST31 wait for a real side profile photo. Slides behind a cover keep the black look.
+The look follows the brand bible in `library/files` (black, graphite, orange, Archivo and Inter). Founder photos are used as they are: no generator may touch the face, glasses or logo. Covers use the owner's thumbnail styles ST26 to ST33 (`src/covers.ts`), drawn in code so words are exact. ST30 and ST31 wait for a real side profile photo, ST27 and ST28 for a version within the orange limit.
+
+Orange is `#FF6A00` on at most 10% of every finished picture, cover, sampled moment of a video and web page. It is always measured, also when it comes from a photo, a clip or a filmed product. Slides behind a cover keep the black look.
 
 Pictures and clips are uploaded from the page and get one of three roles: shown whole, used as the logo, or inspiration only. A note with "cover" puts a picture on the cover.
+
+## Keys
+
+- The owner key opens everything. It stays with the owner.
+- The n8n key opens only what the workflows call (`SERVICE_CALLS` in `src/gateway.ts`), plus the emergency stop. New routes are for the owner unless they are added there.
+- The optional Claude key opens only `/mcp`, which has no way to approve or post.
+
+Every program the studio starts goes through `src/run.ts`, which stops it at a time limit. Who owns what, and where each file comes from, is in `LICENSE` and `PROVENANCE.md`.
 
 ## The review gate
 
@@ -28,7 +38,7 @@ A model never scores its own work. Each plan records every model that planned or
 
 ## Series, plan and autopilot
 
-`src/brain.ts` holds the originality check, the ranking, the batches, the radar and the emergency stop. `library/program/plan-90.txt` is the written 90-day plan. Autopilot plans and makes, never posts: every batch still needs the owner's yes. After pulling, run `deploy/supabase/0002_brain.sql` once if the Supabase copy is used.
+`src/brain.ts` holds the originality check, the ranking, the batches, the radar and the emergency stop. `library/program/plan-90.txt` is the written 90-day plan. Autopilot plans and makes, never posts: every batch still needs the owner's yes. If the Supabase copy is used, run the files in `deploy/supabase` in order after pulling. They can be run again safely. `0003_owner_keys.sql` must run before the new copy starts.
 
 ## The page
 

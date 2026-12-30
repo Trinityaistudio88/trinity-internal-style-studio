@@ -119,6 +119,14 @@ export async function verifyPublished(s: Store, ghl: Ghl) {
 export const signature = (secret: string, checksum: string, exp: number) => createHmac('sha256', secret).update(`${checksum}.${exp}`).digest('hex')
 export function signedUrl(base: string, secret: string, checksum: string, publishAt: string) { const exp = Math.floor(+new Date(bogota(publishAt)) / 1000) + 7 * 86400; return `${base}/signed/${checksum}/${exp}/${signature(secret, checksum, exp)}` }
 export function checkSigned(secret: string, checksum: string, exp: string, sig: string) { const w = Buffer.from(signature(secret, checksum, +exp)), g = Buffer.from(sig); return +exp * 1000 > Date.now() && w.length === g.length && timingSafeEqual(w, g) }
+// A link works on the internet only while the owner's approval stands: it must be in an approved batch, exactly as approved, and that batch
+// must be the current version of the piece or already on its way. The emergency stop closes every link.
+export function isPublic(s: Store, path: string): boolean {
+  if (publishingStopped(s)) return false
+  return s.all("select a.batch_hash,a.publications,(select j.campaign_id from production_jobs j where j.type='prepare' and json_extract(j.output,'$.batch')=a.batch_hash) c from owner_approvals a where a.decision='approved' and instr(a.publications,?)>0", path).some((a) =>
+    (JSON.parse(a.publications) as Pub[]).some((p) => [p.cover, ...p.media.map((m) => m.url)].some((u) => u && new URL(u).pathname === path)) &&
+    ((!!a.c && currentBatch(s, a.c)?.batch === a.batch_hash) || !!s.get("select id from publication_jobs where batch_hash=? and status in ('SUBMITTING','SCHEDULED','UNCERTAIN','PUBLISHED')", a.batch_hash)))
+}
 export function prepare(s: Store, campaign: string, o: { base: string; secret: string; seconds?: number }): { publications: Pub[]; batch: string; missing: string[] } {
   const c = s.get('select * from campaigns where id=?', campaign); if (!c) throw new Error('unknown campaign')
   const plan = JSON.parse(s.get('select plan from production_plans where campaign_id=? order by version desc', campaign)!.plan), f = plan.brief.format as string

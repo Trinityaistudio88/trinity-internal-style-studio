@@ -20,6 +20,7 @@ services:
       PORT: "8787"
       TRI_OWNER_TOKEN: ${TRI_OWNER_TOKEN:?set it in .env}
       TRI_SERVICE_TOKEN: ${TRI_SERVICE_TOKEN:?set it in .env}
+      TRI_ASSISTANT_TOKEN: ${TRI_ASSISTANT_TOKEN:-}
       TRI_MEDIA_SECRET: ${TRI_MEDIA_SECRET:?set it in .env}
       TRI_PUBLIC_URL: ${TRI_PUBLIC_URL:?set it in .env}
       GHL_TOKEN: ${GHL_TOKEN:-}

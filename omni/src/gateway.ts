@@ -11,7 +11,7 @@ import { listImages, resolveImages, uploadClip, uploadImage, USES } from './imag
 import { enqueue, requeue } from './queue.ts'
 import { efficiency, manifest } from './manifest.ts'
 import { csv, importCalendar } from './calendar.ts'
-import { approve, batchHash, checkSigned, LiveGhl, runApproved, publishingStopped, schedule, syncAccounts, verifyPublished, type Pub } from './publishing.ts'
+import { approve, batchHash, checkSigned, isPublic, LiveGhl, runApproved, publishingStopped, schedule, syncAccounts, verifyPublished, type Pub } from './publishing.ts'
 import { certify } from './sentinel.ts'
 import { seedBrand } from './brand.ts'
 import { autopilotView, batch, emergencyStop, loadProgram, moveEntry, originality, seedBrain, series, setControl, editEntry } from './brain.ts'
@@ -24,7 +24,7 @@ import { askChange, currentBatch, pieces, planMonth } from './month.ts'
 // Small samples of the owner's thumbnail styles. They show the founder, so they are only given to a signed-in page.
 const covers = () => COVERS.map((c) => { const f = join(import.meta.dirname, `../library/brand/covers/${c.code}.webp`); return { code: c.code, name: c.name, needs: c.needs ?? null, image: existsSync(f) ? 'data:image/webp;base64,' + readFileSync(f).toString('base64') : null } })
 const obj = (p: Row, required: string[] = []) => ({ type: 'object', properties: p, required, additionalProperties: false }), str = { type: 'string' }, FORMAT = { type: 'string', enum: ['reel', 'carousel', 'static', 'ad', 'branding', 'product', 'website', 'website3d'] }
-type Tool = { description: string; input: Row; run: (s: Store, a: Row) => unknown; owner?: boolean }
+type Tool = { description: string; input: Row; run: (s: Store, a: Row) => unknown }
 // The MCP surface has no approval tool on purpose: a model can prepare a batch but only the owner can approve it.
 export const TOOLS: Record<string, Tool> = {
   get_integration_manifest: { description: 'What is connected, verified, blocked and allowed right now. Contains no secrets.', input: obj({}), run: (s) => manifest(s, Object.keys(TOOLS)) },
@@ -47,12 +47,15 @@ function check(schema: Row, a: Row) {
   for (const r of schema.required) if (a[r] === undefined) throw new Bad(400, 'missing ' + r)
   for (const [k, v] of Object.entries(a)) { const p = schema.properties[k]; if (!p) throw new Bad(400, 'unknown field ' + k); const t = Array.isArray(v) ? 'array' : Number.isInteger(v) && p.type === 'integer' ? 'integer' : typeof v; if (t !== p.type || (p.enum && !p.enum.includes(v))) throw new Bad(400, 'invalid ' + k); if (p.type === 'integer' && ((v as number) < p.minimum || (v as number) > p.maximum)) throw new Bad(400, 'invalid ' + k) }
 }
-export type Opt = { service: string; owner: string; ghl?: ConstructorParameters<typeof LiveGhl> | null; web: string; drop?: string; mediaSecret?: string; data?: string }
+// What the key inside n8n may do: only what the workflows in n8n/ call, and the emergency stop. Every other route is for the owner, also new ones.
+export const SERVICE_CALLS = new Set(['GET /api/campaign', 'GET /api/certification', 'GET /api/insights', 'GET /api/job', 'GET /api/manifest', 'GET /api/route', 'GET /api/skills', 'POST /api/calendar/import', 'POST /api/ingest', 'POST /api/jobs', 'POST /api/library/upload', 'POST /api/metrics', 'POST /api/publications/run', 'POST /api/publications/verify', 'POST /api/recover', 'POST /api/steps', 'POST /api/stop', 'POST /api/storage/verify'])
+export type Opt = { service: string; owner: string; assistant?: string; ghl?: ConstructorParameters<typeof LiveGhl> | null; web: string; drop?: string; mediaSecret?: string; data?: string }
 export function gateway(s: Store, o: Opt) {
   if (o.service.length < 24 || o.owner.length < 24 || o.service === o.owner) throw new Error('Set two different tokens of at least 24 characters')
+  if (o.assistant && (o.assistant.length < 24 || [o.service, o.owner].includes(o.assistant))) throw new Error('The key for Claude must be different from the other two and at least 24 characters')
   const fails = new Map<string, { n: number; t: number }>()
   const ghl = () => { if (!o.ghl) throw new Bad(409, 'GoHighLevel is not connected yet'); return new LiveGhl(...o.ghl) }
-  const routes: Record<string, { owner?: boolean; run: (a: Row, u: URL) => unknown }> = {
+  const routes: Record<string, { run: (a: Row, u: URL) => unknown }> = {
     'GET /api/overview': { run: () => ({ manifest: manifest(s, Object.keys(TOOLS)), efficiency: efficiency(s), campaigns: s.all('select * from campaigns order by created_at desc limit 50'), alerts: s.all("select kind,detail,created_at from system_events where kind in ('dead_letter','publish_alert','provider_suspended') order by created_at desc limit 10") }) },
     'GET /api/manifest': { run: () => manifest(s, Object.keys(TOOLS)) },
     'GET /api/job': { run: (_a, u) => s.get('select id,type,status,attempts,error,output,campaign_id,updated_at from production_jobs where id=?', u.searchParams.get('id')) ?? { status: 'not_found' } },
@@ -93,27 +96,26 @@ export function gateway(s: Store, o: Opt) {
     'POST /api/originality': { run: (a) => originality(s, { topic: String(a.topic ?? ''), hook: a.hook, prompt: a.prompt }) },
     // Anyone holding the service key may stop the studio. Only the owner may start it again.
     'POST /api/stop': { run: () => emergencyStop(s) },
-    'POST /api/autopilot': { owner: true, run: (a) => setControl(s, a) },
-    'POST /api/program': { owner: true, run: (a) => loadProgram(s, String(a.start ?? '')) },
-    'POST /api/calendar/edit': { owner: true, run: (a) => editEntry(s, a) },
+    'POST /api/autopilot': { run: (a) => setControl(s, a) },
+    'POST /api/program': { run: (a) => loadProgram(s, String(a.start ?? '')) },
+    'POST /api/calendar/edit': { run: (a) => editEntry(s, a) },
     'GET /api/covers': { run: () => covers() },
-    'POST /api/batch': { owner: true, run: (a) => batch(s, a.days) },
-    'POST /api/calendar/move': { owner: true, run: (a) => moveEntry(s, a.id, String(a.date ?? '')) },
-    'POST /api/calendar/images': { owner: true, run: (a) => { const r = s.get("select * from content_calendar where id=? and status='PLANNED'", a.id); if (!r) throw new Bad(409, 'This piece is already being made'); const own = resolveImages(s, a.images, r.format).map((x) => ({ id: x.asset, use: x.use, note: x.note })); s.run('update content_calendar set raw=? where id=?', { ...JSON.parse(r.raw), Images: own }, a.id); return { images: own.length } } },
-    'POST /api/radar/run': { owner: true, run: () => enqueue(s, 'radar', { asked: new Date().toISOString().slice(0, 13) }) },
-    'POST /api/products': { owner: true, run: (a) => { if (!['not described', 'planned', 'prototype', 'available'].includes(a.state)) throw new Bad(400, 'invalid state'); if (a.url && !/^https:\/\//.test(a.url)) throw new Bad(400, 'The link must start with https'); const list = (v: unknown) => (Array.isArray(v) ? v : []).map((x) => String(x).slice(0, 300)).slice(0, 20); return { changed: s.run('update commercial_products set state=?,claims=?,never=?,url=?,updated_at=? where id=?', a.state, list(a.claims), list(a.never), a.url || null, new Date().toISOString(), a.id) } } },
-    // Owner-only actions. The service token that n8n holds is refused here.
-    'POST /api/approvals': { owner: true, run: (a) => { const h = approve(s, a.publications, 'owner'); if (a.batch !== h) throw new Bad(409, 'The batch changed since you saw it'); return { batch: h } } },
-    'POST /api/images': { owner: true, run: (a) => (/\.(mp4|mov|m4v)$/i.test(String(a.name)) ? uploadClip : uploadImage)(s, o.data ?? 'data', a.name, a.base64) },
-    'POST /api/pieces/change': { owner: true, run: (a) => askChange(s, a.campaign, a.note, a.images) },
-    'POST /api/assets/approve': { owner: true, run: (a) => ({ changed: s.run("update asset_versions set approval_status=? where id=? and quality_status='passed'", a.approve === false ? 'rejected' : 'approved', a.id) }) },
-    'POST /api/skills/state': { owner: true, run: (a) => { setState(s, a.id, a.state, { ...a.evidence, approvedBy: 'owner' }); return { ok: true } } },
-    'POST /api/jobs/supply': { owner: true, run: (a) => supplyImage(s, a.id, a.base64, o.data ?? 'data') },
-    'POST /api/jobs/retry': { owner: true, run: (a) => ({ changed: requeue(s, a.id) }) },
-    'POST /api/providers/verify': { owner: true, run: (a) => { verify(s, a.provider, String(a.evidence ?? 'owner confirmed sign-in')); resume(s, a.provider); return { ok: true } } },
+    'POST /api/batch': { run: (a) => batch(s, a.days) },
+    'POST /api/calendar/move': { run: (a) => moveEntry(s, a.id, String(a.date ?? '')) },
+    'POST /api/calendar/images': { run: (a) => { const r = s.get("select * from content_calendar where id=? and status='PLANNED'", a.id); if (!r) throw new Bad(409, 'This piece is already being made'); const own = resolveImages(s, a.images, r.format).map((x) => ({ id: x.asset, use: x.use, note: x.note })); s.run('update content_calendar set raw=? where id=?', { ...JSON.parse(r.raw), Images: own }, a.id); return { images: own.length } } },
+    'POST /api/radar/run': { run: () => enqueue(s, 'radar', { asked: new Date().toISOString().slice(0, 13) }) },
+    'POST /api/products': { run: (a) => { if (!['not described', 'planned', 'prototype', 'available'].includes(a.state)) throw new Bad(400, 'invalid state'); if (a.url && !/^https:\/\//.test(a.url)) throw new Bad(400, 'The link must start with https'); const list = (v: unknown) => (Array.isArray(v) ? v : []).map((x) => String(x).slice(0, 300)).slice(0, 20); return { changed: s.run('update commercial_products set state=?,claims=?,never=?,url=?,updated_at=? where id=?', a.state, list(a.claims), list(a.never), a.url || null, new Date().toISOString(), a.id) } } },
+    'POST /api/approvals': { run: (a) => { const h = approve(s, a.publications, 'owner'); if (a.batch !== h) throw new Bad(409, 'The batch changed since you saw it'); return { batch: h } } },
+    'POST /api/images': { run: (a) => (/\.(mp4|mov|m4v)$/i.test(String(a.name)) ? uploadClip : uploadImage)(s, o.data ?? 'data', a.name, a.base64) },
+    'POST /api/pieces/change': { run: (a) => askChange(s, a.campaign, a.note, a.images) },
+    'POST /api/assets/approve': { run: (a) => ({ changed: s.run("update asset_versions set approval_status=? where id=? and quality_status='passed'", a.approve === false ? 'rejected' : 'approved', a.id) }) },
+    'POST /api/skills/state': { run: (a) => { setState(s, a.id, a.state, { ...a.evidence, approvedBy: 'owner' }); return { ok: true } } },
+    'POST /api/jobs/supply': { run: (a) => supplyImage(s, a.id, a.base64, o.data ?? 'data') },
+    'POST /api/jobs/retry': { run: (a) => ({ changed: requeue(s, a.id) }) },
+    'POST /api/providers/verify': { run: (a) => { verify(s, a.provider, String(a.evidence ?? 'owner confirmed sign-in')); resume(s, a.provider); return { ok: true } } },
   }
   const send = (r: ServerResponse, code: number, v: unknown) => r.writeHead(code, { 'content-type': 'application/json' }).end(JSON.stringify(v ?? null))
-  const file = (r: ServerResponse, f: string) => { r.writeHead(200, { 'content-type': ({ '.mp4': 'video/mp4', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.html': 'text/plain' } as Row)[extname(f)] ?? 'application/octet-stream', 'content-length': statSync(f).size }); createReadStream(f).pipe(r) }
+  const file = (r: ServerResponse, f: string) => { r.writeHead(200, { 'content-type': ({ '.mp4': 'video/mp4', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.html': 'text/plain' } as Row)[extname(f)] ?? 'application/octet-stream', 'content-length': statSync(f).size }); if (r.req.method === 'HEAD') r.end(); else createReadStream(f).pipe(r) }
   return createServer(async (q, r) => {
     for (const [k, v] of Object.entries({ 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-frame-options': 'SAMEORIGIN', 'cache-control': 'no-store', 'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; frame-ancestors 'self'" })) r.setHeader(k, v)
     try {
@@ -122,12 +124,15 @@ export function gateway(s: Store, o: Opt) {
       // The opening film of the page. Phones ask for it in parts.
       if (q.method === 'GET' && /^\/hero\.(mp4|jpg)$/.test(u.pathname)) { const f = join(o.web, u.pathname.slice(1)); if (!existsSync(f)) throw new Bad(404, 'No opening film'); const n = statSync(f).size, m = /^bytes=(\d+)-(\d*)$/.exec(String(q.headers.range ?? '')), a = m ? +m[1] : 0, z = m && m[2] ? Math.min(+m[2], n - 1) : n - 1; if (a > z) { r.writeHead(416, { 'content-range': `bytes */${n}` }).end(); return }; r.setHeader('cache-control', 'private, max-age=86400'); r.writeHead(m ? 206 : 200, { 'content-type': f.endsWith('jpg') ? 'image/jpeg' : 'video/mp4', 'accept-ranges': 'bytes', 'content-length': z - a + 1, ...(m ? { 'content-range': `bytes ${a}-${z}/${n}` } : {}) }); createReadStream(f, { start: a, end: z }).pipe(r); return }
       if (q.method === 'GET' && (u.pathname === '/' || u.pathname === '/style-studio')) { const f = join(o.web, u.pathname === '/' ? 'index.html' : 'style-studio.html'); if (!existsSync(f)) throw new Bad(404, 'The existing F1 to F23 studio is added here once the repository is connected'); r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(readFileSync(f)); return }
-      const sg = u.pathname.match(/^\/signed\/([0-9a-f]{64})\/(\d{10})\/([0-9a-f]{64})$/)
-      if (sg) { const a = o.mediaSecret && checkSigned(o.mediaSecret, sg[1], sg[2], sg[3]) ? s.get('select location from asset_versions where checksum=?', sg[1]) : null; if (!a || !existsSync(a.location)) throw new Bad(404, 'not found'); return file(r, a.location) }
+      // The only media the internet can reach. Any wrong link looks the same as one that never existed.
+      const sg = ['GET', 'HEAD'].includes(q.method!) && u.pathname.match(/^\/signed\/([0-9a-f]{64})\/(\d{10})\/([0-9a-f]{64})$/)
+      if (sg) { const a = o.mediaSecret && checkSigned(o.mediaSecret, sg[1], sg[2], sg[3]) && isPublic(s, u.pathname) ? s.get('select location from asset_versions where checksum=?', sg[1]) : null; if (!a || !existsSync(a.location)) throw new Bad(404, 'not found'); return file(r, a.location) }
       const t = (q.headers.authorization ?? '').replace(/^Bearer /, ''), owner = same(t, o.owner)
       // Only wrong tokens are slowed down. Behind a proxy everyone shares one address, so a stranger must not be able to lock the owner out.
-      if (!owner && !same(t, o.service)) { const f = fails.get(ip); if (f && f.n >= 10 && Date.now() - f.t < 60_000) throw new Bad(429, 'too many attempts'); fails.set(ip, { n: f && Date.now() - f.t < 60_000 ? f.n + 1 : 1, t: Date.now() }); throw new Bad(401, 'sign in') }
+      const n8n = same(t, o.service), claude = same(t, o.assistant ?? '')
+      if (!owner && !n8n && !claude) { const f = fails.get(ip); if (f && f.n >= 10 && Date.now() - f.t < 60_000) throw new Bad(429, 'too many attempts'); fails.set(ip, { n: f && Date.now() - f.t < 60_000 ? f.n + 1 : 1, t: Date.now() }); throw new Bad(401, 'sign in') }
       if (u.pathname === '/mcp') {
+        if (!owner && !claude) throw new Bad(403, 'this key cannot use the Claude tools')
         if (q.method !== 'POST') throw new Bad(405, 'use POST')
         const m = await body(q), reply = (result: unknown) => send(r, 200, { jsonrpc: '2.0', id: m.id, result }), fail = (code: number, message: string) => send(r, 200, { jsonrpc: '2.0', id: m.id ?? null, error: { code, message } })
         if (m.id === undefined) { r.writeHead(202).end(); return }
@@ -138,10 +143,11 @@ export function gateway(s: Store, o: Opt) {
         const x = Object.hasOwn(TOOLS, m.params?.name) ? TOOLS[m.params.name] : null; if (!x) return fail(-32602, 'unknown tool')
         try { check(x.input, m.params.arguments ?? {}); return reply({ content: [{ type: 'text', text: JSON.stringify(x.run(s, m.params.arguments ?? {})) }] }) } catch (e: any) { return reply({ isError: true, content: [{ type: 'text', text: e.message }] }) }
       }
+      const key = `${q.method} ${u.pathname}`
+      if (!owner && !(n8n && SERVICE_CALLS.has(key))) throw new Bad(403, 'only the owner can do this')
       const media = u.pathname.match(/^\/media\/([0-9a-f]{64})$/)
       if (media) { const a = s.get('select location from asset_versions where checksum=?', media[1]); if (!a || !existsSync(a.location)) throw new Bad(404, 'not found'); return file(r, a.location) }
-      const h = routes[`${q.method} ${u.pathname}`]; if (!h) throw new Bad(404, 'not found')
-      if (h.owner && !owner) throw new Bad(403, 'only the owner can do this')
+      const h = routes[key]; if (!h) throw new Bad(404, 'not found')
       return send(r, 200, await h.run(q.method === 'POST' ? await body(q) : {}, u))
     } catch (e: any) { if (!r.headersSent) send(r, e.code && Number.isInteger(e.code) ? e.code : 422, { error: String(e.message).slice(0, 500) }) }
   })
@@ -153,5 +159,5 @@ if (import.meta.main) {
   // The saved skills are only the fallback when the original files are not in this copy.
   const saved = join(import.meta.dirname, '../skills'); if (!s.get('select id from skills limit 1') && existsSync(saved)) console.log('skills restored:', restoreSkills(s, saved))
   await seedBrand(s, join(e.TRI_DATA ?? 'data', 'media')).catch((x) => console.error('brand pictures were not read: ' + x.message))
-  gateway(s, { service: e.TRI_SERVICE_TOKEN ?? '', owner: e.TRI_OWNER_TOKEN ?? '', ghl: e.GHL_TOKEN && e.GHL_LOCATION_ID ? [e.GHL_TOKEN, e.GHL_LOCATION_ID] : null, web: join(import.meta.dirname, '../web'), drop: e.TRI_LIBRARY, mediaSecret: e.TRI_MEDIA_SECRET, data: e.TRI_DATA ?? 'data' }).listen(Number(e.PORT ?? 8787), e.HOST ?? '127.0.0.1', () => console.log('gateway ready'))
+  gateway(s, { service: e.TRI_SERVICE_TOKEN ?? '', owner: e.TRI_OWNER_TOKEN ?? '', assistant: e.TRI_ASSISTANT_TOKEN || undefined, ghl: e.GHL_TOKEN && e.GHL_LOCATION_ID ? [e.GHL_TOKEN, e.GHL_LOCATION_ID] : null, web: join(import.meta.dirname, '../web'), drop: e.TRI_LIBRARY, mediaSecret: e.TRI_MEDIA_SECRET, data: e.TRI_DATA ?? 'data' }).listen(Number(e.PORT ?? 8787), e.HOST ?? '127.0.0.1', () => console.log('gateway ready'))
 }
