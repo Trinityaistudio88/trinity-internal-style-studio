@@ -97,9 +97,9 @@ export async function schedule(s: Store, ghl: Ghl, campaign: string, pubs: Pub[]
   return out
 }
 // "Published" is written only when the platform result says so.
-export async function verifyPublished(s: Store, ghl: Ghl) {
+export async function verifyPublished(s: Store, ghl: Ghl, due = false) {
   const out: Row[] = [], failed: Row[] = []
-  for (const p of s.all("select * from publication_jobs where status='SCHEDULED' and provider_post_id is not null")) {
+  for (const p of s.all(`select * from publication_jobs where status='SCHEDULED' and provider_post_id is not null${due ? " and datetime(publish_at) between datetime('now','-7 days') and datetime('now')" : ''}`)) {
     let r: Row
     // One post that cannot be read must not hide what happened to the others. Its status stays as it was.
     try { r = await ghl.get(p.provider_post_id) } catch (e: any) { failed.push({ id: p.id, platform: p.platform, status: p.status, error: `Could not check this post: ${e.message}` }); continue }
@@ -141,15 +141,21 @@ export async function syncAccounts(s: Store, ghl: Ghl) {
 }
 // Sends every approved batch that has not gone out. Safe to run on a timer.
 export const publishingStopped = (s: Store) => JSON.parse(s.get("select value from studio_settings where id='control'")?.value ?? '{}').publishing === 'stopped'
-export async function runApproved(s: Store, ghl: Ghl) {
+// The same problem is reported once in six hours, not at every try.
+export function publishAlertOnce(s: Store, error: string) { if (!s.get("select id from system_events where kind='publish_alert' and json_extract(detail,'$.error')=? and created_at>?", error, new Date(Date.now() - 6 * 36e5).toISOString())) s.event('publish_alert', { error }) }
+export async function runApproved(s: Store, ghl: Ghl, wait = 0) {
   const out: Row[] = []; if (publishingStopped(s)) return out
+  let up = false
   for (const b of s.all("select a.*, j.campaign_id c from owner_approvals a join production_jobs j on j.type='prepare' and json_extract(j.output,'$.batch')=a.batch_hash where a.decision='approved'")) {
     if (publishingStopped(s)) break
     // A piece that was changed after this approval was prepared must be approved again.
     if (currentBatch(s, b.c)?.batch !== b.batch_hash) continue
     const pubs = JSON.parse(b.publications) as Pub[]; if (s.get("select count(*) n from publication_jobs where batch_hash=? and status<>'FAILED'", b.batch_hash)!.n >= pubs.length) continue
     // Three failed sends for one batch is the limit. After that the owner looks at it.
-    if (s.get("select count(*) n from system_events where kind='publish_retry' and json_extract(detail,'$.batch')=?", b.batch_hash)!.n >= 3) continue
+    const tries = s.get("select count(*) n,max(created_at) last from system_events where kind='publish_retry' and json_extract(detail,'$.batch')=?", b.batch_hash)!
+    if (tries.n >= 3 || (tries.n && Date.now() - Date.parse(tries.last) < wait)) continue
+    // GoHighLevel being away is not a failed try of this batch. Everything approved waits for it to come back.
+    if (!up) { try { await ghl.accounts(); up = true } catch (e: any) { publishAlertOnce(s, e.message); out.push({ error: e.message }); break } }
     try { const r = await schedule(s, ghl, b.c, pubs); if (r.some((x) => x.status === 'FAILED')) s.event('publish_retry', { batch: b.batch_hash }); out.push(...r) } catch (e: any) { s.event('publish_retry', { batch: b.batch_hash }); s.event('publish_alert', { batch: b.batch_hash, error: e.message }); out.push({ batch: b.batch_hash, error: e.message }) }
   }
   return out

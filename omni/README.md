@@ -24,7 +24,7 @@ Pictures and clips are uploaded from the page and get one of three roles: shown 
 
 ## Series, plan and autopilot
 
-`src/brain.ts` holds the originality check, the ranking, the batches, the radar and the emergency stop. `library/program/plan-90.txt` is the written 90-day plan. Autopilot plans and makes, never posts: every batch still needs the owner's yes. After pulling, run `deploy/supabase/0002_brain.sql` once if the Supabase copy is used.
+`src/brain.ts` holds the originality check, the ranking, the batches, the radar and the emergency stop. `library/program/plan-90.txt` is the written 90-day plan. Autopilot plans and makes, never posts: every batch still needs the owner's yes. Once approved, the gateway sends it by itself (`src/sender.ts`, every 2 minutes) and checks later what went live. n8n is not needed for that. The emergency stop also stops the sending. After pulling, run `deploy/supabase/0002_brain.sql` once if the Supabase copy is used.
 
 ## The page
 

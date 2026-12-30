@@ -14,6 +14,7 @@ import { csv, importCalendar } from './calendar.ts'
 import { approve, batchHash, checkSigned, LiveGhl, runApproved, publishingStopped, schedule, syncAccounts, verifyPublished, type Pub } from './publishing.ts'
 import { certify } from './sentinel.ts'
 import { seedBrand } from './brand.ts'
+import { startSender } from './sender.ts'
 import { autopilotView, batch, emergencyStop, loadProgram, moveEntry, originality, seedBrain, series, setControl, editEntry } from './brain.ts'
 import { COVERS } from './covers.ts'
 import { TIMEZONE } from './policy.ts'
@@ -153,5 +154,6 @@ if (import.meta.main) {
   // The saved skills are only the fallback when the original files are not in this copy.
   const saved = join(import.meta.dirname, '../skills'); if (!s.get('select id from skills limit 1') && existsSync(saved)) console.log('skills restored:', restoreSkills(s, saved))
   await seedBrand(s, join(e.TRI_DATA ?? 'data', 'media')).catch((x) => console.error('brand pictures were not read: ' + x.message))
-  gateway(s, { service: e.TRI_SERVICE_TOKEN ?? '', owner: e.TRI_OWNER_TOKEN ?? '', ghl: e.GHL_TOKEN && e.GHL_LOCATION_ID ? [e.GHL_TOKEN, e.GHL_LOCATION_ID] : null, web: join(import.meta.dirname, '../web'), drop: e.TRI_LIBRARY, mediaSecret: e.TRI_MEDIA_SECRET, data: e.TRI_DATA ?? 'data' }).listen(Number(e.PORT ?? 8787), e.HOST ?? '127.0.0.1', () => console.log('gateway ready'))
+  const ghl: Opt['ghl'] = e.GHL_TOKEN && e.GHL_LOCATION_ID ? [e.GHL_TOKEN, e.GHL_LOCATION_ID] : null
+  gateway(s, { service: e.TRI_SERVICE_TOKEN ?? '', owner: e.TRI_OWNER_TOKEN ?? '', ghl, web: join(import.meta.dirname, '../web'), drop: e.TRI_LIBRARY, mediaSecret: e.TRI_MEDIA_SECRET, data: e.TRI_DATA ?? 'data' }).listen(Number(e.PORT ?? 8787), e.HOST ?? '127.0.0.1', () => { console.log('gateway ready'); if (ghl) startSender(s, new LiveGhl(...ghl)); console.log(ghl ? 'approved posts are sent automatically' : 'GoHighLevel is not connected, so nothing is sent') })
 }
