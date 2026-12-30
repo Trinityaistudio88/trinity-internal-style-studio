@@ -107,6 +107,12 @@ def form(kind, m, frames, wet, lift=0):
 
 def area(at, look, size, power, color, name='light'):
     d = bpy.data.lights.new(name, 'AREA'); d.energy, d.color, d.size = power, color, size; o = bpy.data.objects.new(name, d); bpy.context.collection.objects.link(o); o.location = at; o.rotation_euler = (Vector(look) - Vector(at)).to_track_quat('-Z', 'Y').to_euler(); return o
+def cores():
+    """The processor share this container may really use. More threads than that only wait for each other."""
+    n = len(os.sched_getaffinity(0))
+    try: q, t = open('/sys/fs/cgroup/cpu.max').read().split(); n = n if q == 'max' else min(n, max(1, round(int(q) / int(t))))
+    except (OSError, ValueError): pass
+    return n
 def build(s):
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; F = int(s['frames']); sc.frame_start, sc.frame_end = 1, F
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (0.004, 0.003, 0.0025, 1)
@@ -145,6 +151,7 @@ def build(s):
         for x in subj: x.parent = e; x.matrix_parent_inverse = Matrix.Translation(-look)
         e.keyframe_insert('rotation_euler', frame=1); e.rotation_euler = (0, 0, math.radians(float(s['turn']))); e.keyframe_insert('rotation_euler', frame=F)
     r = sc.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y, r.resolution_percentage = int(s.get('w', 720)), int(s.get('h', 1280)), 100; r.fps = 24; r.use_motion_blur = bool(s.get('blur', True)); r.motion_blur_shutter = 0.5
+    r.threads_mode = 'FIXED'; r.threads = cores()
     y = sc.cycles; y.samples = int(s.get('samples', 48)); y.use_denoising = True; y.use_adaptive_sampling = True; y.adaptive_threshold = 0.03; y.max_bounces = 10; y.transmission_bounces = 8; y.transparent_max_bounces = 8; y.caustics_reflective = False; y.caustics_refractive = False; y.sample_clamp_indirect = 4; r.use_persistent_data = True
     sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = float(s.get('exposure', 0)); r.image_settings.file_format = 'PNG'
     return sc

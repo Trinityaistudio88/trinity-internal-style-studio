@@ -26,10 +26,10 @@ export function filmProblems(scenes: Row[]): string[] {
   return p
 }
 const linear = (h: string) => [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return +(c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4).toFixed(4) })
-// The camera's own settings for a shot. Only listed choices reach the renderer.
+// The camera's own settings for a shot. Slow moves need ten pictures a second, the lab fills in the rest. Only listed choices reach the renderer.
 export function shotSpec(f: Row, seconds: number) {
   const pick = Object.fromEntries(Object.keys(FILM).map((k) => [k, f[k]])), macro = f.frame === 'macro'
-  return { ...pick, ...(f.color ? { color: linear(f.color) } : {}), frames: Math.min(240, Math.ceil(seconds * 20)), step: 1, w: 576, h: 1024, samples: 18, height: macro ? 2 : f.form === 'bracelet' || f.form === 'morph' ? 0.6 : 1.5, angle: f.move === 'orbit' ? -45 : macro ? -28 : -14, ...(macro ? { lens: 85, fstop: 2 } : {}), wet: f.wet ? (macro ? 240 : 140) : 0, bubbles: f.bubbles ? 16 : 0, turn: f.turn ? 38 : 0, lift: f.form === 'bracelet' && f.set === 'halo' ? 0.75 : 0, sweep: f.move === 'still' || f.move === 'push' ? 1 : 0 }
+  return { ...pick, ...(f.color ? { color: linear(f.color) } : {}), frames: Math.min(240, Math.ceil(seconds * (f.form === 'morph' ? 15 : 10))), step: 1, w: 504, h: 896, samples: 12, height: macro ? 2 : f.form === 'bracelet' || f.form === 'morph' ? 0.6 : 1.5, angle: f.move === 'orbit' ? -45 : macro ? -28 : -14, ...(macro ? { lens: 85, fstop: 2 } : {}), wet: f.wet ? (macro ? 240 : 140) : 0, bubbles: f.bubbles ? 16 : 0, turn: f.turn ? 38 : 0, lift: f.form === 'bracelet' && f.set === 'halo' ? 0.75 : 0, sweep: f.move === 'still' || f.move === 'push' ? 1 : 0 }
 }
 const run = (cmd: string, args: string[], beat: () => void) => new Promise<void>((ok, no) => { let tail = ''; const c = spawn(cmd, args, { env: { PATH: process.env.PATH, HOME: process.env.HOME ?? '/tmp', LANG: 'C.UTF-8' } }); const see = (b: Buffer) => { tail = (tail + b).slice(-1500); beat() }; c.stdout.on('data', see); c.stderr.on('data', see); c.on('error', no); c.on('close', (n) => n ? no(new Error('Filming failed: ' + tail.trim().split('\n').slice(-3).join(' '))) : ok()) })
 // The lab: smooth motion, bloom around bright edges, a warm grade, then full size.
