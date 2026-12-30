@@ -10,13 +10,14 @@ export type Target = { url: string; key: string; owner: string }
 const convert = (r: Row, k: Record<string, string>) => Object.fromEntries(Object.entries(r).map(([c, v]) => [c, v == null ? null : k[c] === 'bool' ? !!v : k[c] === 'json' && typeof v === 'string' ? JSON.parse(v) : v]))
 export async function mirror(s: Store, t: Target, seen = new Map<string, string>(), http: typeof fetch = fetch) {
   if (!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(t.url)) throw new Error('SUPABASE_URL must look like https://<project>.supabase.co')
+  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(t.owner)) throw new Error('SUPABASE_OWNER_ID must be the user id from Authentication, Users')
   const sent: Record<string, number> = {}
   for (const name of ORDER) {
     const kinds = COLUMNS[name], rows = s.all(`select * from ${name}`).map((r) => ({ ...convert(r, kinds), owner_id: t.owner }) as Row)
     const fresh = rows.filter((r) => { const h = createHash('sha256').update(JSON.stringify(r)).digest('hex'), k = `${name}:${r.id}`; if (seen.get(k) === h) return false; seen.set(k + '?', h); return true })
     for (let i = 0; i < fresh.length; i += 200) {
       const part = fresh.slice(i, i + 200)
-      const r = await http(`${t.url}/rest/v1/${name}?on_conflict=id`, { method: 'POST', headers: { apikey: t.key, authorization: `Bearer ${t.key}`, 'content-type': 'application/json', 'content-profile': 'trinity_omni', prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(part), signal: AbortSignal.timeout(30_000) })
+      const r = await http(`${t.url}/rest/v1/${name}?on_conflict=owner_id,id`, { method: 'POST', headers: { apikey: t.key, authorization: `Bearer ${t.key}`, 'content-type': 'application/json', 'content-profile': 'trinity_omni', prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(part), signal: AbortSignal.timeout(30_000) })
       if (!r.ok) throw new Error(`Supabase refused ${name}: ${r.status} ${(await r.text()).slice(0, 200)}`)
       for (const x of part) seen.set(`${name}:${x.id}`, seen.get(`${name}:${x.id}?`)!)
     }

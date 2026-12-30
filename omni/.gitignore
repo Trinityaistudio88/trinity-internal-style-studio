@@ -1,7 +1,10 @@
 node_modules
 data
 .env
+.env.*
 *.db*
+*.pem
+*.key
 out
 __pycache__
 workers/remotion/public/raw-*.wav

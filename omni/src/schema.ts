@@ -54,26 +54,39 @@ const TY = {
 export const COLUMNS: Record<string, Record<string, string>> = Object.fromEntries(TABLES.map((n) => [n, Object.fromEntries(T[n].cols.map((c) => c.match(/^(\w+) (\w+)/)!.slice(1, 3)))]))
 // Parents before children, so foreign keys always resolve.
 export const ORDER: string[] = (() => { const o: string[] = [], seen = new Set<string>(), visit = (n: string) => { if (seen.has(n)) return; seen.add(n); for (const c of T[n].cols) { const r = c.match(/>(\w+)/); if (r && r[1] !== n) visit(r[1]) } o.push(n) }; TABLES.forEach(visit); return o })()
-export function ddl(d: 'sqlite' | 'pg'): string {
-  const p = d === 'pg' ? 'trinity_omni.' : ''
-  const out: string[] = d === 'pg' ? ['create schema if not exists trinity_omni;'] : []
-  for (const n of ORDER) {
-    const t = T[n]
-    const cols = t.cols.map((c) => {
-      const m = c.match(/^(\w+) (\w+)(!)?( pk)?(?: >(\w+))?$/)
-      if (!m) throw new Error('bad column ' + c)
-      return `  ${m[1]} ${TY[d][m[2]]}${m[4] ? ' primary key' : ''}${m[3] ? ' not null' : ''}${m[5] ? ` references ${p}${m[5]}(id)` : ''}`
-    })
-    if (d === 'pg') cols.push('  owner_id uuid not null default auth.uid()')
-    for (const u of t.unique ?? []) cols.push(`  unique (${d === 'pg' ? 'owner_id,' : ''}${u})`)
-    out.push(`create table if not exists ${p}${n} (\n${cols.join(',\n')}\n);`)
-    for (const i of t.index ?? []) out.push(`create index if not exists ${n}_${i.replace(/,/g, '_')}_idx on ${p}${n} (${i});`)
-    if (d === 'pg') out.push(`alter table ${p}${n} enable row level security;`, `create policy ${n}_owner on ${p}${n} for all to authenticated using (owner_id = (select auth.uid())) with check (owner_id = (select auth.uid()));`)
-  }
-  if (d === 'pg') out.push('grant usage on schema trinity_omni to authenticated, service_role;', 'grant select, insert, update, delete on all tables in schema trinity_omni to authenticated, service_role;')
-  return out.join('\n') + '\n'
+// Ids repeat between installs (skills, series, settings), so in Supabase an id belongs to its owner: every key and every link includes owner_id.
+const BRAIN = ['studio_settings', 'content_series', 'content_concepts', 'innovation_items', 'commercial_products']
+const column = (n: string, c: string) => { const m = c.match(/^(\w+) (\w+)(!)?( pk)?(?: >(\w+))?$/); if (!m) throw new Error(`bad column ${n}.${c}`); return { name: m[1], type: m[2], required: !!m[3], key: !!m[4], to: m[5] as string | undefined } }
+const links = (n: string) => T[n].cols.map((c) => column(n, c)).filter((c) => c.to)
+const link = (n: string, c: { name: string; to?: string }) => `constraint ${n}_${c.name}_fkey foreign key (owner_id, ${c.name}) references trinity_omni.${c.to} (owner_id, id)`
+function table(d: 'sqlite' | 'pg', n: string): string[] {
+  const pg = d === 'pg', p = pg ? 'trinity_omni.' : '', t = T[n], out: string[] = []
+  const cols = t.cols.map((x) => { const c = column(n, x); return `  ${c.name} ${TY[d][c.type]}${c.key ? (pg ? ' not null' : ' primary key') : ''}${c.required ? ' not null' : ''}${c.to && !pg ? ` references ${c.to}(id)` : ''}` })
+  if (pg) cols.push('  owner_id uuid not null default auth.uid()', `  constraint ${n}_pkey primary key (owner_id, id)`, ...links(n).map((c) => '  ' + link(n, c)))
+  for (const u of t.unique ?? []) cols.push(`  unique (${pg ? 'owner_id,' : ''}${u})`)
+  out.push(`create table if not exists ${p}${n} (\n${cols.join(',\n')}\n);`)
+  for (const i of t.index ?? []) out.push(`create index if not exists ${n}_${i.replace(/,/g, '_')}_idx on ${p}${n} (${i});`)
+  if (pg) out.push(`alter table ${p}${n} enable row level security;`, `drop policy if exists ${n}_owner on ${p}${n};`, `create policy ${n}_owner on ${p}${n} for all to authenticated using (owner_id = (select auth.uid())) with check (owner_id = (select auth.uid()));`)
+  return out
 }
+const GRANT = 'grant usage on schema trinity_omni to authenticated, service_role;\ngrant select, insert, update, delete on all tables in schema trinity_omni to authenticated, service_role;'
+export function ddl(d: 'sqlite' | 'pg', names = ORDER): string {
+  return [...(d === 'pg' ? ['create schema if not exists trinity_omni;'] : []), ...names.flatMap((n) => table(d, n)), ...(d === 'pg' ? [GRANT] : [])].join('\n') + '\n'
+}
+// Databases made before owner_id was part of the key. Does nothing where the key is already right.
+function ownerKeys(): string {
+  const drop = ORDER.flatMap((n) => links(n).map((c) => `  alter table trinity_omni.${n} drop constraint if exists ${n}_${c.name}_fkey;`))
+  const key = ORDER.map((n) => `  alter table trinity_omni.${n} drop constraint if exists ${n}_pkey, add constraint ${n}_pkey primary key (owner_id, id);`)
+  const add = ORDER.flatMap((n) => links(n).map((c) => `  alter table trinity_omni.${n} add ${link(n, c)};`))
+  return `do $$\nbegin\n  if not exists (\n    select 1 from pg_constraint c join pg_namespace s on s.oid = c.connamespace\n    where s.nspname = 'trinity_omni' and c.contype = 'p' and array_length(c.conkey, 1) = 1\n  ) then\n    return;\n  end if;\n${[...drop, ...key, ...add].join('\n')}\nend $$;\n`
+}
+const HEAD = '-- Generated by src/schema.ts with npm run schema:build. Safe to run again. Touches only the trinity_omni schema.\n'
+export const migrations = (): Record<string, string> => ({
+  '0001_trinity_omni.sql': HEAD + '-- Review before running on a new project. Server writes with the service role must set owner_id.\n' + ddl('pg', ORDER.filter((n) => !BRAIN.includes(n))),
+  '0002_brain.sql': HEAD + '-- Five tables for the series, ideas, radar, products and autopilot settings.\n' + ddl('pg', ORDER.filter((n) => BRAIN.includes(n))),
+  '0003_owner_keys.sql': HEAD + '-- Makes every id belong to its owner, so one studio can never overwrite the rows of another. Existing rows are kept.\n' + ownerKeys(),
+})
 if (import.meta.main) {
   mkdirSync('deploy/supabase', { recursive: true })
-  writeFileSync('deploy/supabase/0001_trinity_omni.sql', '-- Generated by src/schema.ts. Additive only: creates an isolated schema and touches nothing else.\n-- Review before running on a new project. Server writes with the service role must set owner_id.\n' + ddl('pg'))
+  for (const [f, t] of Object.entries(migrations())) writeFileSync('deploy/supabase/' + f, t)
 }
