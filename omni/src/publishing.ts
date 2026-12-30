@@ -57,7 +57,7 @@ export class LiveGhl implements Ghl {
   token: string; location: string; f: typeof fetch
   constructor(token: string, location: string, f: typeof fetch = fetch) { this.token = token; this.location = location; this.f = f }
   async call(method: string, path: string, body?: Row): Promise<Row> {
-    const r = await this.f(`https://services.leadconnectorhq.com/social-media-posting/${encodeURIComponent(this.location)}${path}`, { method, headers: { authorization: `Bearer ${this.token}`, version: 'v4', 'content-type': 'application/json', accept: 'application/json' }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(30_000) })
+    const r = await this.f(`https://services.leadconnectorhq.com/social-media-posting/${encodeURIComponent(this.location)}${path}`, { method, headers: { authorization: `Bearer ${this.token}`, version: '2021-07-28', 'content-type': 'application/json', accept: 'application/json' }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(30_000) })
     const t = await r.text()
     if (!r.ok) throw Object.assign(new Error(`GoHighLevel answered ${r.status}`), { status: r.status, ambiguous: r.status >= 500 })
     return t ? JSON.parse(t) : {}

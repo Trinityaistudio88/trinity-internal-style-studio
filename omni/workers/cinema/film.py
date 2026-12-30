@@ -3,15 +3,20 @@ Usage: python film.py spec.json out_dir            renders the frames of one sho
 The spec names a form, a material, a set, a camera move and a length. Nothing in it can run code."""
 import bpy, json, math, random, sys, os
 from mathutils import Euler, Matrix, Vector
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pills
 
 ORANGE = (1.0, 0.145, 0.0)            # #FF6A00 in linear light
-FORMS = ['bar', 'beads', 'bracelet', 'morph', 'bottle', 'jar', 'tube', 'box', 'drop', 'candle', 'sphere', 'cup']
+FORMS = ['bar', 'beads', 'bracelet', 'morph', 'bottle', 'jar', 'tube', 'box', 'drop', 'candle', 'sphere', 'cup', 'blister', 'capsules', 'pop', 'lather', 'usedbar']
 MATERIALS = ['soap', 'glass', 'matte', 'metal', 'wax', 'ceramic', 'liquid', 'paper']
 SETS = ['stone', 'halo', 'void']
 FRAMES = ['wide', 'close', 'macro']
 MOVES = ['push', 'orbit', 'slide', 'rise', 'pull', 'still']
 
 def mat(kind, color=None):
+    if kind == 'soap': return pills.soap(tuple(color)) if color else pills.soap()
+    if kind == 'water': return pills.water()
+    if kind == 'stone': return pills.stone()
     m = bpy.data.materials.new(kind); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; i = b.inputs
     def put(**k):
         for n, v in k.items():
@@ -66,13 +71,6 @@ def droplets(on, n, m, seed=3, size=(0.018, 0.085)):
         o = ball(r, m, seg=20); o.scale = (1, 1, 0.55); o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = p.normal.to_track_quat('Z', 'Y'); o.location = co + p.normal * r * 0.1; o.parent = on
     ev.to_mesh_clear()
 
-def backdrop(z, power, a):
-    """A warm haze far behind the subject, so black never looks empty."""
-    m = bpy.data.materials.new('haze'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); N = t.nodes.new; co, mp, g, rp, e = N('ShaderNodeTexCoord'), N('ShaderNodeMapping'), N('ShaderNodeTexGradient'), N('ShaderNodeValToRGB'), N('ShaderNodeEmission'); g.gradient_type = 'SPHERICAL'; mp.inputs['Scale'].default_value = (0.16, 0.13, 0.16)
-    rp.color_ramp.elements[0].color = (0, 0, 0, 1); rp.color_ramp.elements[1].color = (0.5, 0.085, 0.006, 1); k = rp.color_ramp.elements.new(0.5); k.color = (0.07, 0.01, 0.001, 1); e.inputs[1].default_value = power
-    for p, q in [(co.outputs['Object'], mp.inputs[0]), (mp.outputs[0], g.inputs[0]), (g.outputs[0], rp.inputs[0]), (rp.outputs[0], e.inputs[0]), (e.outputs[0], N('ShaderNodeOutputMaterial').inputs[0])]: t.links.new(p, q)
-    bpy.ops.mesh.primitive_plane_add(size=40, location=(-11 * math.sin(a), 11 * math.cos(a), z), rotation=(math.pi / 2, 0, a)); finish(bpy.context.object, m)
-
 def form(kind, m, frames, wet, lift=0):
     """Returns the subject objects and the point the camera looks at."""
     water = mat('water') if wet else None; o = []
@@ -105,34 +103,20 @@ def form(kind, m, frames, wet, lift=0):
     if wet: droplets(o[0], wet, water)
     top = max((x.matrix_world @ Vector(c)).z for x in o for c in x.bound_box); return o, Vector((0, 0, top * 0.5))
 
-def area(at, look, size, power, color, name='light'):
-    d = bpy.data.lights.new(name, 'AREA'); d.energy, d.color, d.size = power, color, size; o = bpy.data.objects.new(name, d); bpy.context.collection.objects.link(o); o.location = at; o.rotation_euler = (Vector(look) - Vector(at)).to_track_quat('-Z', 'Y').to_euler(); return o
-def cores():
-    """The processor share this container may really use. More threads than that only wait for each other."""
-    n = len(os.sched_getaffinity(0))
-    try: q, t = open('/sys/fs/cgroup/cpu.max').read().split(); n = n if q == 'max' else min(n, max(1, round(int(q) / int(t))))
-    except (OSError, ValueError): pass
-    return n
 def build(s):
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; F = int(s['frames']); sc.frame_start, sc.frame_end = 1, F
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (0.004, 0.003, 0.0025, 1)
     m = mat(s.get('material', 'soap'), s.get('color')); subj, look = form(s['form'], m, F, int(s.get('wet', 0)), float(s.get('lift', 0))); st = s.get('set', 'stone')
     floor = ''
     if st in ('stone', 'halo'): bpy.ops.mesh.primitive_plane_add(size=60); floor = finish(bpy.context.object, mat('stone')).name
-    if s.get('haze', 1): backdrop(look.z + 0.6, float(s.get('haze', 1)) * 0.22, math.radians(float(s.get('angle', -20))) * 0.8)
     if st == 'halo':
         bpy.ops.mesh.primitive_torus_add(major_radius=2.05, minor_radius=0.03, major_segments=160, location=(0, 1.9, look.z + 0.1), rotation=(math.pi / 2, 0, 0)); finish(bpy.context.object, glow(2.6, (1, 0.15, 0.004)))
     if s.get('bubbles'):
         rnd = random.Random(8); g = mat('glass', (1, 1, 1)); g.node_tree.nodes['Principled BSDF'].inputs['IOR'].default_value = 1.08
         for _ in range(int(s['bubbles'])):
             r = rnd.uniform(.01, .042); x, y, z = rnd.uniform(-2, 2), rnd.uniform(-1.2, .8), look.z + rnd.uniform(-2.2, 1.8); b = ball(r, g, (x, y, z), 24); b.keyframe_insert('location', frame=1); b.location = (x + rnd.uniform(-.2, .2), y, z + rnd.uniform(.5, 1.2)); b.keyframe_insert('location', frame=F)
-    k = float(s.get('light', 1)); area((2.6, 3.6, look.z + 2.2), look, 1.6, 620 * k, (1, 0.42, 0.13), 'rim'); area((-3.4, 1.2, look.z + 1.4), look, 1.1, 240 * k, (1, 0.62, 0.34), 'side'); key = area((-1.6, -3.2, look.z + 3.6), look, 1.8, 130 * k, (1, 0.86, 0.72), 'key')
-    # The warm lights touch only the subject, so the floor never shows their square shapes.
-    only = bpy.data.collections.new('subject'); [only.objects.link(x) for x in bpy.data.objects if x.type == 'MESH' and x.name != floor and not (x.data.materials and x.data.materials[0].name.startswith(('haze', 'glow')))]
-    for l in bpy.data.objects:
-        if l.type == 'LIGHT': l.light_linking.receiver_collection = only
-    area((0.5, 5, 4.5), (0, 0.5, 0), 5, 160 * k, (1, 0.45, 0.16), 'pool').visible_glossy = False
-    if s.get('sweep'): key.data.energy *= 1.6; key.location.x = -5; key.keyframe_insert('location', frame=1); key.location.x = 4; key.keyframe_insert('location', frame=F)
+    pills.studio(look)
+    if s.get('sweep'): w_ = pills.soft((-6, 1.5, look.z + 4), look, 0.8, 6.5, (1, 0.9, 0.78), 30, 0.5); pills.glide(w_, Vector((-6.5, 1, look.z + 3.8)), Vector((5.5, 2, look.z + 4.2)), F)
     cd = bpy.data.cameras.new('cam'); cam = bpy.data.objects.new('cam', cd); bpy.context.collection.objects.link(cam); sc.camera = cam; cd.lens = float(s.get('lens', 70)); aim = bpy.data.objects.new('aim', None); bpy.context.collection.objects.link(aim); aim.location = look + Vector(s.get('aim', (0, 0, 0)))
     c = cam.constraints.new('TRACK_TO'); c.target = aim; c.track_axis, c.up_axis = 'TRACK_NEGATIVE_Z', 'UP_Y'; cd.dof.use_dof = True; cd.dof.focus_object = aim; cd.dof.aperture_fstop = float(s.get('fstop', 2.8)) / 10
     # Without a set distance the camera stands where the whole subject fits, then steps in for close and macro shots.
@@ -150,18 +134,14 @@ def build(s):
         e = bpy.data.objects.new('turn', None); bpy.context.collection.objects.link(e); e.location = look
         for x in subj: x.parent = e; x.matrix_parent_inverse = Matrix.Translation(-look)
         e.keyframe_insert('rotation_euler', frame=1); e.rotation_euler = (0, 0, math.radians(float(s['turn']))); e.keyframe_insert('rotation_euler', frame=F)
-    r = sc.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y, r.resolution_percentage = int(s.get('w', 720)), int(s.get('h', 1280)), 100; r.fps = 24; r.use_motion_blur = bool(s.get('blur', True)); r.motion_blur_shutter = 0.5
-    r.threads_mode = 'FIXED'; r.threads = cores()
-    y = sc.cycles; y.samples = int(s.get('samples', 48)); y.use_denoising = True; y.use_adaptive_sampling = True; y.adaptive_threshold = 0.03; y.max_bounces = 10; y.transmission_bounces = 8; y.transparent_max_bounces = 8; y.caustics_reflective = False; y.caustics_refractive = False; y.sample_clamp_indirect = 4; r.use_persistent_data = True
-    sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = float(s.get('exposure', 0)); r.image_settings.file_format = 'PNG'
-    return sc
+    return pills.finish(sc, s, F)
 
 if __name__ == '__main__':
     s = json.load(open(sys.argv[1])); out = sys.argv[2]; os.makedirs(out, exist_ok=True)
     for k, ok in [('form', FORMS), ('material', MATERIALS), ('set', SETS), ('move', MOVES), ('frame', FRAMES)]:
         if s.get(k) and s[k] not in ok: sys.exit(f'{k} must be one of: ' + ', '.join(ok))
     if not 1 <= int(s['frames']) <= 240: sys.exit('A shot has 1 to 240 frames')
-    sc = build(s); step = int(s.get('step', 1))
+    sc = pills.build(s) if s['form'] in pills.SHOTS else build(s); step = int(s.get('step', 1))
     for f in (s.get('only') or range(1, int(s['frames']) + 1, step)):
         p = os.path.join(out, f'{f:04d}.png')
         if os.path.exists(p): continue
