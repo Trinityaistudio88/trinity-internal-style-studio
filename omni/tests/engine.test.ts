@@ -73,7 +73,7 @@ test('EFF-C: an incomplete or off-canon brief is stopped before anything is gene
   assert.equal(bad.ok, false); for (const w of ['missing direction', 'scene timing breaks at 6s', 'no authorized image provider', 'image brief lacks subject']) assert.ok(bad.problems.some((p) => p.includes(w)), w)
   const o = optimizePrompt({ palette: 'obsidian, obsidian, gold', subject: 'perfume bottle with logo', lighting: 'orange background' }); assert.equal(o.problems.length, 2); assert.equal(o.prompt.match(/obsidian/g)!.length, 1); assert.ok(o.prompt.startsWith('subject'))
 })
-test('EFF-F: SMART mode refuses more than four generated masters', () => { const s = store(), b = interpret('30 second reel'); assert.throws(() => planAssets(s, b, Array.from({ length: 5 }, (_, i) => ({ key: 'k' + i, description: 'unique scene ' + i, synthetic: true }))), /Derive more scenes/) })
+test('EFF-F: SMART mode refuses more than eight generated masters', () => { const s = store(), b = interpret('30 second reel'); assert.throws(() => planAssets(s, b, Array.from({ length: 9 }, (_, i) => ({ key: 'k' + i, description: 'unique scene ' + i, synthetic: true }))), /Derive more scenes/) })
 test('EFF-B: an approved asset is reused, an unapproved one is not, and a changed master invalidates what came from it', async () => {
   const s = store(), d = dir(), f = await png(join(d, 'a.png'), '#0A0A0A'), a = register(s, { key: 'orb', kind: 'image', provider: 'owner', file: f, width: 1080, height: 1350, prompt: 'black glass sphere on dark marble', rights: 'own' }, d)
   const need = { kind: 'image', description: 'black glass sphere on marble', width: 1080, height: 1350 }; assert.equal(findReusable(s, need), null)

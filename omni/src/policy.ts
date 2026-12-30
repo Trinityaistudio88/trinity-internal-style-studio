@@ -1,6 +1,7 @@
 // Versioned creative canon and operating policy. Source: Master Prompt 05, sections 02, 38 and 39.
 // Change these only through a new version that the owner has approved.
-export const POLICY_VERSION = '1.2.0' // 1.2.0: the 10% orange limit has no exceptions, 30 December 2026.
+export const POLICY_VERSION = '1.3.0' // 1.3.0: ChatGPT pictures by default, plans and pictures judged before use, 30 December 2026.
+// 1.2.0: the 10% orange limit has no exceptions, 30 December 2026.
 // 1.1.0: brand bible v1.0 replaces the first colours and fonts, 29 December 2026
 export const CANON = {
   colors: { black: '#000000', graphite: '#161616', orange: '#FF6A00', white: '#F4F3EF', smoke: '#B3B3B3' },
@@ -9,17 +10,19 @@ export const CANON = {
   styleTemplates: Array.from({ length: 23 }, (_, i) => `F${i + 1}`),
 } as const
 export const GATES = { advance: 95, publish: 99 } as const
+// Plans and pictures aim for the target. After the last try, the best one goes on from the floor up. The finished piece still faces GATES.
+export const QUALITY = { target: 95, floor: 90 } as const
 export const TIMEZONE = 'America/Bogota'
 export const BOGOTA_OFFSET = '-05:00' // Colombia has no daylight saving time
 export const SPEND_AUTHORIZED_USD = 0
-export const RETRY = { initial: 1, corrections: 2, jobAttempts: 3 } as const
+export const RETRY = { initial: 1, corrections: 2, jobAttempts: 3, images: 2, plans: 2 } as const
 export type Mode = 'EFFICIENT' | 'SMART' | 'FLAGSHIP' | 'EXPERIMENTAL'
 export const DEFAULT_MODE: Mode = 'SMART'
 // Modes tune effort. None of them can change spending or publishing rules.
 export const MODES: Record<Mode, { maxSkills: number; maxGenerated: number; candidates: number; needsAuthorization: boolean }> = {
   EFFICIENT: { maxSkills: 3, maxGenerated: 1, candidates: 1, needsAuthorization: false },
-  SMART: { maxSkills: 5, maxGenerated: 4, candidates: 1, needsAuthorization: false },
-  FLAGSHIP: { maxSkills: 8, maxGenerated: 10, candidates: 2, needsAuthorization: false },
+  SMART: { maxSkills: 5, maxGenerated: 8, candidates: 1, needsAuthorization: false },
+  FLAGSHIP: { maxSkills: 8, maxGenerated: 16, candidates: 2, needsAuthorization: false },
   EXPERIMENTAL: { maxSkills: 6, maxGenerated: 6, candidates: 2, needsAuthorization: true },
 }
 // Smallest model that suits the task. Always a named model, and the reviewer is never one that writes or corrects in the same mode.

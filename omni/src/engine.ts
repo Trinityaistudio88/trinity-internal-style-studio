@@ -1,0 +1,83 @@
+// How a piece is planned before anything is made: the idea, the product that must stay the same, and one full specification per scene.
+// The rules come from the owner's product reinvention brief of 30 December 2026. Their full text stays in the private library as ST44.
+import type { Brief, Need } from './director.ts'
+import type { Row } from './db.ts'
+export const LENSES = ['24mm', '35mm', '50mm', '85mm', '100mm macro'] as const
+export const ACTS = ['familiar', 'sensory', 'question', 'reinvention', 'proof', 'desire', 'signature'] as const
+export const MOVES = ['push', 'pull', 'left', 'right', 'rise', 'sink', 'still'] as const
+export const IMAGE_FIELDS = ['subject', 'composition', 'camera', 'lighting', 'materials', 'palette', 'aspect', 'negative'] as const
+export const PRODUCT_FIELDS = ['silhouette', 'proportions', 'materials', 'finish', 'construction', 'marks', 'opening', 'interaction', 'palette', 'views'] as const
+export const INNOVATION_FIELDS = ['question', 'before', 'after', 'purpose', 'demonstration'] as const
+export const SHOT_FIELDS = ['purpose', 'emotion', 'startFrame', 'endFrame', 'camera', 'light', 'subjectMove', 'environment', 'physics', 'transition', 'sound', 'negative', 'keep'] as const
+const S = { type: 'string' }, texts = (k: readonly string[]) => Object.fromEntries(k.map((x) => [x, S]))
+export const SHOT_SCHEMA = { type: 'object', properties: { index: { type: 'integer' }, scene: S, act: { enum: ACTS }, start: S, end: S, lens: { enum: LENSES }, move: { enum: MOVES }, accept: { type: 'array', items: S }, ...texts(SHOT_FIELDS) }, required: ['index', 'scene', 'lens', 'move', 'accept', ...SHOT_FIELDS] }
+export const PRODUCT_SCHEMA = { type: 'object', properties: { master: S, ...texts(PRODUCT_FIELDS) }, required: ['master', ...PRODUCT_FIELDS] }
+export const INNOVATION_SCHEMA = { type: 'object', properties: texts(INNOVATION_FIELDS), required: [...INNOVATION_FIELDS] }
+export const IMAGE_SCHEMA = { type: 'object', additionalProperties: { type: 'object', properties: texts(IMAGE_FIELDS), required: [...IMAGE_FIELDS] } }
+export const isReinvention = (t: string) => /\b(reinvent\w*|redesign\w*|rebrand\w*|re-?imagin\w*)\b/i.test(t)
+// A new product is planned in full wherever pictures can be made. Websites have their own structure.
+export const needsProduct = (b: Brief) => !b.format.startsWith('website') && isReinvention(b.instruction)
+const named = (k: readonly string[]) => k.join(', ')
+export function planRules(b: Brief, pictures: boolean): string {
+  const film = b.format === 'reel', made = needsProduct(b)
+  return [
+    pictures ? `Photographs come first. Ask for generated pictures in assets (synthetic true) and put a full brief for each one in images under the same key, with ${named(IMAGE_FIELDS)}. Each picture must stand alone as a premium advertising photograph: believable materials, a motivated light source, contact shadows, real proportions, one subject and space for the words. Never ask for people, words, logos or a mostly orange picture. A picture that shows something from another one lists it in from, and so does one that shows a supplied product (use its own- key). Plan the fewest pictures that carry the piece and reuse a frame where the next scene continues from it.` : 'No picture provider is connected, so use type, diagrams, motion and the supplied images. Do not ask for generated pictures.',
+    'whyDifferent says in one sentence what nobody else would publish. If another account could post it with its logo swapped, choose another idea.',
+    'Every generated or supplied picture you use must be placed: in the images list of a slide, or as the start and end of a shot.',
+    ...(film ? [`Fill shots with one entry for every scene that shows a picture or film; index is the zero-based scene. Each has ${named(SHOT_FIELDS)}, a lens (24mm places, 35mm environment, 50mm hands and use, 85mm product portrait, 100mm macro texture), one move with a reason, and accept: what must be true for the frame to pass. start and end are the keys of the two pictures. They are two moments of one physical movement that could really happen, with the same product, light and background. Leave end out only when one frame is enough. Do not give start or end to a filmed scene.`, 'The story must be understood with the sound off.'] : ['Every slide has a visual: what the viewer sees and why it earns its place.']),
+    ...(made ? [`This is a product reinvention. Change its form or its use, never only the label. innovation has ${named(INNOVATION_FIELDS)}: the question nobody asked, the ordinary form, the new form, why it is better to use, and how a viewer sees it working. It is a concept: say so in the caption and claim no sales, tests or patents. product is the identity lock: ${named(PRODUCT_FIELDS)}, and master is the key of the one picture that shows the new product complete. Every later picture of the new product has the master in from.`,
+      ...(film ? [`The scenes follow these acts in order, each at least once: ${named(ACTS)}. The familiar product is recognised in one second, the new one appears in the reinvention act and not before, proof shows it in use, desire is the hero composition, and signature is the closing line, made with type.`] : [])] : []),
+  ].join(' ')
+}
+const blank = (x: unknown) => typeof x !== 'string' || !x.trim()
+// Everything a plan must hold before a picture is made. Each problem goes back to the director in these words.
+export function planProblems(b: Brief, c: Row, assets: Need[], pictures: boolean): string[] {
+  const p: string[] = [], site = b.format.startsWith('website'), film = b.format === 'reel', made = assets.filter((a) => a.how !== 'deterministic'), scenes = (c.scenes ?? []) as Row[], shots = (c.shots ?? []) as Row[], keys = new Set(made.map((a) => a.key))
+  if (blank(c.whyDifferent)) p.push('missing whyDifferent')
+  for (const a of made) if (!/^[a-z0-9][\w-]{0,40}$/i.test(a.key) || /^own-/i.test(a.key)) p.push(`${a.key.slice(0, 40)}: use a short picture key of letters, numbers and dashes that does not start with own-`)
+  if (!pictures) return p
+  if (site) { if (!made.length && !b.images?.some((x) => x.use === 'show')) p.push('the page has no picture'); return p }
+  if (film) {
+    for (const [n, x] of shots.entries()) {
+      const at = `shot ${n + 1}`, on = scenes[x.index]
+      if (!on) { p.push(`${at}: there is no scene ${x.index}`); continue }
+      for (const f of SHOT_FIELDS) if (blank(x[f])) p.push(`${at}: missing ${f}`)
+      if (!LENSES.includes(x.lens)) p.push(`${at}: lens must be one of ${LENSES.join(', ')}`)
+      if (!MOVES.includes(x.move)) p.push(`${at}: move must be one of ${MOVES.join(', ')}`)
+      if (!x.accept?.length) p.push(`${at}: missing accept`)
+      for (const f of ['start', 'end']) if (x[f] && !keys.has(x[f])) p.push(`${at}: ${f} names the unknown picture ${x[f]}`)
+      if (x.end && !x.start) p.push(`${at}: an end frame needs a start frame`)
+      if (x.start && on.film) p.push(`${at}: a filmed scene cannot also use generated frames`)
+    }
+    if (new Set(shots.map((x) => x.index)).size !== shots.length) p.push('two shots describe the same scene')
+    const seen = (x: Row, i: number) => !!(x.film || x.images?.length || shots.some((q) => q.index === i && q.start)), shown = scenes.filter(seen).length
+    scenes.forEach((x, i) => { if (seen(x, i) && !shots.some((q) => q.index === i)) p.push(`scene ${i} shows a picture but has no shot`) })
+    if (shown * 2 < scenes.length) p.push(`only ${shown} of ${scenes.length} scenes show a picture, at least half must`)
+  } else if (!made.length && !b.images?.some((x) => x.use === 'show')) p.push('the piece has no picture')
+  // Pictures that start from each other could never be made.
+  const loops = (k: string, path: string[] = []): boolean => path.includes(k) || (made.find((a) => a.key === k)?.from ?? []).some((f) => loops(f, [...path, k]))
+  if (made.some((a) => loops(a.key))) return [...p, 'pictures depend on each other in a circle']
+  const placed = new Set([...((film ? c.scenes : c.copy) ?? []).flatMap((x: Row) => x.images ?? []), ...shots.flatMap((x) => [x.start, x.end])])
+  for (const k of keys) if (!placed.has(k) && !made.some((a) => a.from?.includes(k))) p.push(`${k} is made but never used`)
+  if (needsProduct(b)) {
+    for (const f of INNOVATION_FIELDS) if (blank(c.innovation?.[f])) p.push(`innovation: missing ${f}`)
+    for (const f of PRODUCT_FIELDS) if (blank(c.product?.[f])) p.push(`product: missing ${f}`)
+    const master = c.product?.master; if (!master || !keys.has(master)) p.push('product: master must name the picture that shows the new product')
+    if (film) {
+      const order = [...shots].sort((x, y) => x.index - y.index).map((x) => ACTS.indexOf(x.act)).filter((x) => x >= 0)
+      if (order.some((x, i) => i && x < order[i - 1])) p.push('the acts are out of order')
+      for (const a of ACTS.slice(0, -1)) if (!shots.some((x) => x.act === a)) p.push(`no shot tells the ${a} act`)
+      const uses = (k: string, seen = new Set<string>()): boolean => k === master || (!seen.has(k) && !!seen.add(k) && (made.find((a) => a.key === k)?.from ?? []).some((f) => uses(f, seen)))
+      for (const x of shots.filter((x) => ['reinvention', 'proof', 'desire'].includes(x.act))) for (const f of [x.start, x.end]) if (f && keys.has(f) && !uses(f)) p.push(`${f} shows the new product but does not start from its master picture`)
+      if (shots.some((x) => ['familiar', 'sensory', 'question'].includes(x.act) && [x.start, x.end].includes(master))) p.push('the new product is shown before its reveal')
+    }
+  }
+  return p
+}
+// The shots decide which frames a scene shows and how the camera moves, so the plan and the film cannot disagree.
+export function applyShots(c: Row) {
+  for (const x of (c.shots ?? []) as Row[]) { const s = c.scenes?.[x.index]; if (!s || s.film || !x.start) continue; s.images = [...new Set([x.start, x.end].filter(Boolean))]; s.show = 'full'; s.move = x.move }
+  return c
+}
+// One paste for a video app, made from the approved shot. Used when the owner wants real motion from a paid tool.
+export const motionPrompt = (x: Row, seconds: number) => [`${seconds} seconds, one continuous shot, ${x.lens}, camera move: ${x.move}.`, `Starts on: ${x.startFrame}`, `Ends on: ${x.endFrame}`, `Movement: ${x.subjectMove}. Around it: ${x.environment}. Physics: ${x.physics}.`, `Light: ${x.light}.`, `Must not change: ${x.keep}.`, `Avoid: ${x.negative}, cuts, morphing, new objects, words, logos.`].join('\n')

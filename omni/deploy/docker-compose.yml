@@ -44,7 +44,7 @@ services:
       # The worker writes the signed media links into each batch that waits for approval.
       TRI_PUBLIC_URL: ${TRI_PUBLIC_URL:?set it in .env}
       TRI_MEDIA_SECRET: ${TRI_MEDIA_SECRET:?set it in .env}
-    volumes: ["data:/data", "library:/library", "codex:/home/node/.codex"]
+    volumes: ["data:/data", "library:/library", "codex:/home/node/.codex", "gemini:/home/node/.gemini"]
     shm_size: 1g
     mem_limit: ${WORKER_MEMORY:-4g}
     cpus: ${WORKER_CPUS:-3}
@@ -56,5 +56,5 @@ services:
     command: ["node", "--disable-warning=ExperimentalWarning", "src/supabase.ts"]
     environment: { SUPABASE_URL: "${SUPABASE_URL:-}", SUPABASE_SECRET_KEY: "${SUPABASE_SECRET_KEY:-}", SUPABASE_OWNER_ID: "${SUPABASE_OWNER_ID:-}" }
     mem_limit: 256m
-volumes: { data: {}, library: {}, codex: {} }
+volumes: { data: {}, library: {}, codex: {}, gemini: {} }
 networks: { omni: {} }

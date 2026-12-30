@@ -18,7 +18,7 @@ confirm() { # provider, evidence: marks a sign-in as checked, as the owner
   dc exec -T -e P="$1" -e E="$2" gateway node -e "fetch('http://127.0.0.1:8787/api/providers/verify',{method:'POST',headers:{authorization:'Bearer '+process.env.TRI_OWNER_TOKEN,'content-type':'application/json'},body:JSON.stringify({provider:process.env.P,evidence:process.env.E})}).then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
 }
 
-echo; echo "1 of 3  Claude"
+echo; echo "1 of 4  Claude"
 read -rp "Sign in to Claude now? [y/N] " a
 if [[ $a == [yY]* ]]; then
   echo "Open the link it shows, approve, and paste the code back. Then copy the long token it prints."
@@ -31,14 +31,24 @@ if [[ $a == [yY]* ]]; then
   fi
 fi
 
-echo; echo "2 of 3  ChatGPT, for pictures"
+echo; echo "2 of 4  ChatGPT, for pictures"
 read -rp "Sign in to ChatGPT now? [y/N] " a
 if [[ $a == [yY]* ]]; then
   if dc exec worker codex login --device-auth && dc exec -T worker codex login status; then confirm codex-image "codex login" && echo "ChatGPT is signed in." || echo "Signed in, but the studio did not record it. Run this again."
   else echo "ChatGPT is not signed in yet. Run this again to try once more."; fi
 fi
 
-echo; echo "3 of 3  GoHighLevel, for posting"
+echo; echo "3 of 4  Gemini, the backup for pictures"
+read -rp "Sign in to Gemini now? [y/N] " a
+if [[ $a == [yY]* ]]; then
+  # Extra paid credits stay off, and it may only write in the studio's work folder.
+  dc exec -T worker sh -c 'f=$HOME/.gemini/antigravity-cli/settings.json; mkdir -p "$(dirname "$f")"; [ -f "$f" ] || printf %s "{\"useG1Credits\":false,\"permissions\":{\"allow\":[\"write_file(/data/work)\"]}}" > "$f"'
+  echo "Open the link it shows, sign in with Google, paste the code back, then leave with /quit."
+  if dc exec worker agy && dc exec -T worker agy --print-timeout 2m -p "Reply with the word ready" < /dev/null > /dev/null; then confirm gemini-image "agy sign-in, live reply" && echo "Gemini is signed in." || echo "Signed in, but the studio did not record it. Run this again."
+  else echo "Gemini is not signed in yet. ChatGPT works without it."; fi
+fi
+
+echo; echo "4 of 4  GoHighLevel, for posting"
 g=$(ask "Private integration token (hidden, Enter to skip): ")
 if [ -n "$g" ]; then
   l=$(ask "Location ID: ")

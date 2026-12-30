@@ -1,0 +1,9 @@
+#!/usr/bin/env node
+// Stands in for the ChatGPT command line: draws one picture in the current folder and logs what it was asked.
+const { appendFileSync, readFileSync, readdirSync } = require('node:fs'), sharp = require('sharp')
+const args = process.argv.slice(2), input = readFileSync(0, 'utf8'), log = process.env.HOME + '/picture-calls.log'
+appendFileSync(log, JSON.stringify({ tool: 'codex', args, input }) + '\n')
+const n = readFileSync(log, 'utf8').split('\n').filter(Boolean).length
+if (/image-limit/.test(input)) { process.stderr.write('usage limit reached'); process.exit(1) }
+const w = 1024, h = 1536, svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><defs><radialGradient id="g"><stop offset="0" stop-color="#dfe6ee"/><stop offset="1" stop-color="#10141a"/></radialGradient></defs><rect width="100%" height="100%" fill="#0b0d10"/><circle cx="${300 + (n * 97) % 420}" cy="${500 + (n * 61) % 500}" r="${230 + (n * 13) % 90}" fill="url(#g)"/></svg>`
+sharp(Buffer.from(svg)).png().toFile(`${process.cwd()}/made-${n}.png`)

@@ -41,7 +41,7 @@ export function recover(s: Store, t = Date.now()) {
 export function certification(s: Store, c: { ghl: boolean; media: boolean; studio: boolean }) {
   const ent = (p: string) => !!s.get('select id from subscription_entitlements where provider=? and verified=1 and suspended=0', p), n = (q: string) => s.get(q)!.n as number
   const checks = [
-    { name: 'Claude signed in on the worker', ok: ent('claude-code') }, { name: 'Image provider signed in', ok: ent('codex-image') || ent('human-gemini') || ent('human-chatgpt') },
+    { name: 'Claude signed in on the worker', ok: ent('claude-code') }, { name: 'Image provider signed in', ok: ent('codex-image') || ent('gemini-image') || ent('human-gemini') || ent('human-chatgpt') },
     { name: 'GoHighLevel configured', ok: c.ghl }, { name: 'Signed media links configured', ok: c.media }, { name: 'Social accounts read from GoHighLevel', ok: n('select count(*) n from platform_destinations where verified_at is not null') > 0 },
     { name: 'F1 to F23 studio attached', ok: c.studio }, { name: 'Skills indexed', ok: n('select count(*) n from skills') > 0 }, { name: 'Stored media intact', ok: !verifyStorage(s).bad.length },
     { name: 'No billable provider enabled', ok: SPEND_AUTHORIZED_USD === 0 && n('select count(*) n from subscription_entitlements where billable=1 and suspended=0') === 0 }, { name: 'No money spent', ok: n('select coalesce(sum(cost_usd),0) n from spending_ledger') === 0 },

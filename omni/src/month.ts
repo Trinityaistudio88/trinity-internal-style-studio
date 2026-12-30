@@ -1,4 +1,5 @@
 // One month of content: which days get a piece, and where every piece stands.
+import { motionPrompt } from './engine.ts'
 import { Store, type Row } from './db.ts'
 import { enqueue } from './queue.ts'
 import { titleOf } from './director.ts'
@@ -33,7 +34,7 @@ const STEP: Record<string, string> = { produce: 'waiting', direct: 'planning', i
 const latestPrepare = "select * from production_jobs p where type='prepare' and status='done' and campaign_id=? and not exists (select 1 from production_jobs l where l.campaign_id=p.campaign_id and l.rowid>p.rowid and l.type in ('correct','render','review','prepare'))"
 export const currentBatch = (s: Store, campaign: string) => { const p = s.get(latestPrepare, campaign); return p ? JSON.parse(p.output) as { publications: Row[]; batch: string; missing: string[] } : null }
 // The idea behind a piece, and the clips the owner can film or generate for it.
-const made = (s: Store, id: string) => { const p = s.get('select plan from production_plans where campaign_id=? order by version desc', id), c = p ? JSON.parse(p.plan).creative : null; return { concept: c?.concept ?? null, different: c?.whyDifferent ?? null, shots: Array.isArray(c?.shots) ? c.shots : [] } }
+const made = (s: Store, id: string) => { const p = s.get('select plan from production_plans where campaign_id=? order by version desc', id), c = p ? JSON.parse(p.plan).creative : null; return { concept: c?.concept ?? null, different: c?.whyDifferent ?? null, shots: Array.isArray(c?.shots) ? c.shots.map((x: Row) => ({ ...x, prompt: x.lens && c.scenes?.[x.index] ? motionPrompt(x, +(c.scenes[x.index].end - c.scenes[x.index].start).toFixed(1)) : null })) : [], innovation: c?.innovation ?? null, planScore: p ? JSON.parse(p.plan).planScore ?? null : null, pictures: s.all("select asset_key,checksum,params from asset_versions a where campaign_id=? and kind='image' and invalidated=0 and version=(select max(version) from asset_versions b where b.asset_key=a.asset_key)", id).map((a) => ({ key: a.asset_key.split('/').at(-1), checksum: a.checksum, ...(({ score, tries }) => ({ score, tries }))(JSON.parse(a.params ?? '{}')) })) } }
 export function pieces(s: Store, only?: string) {
   const out = s.all(`select c.*, b.inferred from campaigns c join creative_briefs b on b.id=c.brief_id ${only ? 'where c.id=?' : ''} order by coalesce(c.publish_at,c.created_at) limit 300`, ...(only ? [only] : [])).map((c) => {
     const jobs = s.all('select id,type,status,error,output from production_jobs where campaign_id=? order by rowid', c.id), last = jobs.at(-1), b = JSON.parse(c.inferred), site = b.format.startsWith('website')

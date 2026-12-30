@@ -4,6 +4,8 @@ import { RETRY } from './policy.ts'
 import { AllowanceExhausted, SpendBlocked, resume } from './governance.ts'
 export type Handler = (input: any, ctx: { job: Row; store: Store; heartbeat: () => void }) => Promise<unknown>
 export class NeedsHuman extends Error {}
+// The work was judged and refused every time. Trying again by itself would only spend the allowance.
+export class QualityStop extends Error {}
 export function enqueue(s: Store, type: string, input: Row, opt: { campaign?: string | null; after?: string[]; key?: string; maxAttempts?: number } = {}) {
   const key = opt.key ?? sha(type + stable(input) + (opt.campaign ?? ''))
   return s.tx(() => {
@@ -39,7 +41,7 @@ export async function runOne(s: Store, handlers: Record<string, Handler>, leaseM
     set('done', { output: output ?? {} })
   } catch (e: any) {
     const error = String(e?.message ?? e).slice(0, 2000)
-    if (e instanceof SpendBlocked) set('blocked', { error })
+    if (e instanceof SpendBlocked || e instanceof QualityStop) set('blocked', { error })
     else if (e instanceof AllowanceExhausted) set('paused', { error })
     else if (e instanceof NeedsHuman) set('waiting_owner', { error })
     else if (j.attempts >= j.max_attempts) { set('dead', { error }); s.event('dead_letter', { job: j.id, type: j.type, error }) }

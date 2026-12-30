@@ -2,26 +2,28 @@
 import { filmProblems } from './cinema.ts'
 import { Store, id, now, sha, stable, type Row } from './db.ts'
 import { DEFAULT_MODE, MODES, SPECS, CANON, type Format, type Mode } from './policy.ts'
-import { select, load, library, matchReferences } from './skills.ts'
+import { select, load, library, matchReferences, fromClaude } from './skills.ts'
 import { route } from './governance.ts'
 import { findReusable } from './assets.ts'
 import { resolveImages, type OwnImage } from './images.ts'
 import { PERSON } from './brand.ts'
+import { isReinvention, planProblems } from './engine.ts'
 import { chooseCover, COVERS, coverProblems } from './covers.ts'
 export type Brief = { instruction: string; format: Format; platforms: string[]; seconds?: number; slides?: number; method?: 'A' | 'B' | 'C' | 'D'; audience: string; objective: string; mode: Mode; inferred: string[]; style?: string; images?: OwnImage[]; cover?: string }
 export function interpret(instruction: string, o: Partial<Brief> = {}): Brief {
   const t = instruction.toLowerCase(), inferred: string[] = [], has = (rx: RegExp) => rx.test(t)
   const pick = <T>(k: string, given: T | undefined, v: T): T => { if (given !== undefined) return given; inferred.push(k); return v }
-  const format: Format = has(/3d (web)?site|immersive/) ? 'website3d' : has(/web ?site|landing page|web page/) ? 'website' : has(/carousel|slides?\b/) ? 'carousel' : has(/reel|short|tiktok|video/) ? 'reel'
+  const film = has(/\b(cinematic|product|tv) (commercial|film|ad reel)\b|\bstart[- ]frame|\bstoryboard\b/)
+  const format: Format = film && !has(/web ?site|landing page/) ? 'reel' : has(/3d (web)?site|immersive/) ? 'website3d' : has(/web ?site|landing page|web page/) ? 'website' : has(/carousel|slides?\b/) ? 'carousel' : has(/reel|short|tiktok|video/) ? 'reel'
     : has(/rebrand|brand identity|branding/) ? 'branding' : has(/reinvent/) ? 'product' : has(/advert|campaign|\bad\b/) ? 'ad' : has(/how|explain|teach/) ? 'reel' : has(/\b(three|four|five|six|seven|\d+) (ways|tips|steps|ideas|mistakes)/) ? 'carousel' : 'static'
   const f = pick('format', o.format, format), secs = Math.max(0, ...[...t.matchAll(/(\d+)[- ]?(?:s\b|sec)/g)].map((m) => +m[1])), sl = t.match(/(\d+)[- ]slide/)
   const teach = has(/how|explain|teach|ways|tips|guide/)
   return {
     instruction, format: f, platforms: pick('platforms', o.platforms, f === 'reel' ? ['instagram', 'tiktok', 'youtube'] : f.startsWith('website') ? [] : ['instagram']),
-    seconds: f === 'reel' ? Math.min(pick('duration', o.seconds, secs || 25), 60) : undefined, slides: f === 'carousel' ? Math.min(Math.max(pick('slides', o.slides, sl ? +sl[1] : 7), 2), 10) : undefined,
+    seconds: f === 'reel' ? Math.min(pick('duration', o.seconds, secs || (isReinvention(t) ? 29 : 25)), 60) : undefined, slides: f === 'carousel' ? Math.min(Math.max(pick('slides', o.slides, sl ? +sl[1] : 7), 2), 10) : undefined,
     method: f === 'reel' ? pick('method', o.method, teach ? 'A' : 'B') : undefined,
     audience: pick('audience', o.audience, has(/entrepreneur|business|founder/) ? 'Entrepreneurs and small business owners' : 'People curious about using AI in their work'),
-    objective: pick('objective', o.objective, teach ? 'Teach one useful thing and earn a save' : 'Create desire and recognition'), mode: pick('mode', o.mode, DEFAULT_MODE), inferred,
+    objective: pick('objective', o.objective, teach ? 'Teach one useful thing and earn a save' : 'Create desire and recognition'), mode: pick('mode', o.mode, isReinvention(t) && (f === 'reel' || has(/cinematic|flagship|commercial/)) ? 'FLAGSHIP' : DEFAULT_MODE), inferred,
   }
 }
 export type Need = { key: string; description: string; how: 'generate' | 'deterministic' | 'reuse'; from?: string[]; provider?: string; assetId?: string; width: number; height: number }
@@ -52,7 +54,7 @@ const REQUIRED: Record<string, string[]> = {
   reel: ['concept', 'direction', 'script', 'scenes', 'audio', 'continuity'], carousel: ['concept', 'direction', 'copy', 'hierarchy', 'layout'],
   website: ['concept', 'objective', 'architecture', 'designSystem', 'components', 'responsive'], static: ['concept', 'direction', 'copy', 'hierarchy'],
 }
-export function preflight(b: Brief, c: Row, assets: Need[]): { ok: boolean; problems: string[]; hash: string } {
+export function preflight(b: Brief, c: Row, assets: Need[], pictures = false): { ok: boolean; problems: string[]; hash: string } {
   const k = b.format.startsWith('website') ? 'website' : REQUIRED[b.format] ? b.format : 'static', p: string[] = []
   for (const f of REQUIRED[k]) if (!c[f] || (Array.isArray(c[f]) && !c[f].length)) p.push(`missing ${f}`)
   for (const a of assets.filter((x) => x.how === 'generate')) {
@@ -60,7 +62,7 @@ export function preflight(b: Brief, c: Row, assets: Need[]): { ok: boolean; prob
     for (const f of REQUIRED.image) if (!c.images?.[a.key]?.[f]) p.push(`${a.key}: image brief lacks ${f}`)
     p.push(...optimizePrompt(c.images?.[a.key] ?? {}).problems.map((x) => `${a.key}: ${x}`))
   }
-  const keys = new Set(assets.map((a) => a.key))
+  const keys = new Set([...assets.map((a) => a.key), ...(b.images ?? []).map((x) => x.key)])
   for (const a of assets) for (const f of a.from ?? []) if (!keys.has(f)) p.push(`${a.key} depends on unknown ${f}`)
   if (b.format === 'reel') {
     if (b.method === 'C') p.push('generative video is not authorized')
@@ -69,6 +71,7 @@ export function preflight(b: Brief, c: Row, assets: Need[]): { ok: boolean; prob
     if (Math.abs(t - (b.seconds ?? 0)) > 0.5) p.push(`scenes run ${t}s, brief asks ${b.seconds}s`)
     p.push(...filmProblems(c.scenes ?? []))
   }
+  p.push(...planProblems(b, c, assets, pictures))
   if (b.cover) p.push(...coverProblems(b.cover, c.cover ?? {}))
   if (b.format === 'carousel' && (c.copy?.length ?? 0) !== b.slides) p.push(`copy covers ${c.copy?.length ?? 0} of ${b.slides} slides`)
   return { ok: !p.length, problems: p, hash: sha(stable({ b, c, assets })) }
@@ -85,7 +88,7 @@ export function chooseStyle(s: Store, instruction: string, format: Format, asked
   // When every fitting style was used lately, the one used longest ago comes back.
   const fit = select(s, instruction, format, 12).filter((h) => { const c = by(h.id)?.code; return c && !COVERS.some((x) => x.code === c) }), age = (h: { id: string }) => { const i = recent.indexOf(by(h.id)!.code!); return i < 0 ? 9 : i }, hit = [...fit].sort((a, b) => age(b) - age(a))[0]; if (!hit && !/\b(reinvent|redesign|rebrand)/i.test(instruction)) return null
   // The owner chose the coffee paste reel as the model for every product reinvention reel.
-  const st40 = by('ST40'); if (st40 && ['reel', 'product', 'branding', 'ad'].includes(format) && /\b(reinvent\w*|redesign\w*|rebrand\w*)\b/i.test(instruction)) return { ...st40, why: 'Your model for product reinventions' }
+  const st40 = by('ST44') ?? by('ST40'); if (st40 && ['reel', 'product', 'branding', 'ad'].includes(format) && isReinvention(instruction)) return { ...st40, why: 'Your model for product reinventions' }
   if (!hit) return null
   return { ...by(hit.id)!, why: hit.why }
 }
@@ -98,7 +101,7 @@ export function createCampaign(s: Store, instruction: string, o: Omit<Partial<Br
   // A picture the owner wants whole on the first slide wins over an automatic cover.
   const firstSlide = b.format === 'carousel' && b.images?.some((x) => x.use === 'show' && /first|slide 1\b/i.test(x.note) && !/cover|thumbnail/i.test(x.note))
   if (wanted || (b.format === 'carousel' && !firstSlide) || b.format === 'reel') b.cover = chooseCover(instruction, s.all("select json_extract(plan,'$.brief.cover') c from production_plans where version=1 and json_extract(plan,'$.brief.cover') is not null order by created_at desc, rowid desc limit 8").map((r) => r.c), coverCode)?.code
-  const max = MODES[b.mode].maxSkills, chosen = chooseStyle(s, instruction.replace(/\bST(2[6-9]|3[0-3])\b/g, ''), b.format, wanted && style ? undefined : style), found = select(s, instruction, b.format, max), named = chosen && { id: chosen.id, name: chosen.name, why: chosen.why }
+  const max = MODES[b.mode].maxSkills, chosen = chooseStyle(s, instruction.replace(/\bST(2[6-9]|3[0-3])\b/g, ''), b.format, wanted && style ? undefined : style), hits = select(s, instruction, b.format, max + 6), packed = hits.filter((k) => fromClaude(s, k.id)).slice(0, 2), found = hits.filter((k) => packed.includes(k) || !fromClaude(s, k.id)).slice(0, max), named = chosen && { id: chosen.id, name: chosen.name, why: chosen.why }
   if (chosen) b.style = chosen.code ?? chosen.id
   const skills = [...(named ? [named] : []), ...found.filter((k) => k.id !== chosen?.id && !COVERS.some((c) => k.id.startsWith(c.code.toLowerCase() + '-')) && (!chosen?.code || !/^(st|p)\d+/.test(k.id)))].slice(0, max), references = matchReferences(s, instruction, b.format, 2, recentReferences(s)), brief = id('brf'), cmp = id('cmp')
   return s.tx(() => {
@@ -109,6 +112,8 @@ export function createCampaign(s: Store, instruction: string, o: Omit<Partial<Br
     return { campaign: cmp, brief: b, skills }
   })
 }
+// A supplied product picture may guide an image tool. The owner's own face, the brand's posts and the logo never leave as a reference.
+export const canGuide = (s: Store, x: OwnImage) => x.use !== 'logo' && !x.seconds && !PERSON.test(`${x.name} ${x.note}`) && !/\b(daniela|me|my face|myself|portrait|headshot|team|logo)\b/i.test(`${x.name} ${x.note}`) && !String(s.get('select asset_key from asset_versions where id=?', x.asset)?.asset_key ?? 'brand/').startsWith('brand/')
 export const ownFiles = (s: Store, b: Brief) => (b.images ?? []).map((x) => ({ key: x.key, use: x.use, note: x.note, name: x.name, width: x.width, height: x.height, ...(x.seconds ? { clip: true, seconds: x.seconds } : {}), file: x.sheet ?? (s.get('select location from asset_versions where id=?', x.asset)!.location as string) }))
 // Each worker gets only what its task needs.
 export function contextFor(s: Store, campaign: string, role: 'director' | 'image' | 'renderer' | 'reviewer' | 'publisher'): Row {

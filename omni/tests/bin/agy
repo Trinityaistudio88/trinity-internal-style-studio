@@ -1,0 +1,4 @@
+#!/usr/bin/env node
+const { appendFileSync } = require('node:fs'), sharp = require('sharp'), args = process.argv.slice(2)
+appendFileSync(process.env.HOME + '/picture-calls.log', JSON.stringify({ tool: 'agy', args, input: args.at(-1) }) + '\n')
+sharp({ create: { width: 1024, height: 1536, channels: 3, noise: { type: 'gaussian', mean: 90, sigma: 30 } } }).png().toFile(`${process.cwd()}/gemini.png`)

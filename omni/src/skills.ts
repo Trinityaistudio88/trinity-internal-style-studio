@@ -199,6 +199,9 @@ export function search(s: Store, query: string, opt: { format?: Format; limit?: 
     return { id: r.id, name: r.name, score: +score.toFixed(3), why: `matches ${hit.join(', ') || 'format only'}${opt.format && formats.includes(opt.format) ? `; supports ${opt.format}` : ''}` }
   }).filter((h) => h.score > 0.5).sort((a, b) => b.score - a.score || a.id.localeCompare(b.id)).slice(0, opt.limit ?? 10)
 }
+// Skills brought over from Claude in one pack. They advise, and never crowd out the owner's own styles.
+export const CLAUDE_PACK = 'claude-creative-skills.skill'
+export const fromClaude = (s: Store, skillId: string) => !!s.get('select 1 x from skills k join skill_versions v on v.skill_id=k.id and v.version=k.current_version join skill_documents d on d.id=v.document_id where k.id=? and d.path like ?', skillId, '%' + CLAUDE_PACK)
 // Smallest sufficient set: drop a candidate that mostly repeats one already chosen.
 export function select(s: Store, query: string, format: Format, max: number): Hit[] {
   const hits = search(s, query, { format, limit: 20 }), top = hits[0]?.score ?? 0, chosen: (Hit & { t: Set<string> })[] = []

@@ -3,7 +3,7 @@ import React from 'react'
 import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from 'remotion'
 import { B, head, inOut, sans, tw } from './kit'
 type Pic = { src: string; w: number; h: number; seconds?: number }
-export type Scene = { start: number; end: number; layout: string; text: string; accent?: string; items?: string[]; image?: string; pictures?: Pic[]; fill?: boolean; film?: unknown }
+export type Scene = { start: number; end: number; layout: string; text: string; accent?: string; items?: string[]; image?: string; pictures?: Pic[]; fill?: boolean; move?: string; film?: unknown }
 export type GenericProps = { scenes: Scene[]; images: { src: string }[]; logo?: { src: string; tone: string } | null; audio?: string }
 const OUT = 7
 // Words rise out of a hidden line, one after another. The accent words glow. The first scene is readable from its first frame.
@@ -37,6 +37,10 @@ const Halo: React.FC<{ n: number; len: number }> = ({ n, len }) => { const f = u
   return <svg width="1080" height="1920" style={{ position: 'absolute', overflow: 'visible' }}><defs><filter id="hb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="26" /></filter><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FF6A00" /><stop offset=".55" stopColor="#FF6A00" stopOpacity=".28" /><stop offset="1" stopColor="#FF6A00" stopOpacity="0" /></linearGradient></defs>
     <g transform={`translate(${x} ${y}) rotate(${-120 + n * 70 + f * 0.35}) scale(${1 + (f / len) * 0.09})`} fill="none" stroke="url(#hg)" strokeLinecap="round" strokeDasharray={`${c * k} ${c}`}><circle r={r} strokeWidth="26" filter="url(#hb)" opacity=".75" /><circle r={r} strokeWidth="5" /></g></svg> }
 const Items: React.FC<{ items: string[]; from: number; every: number; fs: number }> = ({ items, from, every, fs }) => { const f = useCurrentFrame(); return <>{items.map((t, i) => { const a = from + i * every, k = tw(f, a, a + 16, 0, 1); return <div key={i} style={{ position: 'relative', paddingTop: 26, fontFamily: sans, fontWeight: 480, fontSize: fs, lineHeight: 1.22, letterSpacing: '-0.015em', color: B.white, opacity: k, transform: `translateY(${(1 - k) * 46}px)` }}><div style={{ position: 'absolute', left: 0, top: 0, height: 2, width: `${k * 100}%`, background: `linear-gradient(90deg, ${B.orange}, rgba(255,106,0,.08))`, boxShadow: '0 0 16px rgba(255,106,0,.5)' }} />{t}</div> })}</> }
+// Two frames of one shot: a single camera move runs through both while the first melts into the second behind a passing light.
+const MOVE: Record<string, (k: number) => string> = { push: (k) => `scale(${1.03 + k * 0.13})`, pull: (k) => `scale(${1.16 - k * 0.13})`, left: (k) => `scale(1.12) translateX(${(0.5 - k) * -90}px)`, right: (k) => `scale(1.12) translateX(${(0.5 - k) * 90}px)`, rise: (k) => `scale(1.12) translateY(${(k - 0.5) * 130}px)`, sink: (k) => `scale(1.12) translateY(${(0.5 - k) * 130}px)`, still: (k) => `scale(${1.02 + k * 0.03})` }
+const Frames: React.FC<{ s: Scene; len: number }> = ({ s, len }) => { const f = useCurrentFrame(), [a, b] = s.pictures!, k = f / Math.max(1, len - 1), m = b ? tw(f, len * 0.36, len * 0.72, 0, 1, inOut) : 0, img: React.CSSProperties = { position: 'absolute', width: '100%', height: '100%', objectFit: 'cover' }
+  return <AbsoluteFill style={{ transform: (MOVE[s.move ?? ''] ?? MOVE.push)(k) }}><Img src={a.src} style={img} />{b && <Img src={b.src} style={{ ...img, opacity: m, filter: `blur(${(1 - m) * 7}px)` }} />}{b && <AbsoluteFill style={{ mixBlendMode: 'screen', opacity: Math.sin(m * Math.PI) * 0.3, background: `linear-gradient(105deg, transparent ${m * 120 - 40}%, #fff1e0 ${m * 120 - 15}%, transparent ${m * 120 + 10}%)` }} />}</AbsoluteFill> }
 // The owner's own pictures are shown whole and in their own shape, with only a small move so the scene is alive.
 const Pictures: React.FC<{ s: Scene; len: number; n: number }> = ({ s, len, n }) => {
   const f = useCurrentFrame(), p = s.pictures!, items = s.items?.slice(0, 3) ?? [], cols = p.length > 1 && p.every((x) => x.h > x.w) && p.length < 4 ? p.length : p.length === 4 ? 2 : 1, rows = Math.ceil(p.length / cols)
@@ -51,7 +55,7 @@ const S: React.FC<{ s: Scene; len: number; n: number }> = ({ s, len, n }) => {
   const f = useCurrentFrame(), clip = s.fill ? s.pictures?.[0] : undefined, items = s.items?.slice(0, 5) ?? []
   return <>
     {!s.image && <AbsoluteFill style={{ opacity: items.length ? 0.4 : 1 }}><Halo n={n} len={len} /></AbsoluteFill>}
-    {s.image && <AbsoluteFill style={clip?.seconds ? {} : { transform: `scale(${1.05 + (f / len) * 0.09}) translateX(${(n % 2 ? 1 : -1) * (f / len) * 16}px)` }}><Media x={clip ?? { src: s.image }} len={len} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></AbsoluteFill>}
+    {clip && s.move && !clip.seconds ? <Frames s={s} len={len} /> : s.image && <AbsoluteFill style={clip?.seconds ? {} : { transform: `scale(${1.05 + (f / len) * 0.09}) translateX(${(n % 2 ? 1 : -1) * (f / len) * 16}px)` }}><Media x={clip ?? { src: s.image }} len={len} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></AbsoluteFill>}
     {s.image && <AbsoluteFill style={{ background: s.fill ? 'linear-gradient(180deg, rgba(0,0,0,.2) 0%, transparent 26%, transparent 54%, rgba(0,0,0,.86) 86%)' : 'linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,.2) 40%, rgba(0,0,0,.88) 84%)' }} />}
     <div style={{ position: 'absolute', left: 84, right: 84, ...(s.fill && !items.length ? { bottom: 326 } : { top: 230, bottom: 380, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 70 }) }}>
       {s.text && <H s={s} n={n} k={s.fill ? 0.8 : 1.08} />}
