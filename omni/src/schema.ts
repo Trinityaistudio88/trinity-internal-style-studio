@@ -43,6 +43,9 @@ const T: Record<string, { cols: Col[]; unique?: string[]; index?: string[] }> = 
   content_series: { cols: ['id text pk', 'name text!', 'version int!', 'definition json!', 'active bool!'] },
   content_concepts: { cols: ['id text pk', 'series_id text >content_series', 'format text!', 'topic text!', 'definition json!', 'fingerprint json!', 'nearest text', 'similarity real', 'score real', 'status text!', 'calendar_id text >content_calendar', 'created_at text!'], index: ['status', 'series_id'] },
   innovation_items: { cols: ['id text pk', 'title text!', 'source_url text!', 'published_at text', 'found_at text!', 'claims json!', 'treatment text', 'expires_at text!', 'status text!'], unique: ['source_url'], index: ['status'] },
+  // Research: what other accounts posted, and the owner's own new ideas that came out of it.
+  research_posts: { cols: ['id text pk', 'source text!', 'permalink text!', 'kind text!', 'caption text', 'posted_at text!', 'likes int', 'comments int', 'views int', 'median real', 'ratio real', 'study json', 'status text!', 'seen_at text!'], unique: ['permalink'], index: ['status'] },
+  research_ideas: { cols: ['id text pk', 'series_id text!', 'format text!', 'topic text!', 'hook text!', 'definition json!', 'status text!', 'created_at text!'], index: ['status'] },
   commercial_products: { cols: ['id text pk', 'name text!', 'state text!', 'claims json!', 'never json!', 'url text', 'updated_at text!'] },
   system_events: { cols: ['id text pk', 'kind text!', 'detail json!', 'created_at text!'], index: ['kind,created_at'] },
 }
