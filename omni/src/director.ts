@@ -8,8 +8,10 @@ import { findReusable } from './assets.ts'
 import { resolveImages, type OwnImage } from './images.ts'
 import { PERSON } from './brand.ts'
 import { isReinvention, planProblems } from './engine.ts'
+import { TEMPLATES, askedTemplate } from './templates.ts'
+import { wantsLtx } from './ltx.ts'
 import { chooseCover, COVERS, coverProblems } from './covers.ts'
-export type Brief = { instruction: string; format: Format; platforms: string[]; seconds?: number; slides?: number; method?: 'A' | 'B' | 'C' | 'D'; audience: string; objective: string; mode: Mode; inferred: string[]; style?: string; images?: OwnImage[]; cover?: string }
+export type Brief = { instruction: string; format: Format; platforms: string[]; seconds?: number; slides?: number; method?: 'A' | 'B' | 'C' | 'D'; audience: string; objective: string; mode: Mode; inferred: string[]; style?: string; images?: OwnImage[]; cover?: string; template?: string; motion?: 'ltx' }
 export function interpret(instruction: string, o: Partial<Brief> = {}): Brief {
   const t = instruction.toLowerCase(), inferred: string[] = [], has = (rx: RegExp) => rx.test(t)
   const pick = <T>(k: string, given: T | undefined, v: T): T => { if (given !== undefined) return given; inferred.push(k); return v }
@@ -17,10 +19,12 @@ export function interpret(instruction: string, o: Partial<Brief> = {}): Brief {
   const format: Format = film && !has(/web ?site|landing page/) ? 'reel' : has(/3d (web)?site|immersive/) ? 'website3d' : has(/web ?site|landing page|web page/) ? 'website' : has(/carousel|slides?\b/) ? 'carousel' : has(/reel|short|tiktok|video/) ? 'reel'
     : has(/rebrand|brand identity|branding/) ? 'branding' : has(/reinvent/) ? 'product' : has(/advert|campaign|\bad\b/) ? 'ad' : has(/how|explain|teach/) ? 'reel' : has(/\b(three|four|five|six|seven|\d+) (ways|tips|steps|ideas|mistakes)/) ? 'carousel' : 'static'
   const f = pick('format', o.format, format), secs = Math.max(0, ...[...t.matchAll(/(\d+)[- ]?(?:s\b|sec)/g)].map((m) => +m[1])), sl = t.match(/(\d+)[- ]slide/)
+  const template = f === 'reel' ? o.template ?? askedTemplate(instruction) : undefined, run = template ? TEMPLATES[template].seconds : undefined
   const teach = has(/how|explain|teach|ways|tips|guide/)
   return {
     instruction, format: f, platforms: pick('platforms', o.platforms, f === 'reel' ? ['instagram', 'tiktok', 'youtube'] : f.startsWith('website') ? [] : ['instagram']),
-    seconds: f === 'reel' ? Math.min(pick('duration', o.seconds, secs || (isReinvention(t) ? 29 : 25)), 60) : undefined, slides: f === 'carousel' ? Math.min(Math.max(pick('slides', o.slides, sl ? +sl[1] : 7), 2), 10) : undefined,
+    seconds: f === 'reel' ? Math.min(pick('duration', o.seconds, secs || (run ? Math.round((run[0] + run[1]) / 2) : isReinvention(t) ? 29 : 25)), 60) : undefined, slides: f === 'carousel' ? Math.min(Math.max(pick('slides', o.slides, sl ? +sl[1] : 7), 2), 10) : undefined,
+    ...(template ? { template } : {}), ...(f === 'reel' && (o.motion === 'ltx' || wantsLtx(instruction)) ? { motion: 'ltx' as const } : {}),
     method: f === 'reel' ? pick('method', o.method, teach ? 'A' : 'B') : undefined,
     audience: pick('audience', o.audience, has(/entrepreneur|business|founder/) ? 'Entrepreneurs and small business owners' : 'People curious about using AI in their work'),
     objective: pick('objective', o.objective, teach ? 'Teach one useful thing and earn a save' : 'Create desire and recognition'), mode: pick('mode', o.mode, isReinvention(t) && (f === 'reel' || has(/cinematic|flagship|commercial/)) ? 'FLAGSHIP' : DEFAULT_MODE), inferred,
@@ -40,7 +44,7 @@ export function planAssets(s: Store, b: Brief, wanted: { key: string; descriptio
 }
 // Orders an image brief the way image models read best, drops repeats and refuses instructions that break the canon.
 export function optimizePrompt(brief: Row): { prompt: string; problems: string[] } {
-  const order = ['subject', 'composition', 'camera', 'lighting', 'materials', 'palette', 'aspect', 'negative'], seen = new Set<string>(), problems: string[] = []
+  const order = ['subject', 'setting', 'elements', 'composition', 'lighting', 'materials', 'details', 'camera', 'palette', 'feeling', 'aspect', 'space', 'negative'], seen = new Set<string>(), problems: string[] = []
   const keys = [...order.filter((k) => brief[k]), ...Object.keys(brief).filter((k) => !order.includes(k))]
   const parts = keys.map((k) => { const kept = String(brief[k]).split(/[,;]\s*/).map((x) => x.trim()).filter((x) => { const n = x.toLowerCase(); if (!x || (k !== 'negative' && seen.has(n))) return false; if (k !== 'negative') seen.add(n); return true }); return kept.length ? `${k}: ${kept.join(', ')}` : '' }).filter(Boolean)
   const positive = keys.filter((k) => k !== 'negative').map((k) => brief[k]).join(' ')
@@ -50,7 +54,7 @@ export function optimizePrompt(brief: Row): { prompt: string; problems: string[]
   return { prompt: parts.join('\n'), problems }
 }
 const REQUIRED: Record<string, string[]> = {
-  image: ['subject', 'composition', 'camera', 'lighting', 'materials', 'palette', 'aspect', 'negative'],
+  image: ['subject', 'setting', 'elements', 'composition', 'lighting', 'materials', 'details', 'camera', 'palette', 'feeling', 'aspect', 'space', 'negative'],
   reel: ['concept', 'direction', 'script', 'scenes', 'audio', 'continuity'], carousel: ['concept', 'direction', 'copy', 'hierarchy', 'layout'],
   website: ['concept', 'objective', 'architecture', 'designSystem', 'components', 'responsive'], static: ['concept', 'direction', 'copy', 'hierarchy'],
 }

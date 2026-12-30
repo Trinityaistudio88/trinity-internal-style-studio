@@ -2,10 +2,11 @@
 // The rules come from the owner's product reinvention brief of 30 December 2026. Their full text stays in the private library as ST44.
 import type { Brief, Need } from './director.ts'
 import type { Row } from './db.ts'
+import { templateProblems } from './templates.ts'
 export const LENSES = ['24mm', '35mm', '50mm', '85mm', '100mm macro'] as const
 export const ACTS = ['familiar', 'sensory', 'question', 'reinvention', 'proof', 'desire', 'signature'] as const
 export const MOVES = ['push', 'pull', 'left', 'right', 'rise', 'sink', 'still'] as const
-export const IMAGE_FIELDS = ['subject', 'composition', 'camera', 'lighting', 'materials', 'palette', 'aspect', 'negative'] as const
+export const IMAGE_FIELDS = ['subject', 'setting', 'elements', 'composition', 'lighting', 'materials', 'details', 'camera', 'palette', 'feeling', 'aspect', 'space', 'negative'] as const
 export const PRODUCT_FIELDS = ['silhouette', 'proportions', 'materials', 'finish', 'construction', 'marks', 'opening', 'interaction', 'palette', 'views'] as const
 export const INNOVATION_FIELDS = ['question', 'before', 'after', 'purpose', 'demonstration'] as const
 export const SHOT_FIELDS = ['purpose', 'emotion', 'startFrame', 'endFrame', 'camera', 'light', 'subjectMove', 'environment', 'physics', 'transition', 'sound', 'negative', 'keep'] as const
@@ -21,12 +22,12 @@ const named = (k: readonly string[]) => k.join(', ')
 export function planRules(b: Brief, pictures: boolean): string {
   const film = b.format === 'reel', made = needsProduct(b)
   return [
-    pictures ? `Photographs come first. Ask for generated pictures in assets (synthetic true) and put a full brief for each one in images under the same key, with ${named(IMAGE_FIELDS)}. Each picture must stand alone as a premium advertising photograph: believable materials, a motivated light source, contact shadows, real proportions, one subject and space for the words. Never ask for people, words, logos or a mostly orange picture. A picture that shows something from another one lists it in from, and so does one that shows a supplied product (use its own- key). Plan the fewest pictures that carry the piece and reuse a frame where the next scene continues from it.` : 'No picture provider is connected, so use type, diagrams, motion and the supplied images. Do not ask for generated pictures.',
+    pictures ? `Photographs come first. Ask for generated pictures in assets (synthetic true) and put a full brief for each one in images under the same key, with ${named(IMAGE_FIELDS)}. Write it as a commercial photographer would brief a studio: subject says how the object is built, its finish and its proportions; setting says what it stands on; elements lists the few things around it and how each behaves physically; composition says how it is arranged and why it is never crowded; lighting names the key light, its size and side, the rim light and what glows behind; materials and details name the textures, small natural flaws, reflections, creases and thickness of liquids the lens must catch; camera names the lens, focus and depth; palette names three to five colours; feeling says what a viewer should want; aspect is the exact shape; space is the calm area kept free for words and marks added later; negative lists what must not appear, always including random lettering, malformed packaging, plastic-looking liquid, too many particles, false reflections and lens flares. Be exact, never decorative. Each picture must stand alone as a premium advertising photograph, like a professionally made prototype and not a generated object, with one subject, believable materials, a motivated light source and contact shadows. Amber glow stays small, so orange never fills the picture. Never ask for people, words, logos or a mostly orange picture. A picture that shows something from another one lists it in from, and so does one that shows a supplied product (use its own- key). Plan the fewest pictures that carry the piece and reuse a frame where the next scene continues from it.` : 'No picture provider is connected, so use type, diagrams, motion and the supplied images. Do not ask for generated pictures.',
     'whyDifferent says in one sentence what nobody else would publish. If another account could post it with its logo swapped, choose another idea.',
     'Every generated or supplied picture you use must be placed: in the images list of a slide, or as the start and end of a shot.',
     ...(film ? [`Fill shots with one entry for every scene that shows a picture or film; index is the zero-based scene. Each has ${named(SHOT_FIELDS)}, a lens (24mm places, 35mm environment, 50mm hands and use, 85mm product portrait, 100mm macro texture), one move with a reason, and accept: what must be true for the frame to pass. start and end are the keys of the two pictures. They are two moments of one physical movement that could really happen, with the same product, light and background. Leave end out only when one frame is enough. Do not give start or end to a filmed scene.`, 'The story must be understood with the sound off.'] : ['Every slide has a visual: what the viewer sees and why it earns its place.']),
     ...(made ? [`This is a product reinvention. Change its form or its use, never only the label. innovation has ${named(INNOVATION_FIELDS)}: the question nobody asked, the ordinary form, the new form, why it is better to use, and how a viewer sees it working. It is a concept: say so in the caption and claim no sales, tests or patents. product is the identity lock: ${named(PRODUCT_FIELDS)}, and master is the key of the one picture that shows the new product complete. Every later picture of the new product has the master in from.`,
-      ...(film ? [`The scenes follow these acts in order, each at least once: ${named(ACTS)}. The familiar product is recognised in one second, the new one appears in the reinvention act and not before, proof shows it in use, desire is the hero composition, and signature is the closing line, made with type.`] : [])] : []),
+      ...(film ? [`The scenes follow these acts in order, each at least once: ${named(ACTS)}. The pace of 29 seconds is: familiar 3, sensory 3, question 5, reinvention 3, proof 8 in two scenes, desire 4, signature 3; keep these proportions for other lengths. The familiar product is recognised in one second. The question act hides the answer inside the most sensory moment, and its last movement matches the first one of the proof. The new product appears in the reinvention act and not before, out of darkness, with one sweep of light. Proof has two scenes with two different real uses. Desire is one composition nobody else has. Signature is black with type only: the first line is Don\'t just rebrand, the accent is Reinvent, unless the brief gives another line. Use at least one of these where it serves the idea: a view from inside the material, one movement that turns the old product into the new one, a view of how it is built, or a moment that lets the viewer imagine owning it.`] : [])] : []),
   ].join(' ')
 }
 const blank = (x: unknown) => typeof x !== 'string' || !x.trim()
@@ -35,7 +36,9 @@ export function planProblems(b: Brief, c: Row, assets: Need[], pictures: boolean
   const p: string[] = [], site = b.format.startsWith('website'), film = b.format === 'reel', made = assets.filter((a) => a.how !== 'deterministic'), scenes = (c.scenes ?? []) as Row[], shots = (c.shots ?? []) as Row[], keys = new Set(made.map((a) => a.key))
   if (blank(c.whyDifferent)) p.push('missing whyDifferent')
   for (const a of made) if (!/^[a-z0-9][\w-]{0,40}$/i.test(a.key) || /^own-/i.test(a.key)) p.push(`${a.key.slice(0, 40)}: use a short picture key of letters, numbers and dashes that does not start with own-`)
-  if (!pictures) return p
+  if (!pictures && !c.template) return p
+  if (c.template) return [...p, ...(film ? templateProblems(b, c.template, new Set([...keys, ...(b.images ?? []).filter((x) => x.use === 'show').map((x) => x.key)])) : ['only a reel can use a template']), ...[...keys].filter((k) => !c.template.pics?.includes(k) && !made.some((a) => a.from?.includes(k))).map((k) => `${k} is made but never used`)]
+  if (film && b.template) return [...p, `the owner asked for the ${b.template} template, so fill template`]
   if (site) { if (!made.length && !b.images?.some((x) => x.use === 'show')) p.push('the page has no picture'); return p }
   if (film) {
     for (const [n, x] of shots.entries()) {
@@ -62,10 +65,14 @@ export function planProblems(b: Brief, c: Row, assets: Need[], pictures: boolean
   if (needsProduct(b)) {
     for (const f of INNOVATION_FIELDS) if (blank(c.innovation?.[f])) p.push(`innovation: missing ${f}`)
     for (const f of PRODUCT_FIELDS) if (blank(c.product?.[f])) p.push(`product: missing ${f}`)
+    // A thin brief gives a generic picture. The master carries the whole campaign, so it needs the most.
+    const words = (k: string) => Object.values(c.images?.[k] ?? {}).join(' ').split(/\s+/).filter(Boolean).length
+    for (const a of made.filter((a) => a.how === 'generate')) { const need = a.key === c.product?.master ? 120 : 60, n = words(a.key); if (n < need) p.push(`${a.key}: the picture brief has ${n} words, it needs at least ${need} exact ones`) }
     const master = c.product?.master; if (!master || !keys.has(master)) p.push('product: master must name the picture that shows the new product')
     if (film) {
       const order = [...shots].sort((x, y) => x.index - y.index).map((x) => ACTS.indexOf(x.act)).filter((x) => x >= 0)
       if (order.some((x, i) => i && x < order[i - 1])) p.push('the acts are out of order')
+      if (shots.filter((x) => x.act === 'proof').length < 2) p.push('proof needs two scenes with two different uses')
       for (const a of ACTS.slice(0, -1)) if (!shots.some((x) => x.act === a)) p.push(`no shot tells the ${a} act`)
       const uses = (k: string, seen = new Set<string>()): boolean => k === master || (!seen.has(k) && !!seen.add(k) && (made.find((a) => a.key === k)?.from ?? []).some((f) => uses(f, seen)))
       for (const x of shots.filter((x) => ['reinvention', 'proof', 'desire'].includes(x.act))) for (const f of [x.start, x.end]) if (f && keys.has(f) && !uses(f)) p.push(`${f} shows the new product but does not start from its master picture`)

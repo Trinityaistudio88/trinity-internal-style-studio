@@ -1,4 +1,5 @@
-// Nothing billable runs without passing through authorize(). There is no paid fallback anywhere in this codebase.
+// Nothing billable runs without passing through authorize(), with one exception the owner controls: LTX clips, limited in src/ltx.ts.
+// There is no paid fallback anywhere in this codebase.
 import { Store, id, now } from './db.ts'
 import { SPEND_AUTHORIZED_USD } from './policy.ts'
 export type Provider = { provider: string; plan: string; auth: string; billable: boolean; unattended: boolean; tasks: string[]; allowance: string; note: string; source: string }
@@ -12,6 +13,7 @@ export const PROVIDERS: Provider[] = [
   { provider: 'human-gemini', plan: 'Google AI Pro', auth: 'Owner uses the Gemini app', billable: false, unattended: false, tasks: ['image', 'image-edit'], allowance: 'Gemini app limits', note: 'Human-assisted: the system writes the prompt and waits for an upload.', source: 'https://ai.google.dev/pricing' },
   { provider: 'human-chatgpt', plan: 'ChatGPT Plus', auth: 'Owner uses ChatGPT', billable: false, unattended: false, tasks: ['image', 'image-edit'], allowance: 'ChatGPT image limits', note: 'Human-assisted fallback when the Codex sign-in is unavailable.', source: 'https://help.openai.com/en/articles/11369540' },
   { provider: 'generative-video', plan: 'none', auth: 'none', billable: true, unattended: false, tasks: ['video'], allowance: 'none', note: 'Mode C is off until an entitlement and a budget are approved.', source: 'Subscription directive, section 10' },
+  { provider: 'ltx-video', plan: 'LTX API credits', auth: 'LTX_API_KEY on the server', billable: true, unattended: true, tasks: ['video'], allowance: 'The monthly dollar limit the owner sets on the server (LTX_MONTHLY_USD)', note: 'Real motion between two approved pictures. Runs only for a piece that asks for LTX, and only through src/ltx.ts.', source: 'https://docs.ltx.io/pricing.md' },
   { provider: 'renderer', plan: 'own hardware', auth: 'local', billable: false, unattended: true, tasks: ['render', 'composite', 'type', 'encode'], allowance: 'CPU time', note: 'Remotion, Chrome, Sharp, FFmpeg.', source: 'local' },
 ]
 export function seedProviders(s: Store) {

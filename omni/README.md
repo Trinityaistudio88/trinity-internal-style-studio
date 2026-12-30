@@ -46,6 +46,14 @@ Skills packed from Claude (a `.skill` file) are added on the Library page. A pla
 ## The 3D camera
 `workers/cinema/film.py` films product concepts with Blender (free software, runs on this server, no account and no credits). Claude gives a reel scene a `film` choice (form, material, set, move, frame); `src/cinema.ts` checks it, films it, develops it to 1080x1920 and keeps the shot for reuse in `data/film`. It films objects only: never people, logos or words, and the piece says it is a concept. Slow moves are filmed at 10 pictures a second and the lab fills in the rest, so a 3 second shot takes a few minutes on 4 processor cores and roughly three times that on a small server. Every reel also gets the same finish: rising words, the halo, light on the cuts, grain and a film score made by `workers/score.py`.
 
+## Finished reel designs
+
+Twelve reel designs live in `workers/remotion/Templates.tsx`, with what each one is for and needs in `src/templates.ts`. Ask for one by name ("Use the Feed Breakout template for a reel about ..."), or let the plan choose one when it suits the idea and the length. A plan that gives a design the wrong number of words or pictures is sent back with the reason.
+
+## LTX video (optional, paid)
+
+Motion comes from the free studio camera. `src/ltx.ts` can film a scene with LTX from its first and last picture instead. It runs only when all three are true: `LTX_API_KEY` is on the server, `LTX_MONTHLY_USD` is above 0, and the request says "with LTX". The cost is recorded before a clip is ordered, and nothing is ordered past the monthly limit. A clip that fails leaves its scene to the free camera. `deploy/sign-in.sh` asks for the key and the limit.
+
 ## Series, plan and autopilot
 
 `src/brain.ts` holds the originality check, the ranking, the batches, the radar and the emergency stop. `library/program/plan-90.txt` is the written 90-day plan. Autopilot plans and makes, never posts: every batch still needs the owner's yes. If the Supabase copy is used, run the files in `deploy/supabase` in order after pulling. They can be run again safely. `0003_owner_keys.sql` must run before the new copy starts.

@@ -9,7 +9,8 @@ import { sha, type Row } from './db.ts'
 import { filmShot } from './cinema.ts'
 import { orangeShare, type Finding } from './sentinel.ts'
 import { CANON } from './policy.ts'
-import { dataUri, logoTone } from './images.ts'
+import { cutOut, dataUri, logoTone } from './images.ts'
+import { TEMPLATES } from './templates.ts'
 import { COVER_CSS, COVERS, coverHtml } from './covers.ts'
 const ROOT = join(import.meta.dirname, '..'), W = join(ROOT, 'workers/remotion')
 const CHROME = process.env.CHROME_HEADLESS_SHELL ?? '/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell'
@@ -35,7 +36,13 @@ async function lookup(images: Row[], own: Row[]) {
 const picked = (x: Row, at: Map<string, Row>) => ((x.images ?? []) as string[]).map((k) => at.get(k)).filter((v): v is Row => !!v)
 // Filling the frame crops, so it is only allowed when almost nothing of the picture is lost.
 const fills = (x: Row, p: Row[], w: number, h: number) => (p.length === 1 || (p.length === 2 && !!x.move && p.every((y) => y.made))) && x.show === 'full' && (p[0].made || Math.abs(Math.log((p[0].w / p[0].h) / (w / h))) < 0.08)
-export async function renderReel(i: { scenes: any[]; images: Row[]; own?: Row[] }, out: string, beat?: () => void, films = join(ROOT, 'data/film')) {
+// A finished design gets its pictures by key. Designs that show a loose object get it cut out of its plain background first.
+async function templateProps(t: Row, seconds: number, images: Row[], own: Row[], audio: string) {
+  const files = new Map<string, string>([...own.filter((x) => x.use === 'show').map((x) => [x.key, x.location] as const), ...images.map((x) => [String(x.asset_key).split('/').at(-1)!, x.location as string] as const)]), cut = TEMPLATES[t.id]?.cutout, logo = own.find((x) => x.use === 'logo')
+  const src = async (k: string) => { const f = files.get(k); if (!f) throw new Error(`The template picture ${k} is missing`); return cut ? 'data:image/png;base64,' + (await cutOut(f)).toString('base64') : await dataUri(f) }, pics = await Promise.all((t.pics ?? []).map(src)), loose = ['type-stage', 'breakout'].includes(t.id)
+  return { id: t.id, seconds, words: t.words, items: t.items ?? [], pics: loose ? pics.slice(0, 1) : pics, bits: loose ? pics.slice(1) : [], ...(logo ? { logo: await dataUri(logo.location, 600) } : {}), audio }
+}
+export async function renderReel(i: { scenes: any[]; images: Row[]; own?: Row[]; template?: Row; moving?: Map<number, { location: string; seconds: number }> }, out: string, beat?: () => void, films = join(ROOT, 'data/film')) {
   const secs = i.scenes.at(-1).end, cuts = i.scenes.slice(1).map((x) => +(+x.start).toFixed(2)).join(','), name = `score-${secs}-${sha(cuts + readFileSync(join(ROOT, 'workers/score.py'))).slice(0, 8)}.wav`, raw = join(W, 'public', 'raw-' + name)
   if (!existsSync(join(W, 'public', name))) {
     capture('python3', [join(ROOT, 'workers/score.py'), '--generic', String(secs), '--cuts', cuts, raw], { timeout: 300_000 })
@@ -47,6 +54,8 @@ export async function renderReel(i: { scenes: any[]; images: Row[]; own?: Row[] 
   try {
   // Product shots are filmed first, one after another, and handed over the same way.
   const film = new Map<Row, Row>(); for (const x of i.scenes.filter((x) => x.film)) { const m = await filmShot(x.film, +(x.end - x.start).toFixed(3), films, beat); fs ??= await serve(films); film.set(x, { src: fs.url + basename(m.location), seconds: m.seconds, w: 1080, h: 1920 }) }
+  for (const [n, m] of i.moving ?? []) { fs ??= await serve(films); film.set(i.scenes[n], { src: fs.url + basename(m.location), seconds: m.seconds, w: 1080, h: 1920 }) }
+  if (i.template) return await renderComposition('Template', await templateProps(i.template, secs, i.images, i.own ?? [], name), out, beat)
   const { at, logo } = await lookup(i.images, i.own ?? []), placed = new Set(i.scenes.flatMap((x) => x.images ?? []))
   const images = i.images.filter((x) => !placed.has(String(x.asset_key).split('/').at(-1))).map((x) => at.get(String(x.asset_key).split('/').at(-1)!)!)
   return await renderComposition('Generic', { scenes: i.scenes.map(({ images: _, ...x }) => { const shot = film.get(i.scenes.find((y) => y.start === x.start)!), p = shot ? [shot] : picked({ images: _ }, at); return { ...x, pictures: p, fill: !!shot || fills(x, p, 1080, 1920) } }), images, logo, audio: name }, out, beat)

@@ -79,3 +79,17 @@ export async function dataUri(file: string, max = 2200): Promise<string> {
   const m = await sharp(file).metadata(), png = !!m.hasAlpha, p = sharp(file).resize(max, max, { fit: 'inside', withoutEnlargement: true })
   return `data:image/${png ? 'png' : 'jpeg'};base64,${(await (png ? p.png() : p.jpeg({ quality: 93, chromaSubsampling: '4:4:4' })).toBuffer()).toString('base64')}`
 }
+// Lifts one object off a plain background. It removes only what is joined to the edge of the picture, so light parts inside the object stay.
+export async function cutOut(file: string): Promise<Buffer> {
+  const m = await sharp(file).metadata(); if (m.hasAlpha && !(await sharp(file).stats()).isOpaque) return await sharp(file).trim().png().toBuffer()
+  const { data, info } = await sharp(file).resize(1400, 1400, { fit: 'inside', withoutEnlargement: true }).removeAlpha().toColourspace('srgb').raw().toBuffer({ resolveWithObject: true }), W = info.width, H = info.height, seen = new Uint8Array(W * H), todo: number[] = []
+  const edge = [...Array.from({ length: W }, (_, x) => [x, (H - 1) * W + x]).flat(), ...Array.from({ length: H }, (_, y) => [y * W, y * W + W - 1]).flat()], mid = [0, 1, 2].map((c) => edge.map((p) => data[p * 3 + c]).sort((a, b) => a - b)[edge.length >> 1])
+  const far = (p: number) => Math.max(...[0, 1, 2].map((c) => Math.abs(data[p * 3 + c] - mid[c]))), step = (p: number, q: number) => Math.max(...[0, 1, 2].map((c) => Math.abs(data[p * 3 + c] - data[q * 3 + c])))
+  if (edge.filter((p) => far(p) < 26).length < edge.length * 0.9) throw new Error('This picture has no plain background to cut the object from')
+  for (const p of edge) if (!seen[p] && far(p) < 26) { seen[p] = 1; todo.push(p) }
+  // A soft gradient in the background is followed step by step, a real edge is not.
+  while (todo.length) { const p = todo.pop()!, x = p % W; for (const q of [x ? p - 1 : -1, x < W - 1 ? p + 1 : -1, p - W, p + W]) if (q >= 0 && q < W * H && !seen[q] && far(q) < 44 && step(p, q) < 9) { seen[q] = 1; todo.push(q) } }
+  const mask = Buffer.from(seen.map((v) => (v ? 0 : 255))), soft = await sharp(mask, { raw: { width: W, height: H, channels: 1 } }).blur(1).linear(1.6, -90).extractChannel(0).raw().toBuffer(), left = seen.reduce((a, b) => a + (b ? 0 : 1), 0) / (W * H)
+  if (left < 0.02 || left > 0.92) throw new Error('The object could not be cut from its background')
+  return await sharp(data, { raw: { width: W, height: H, channels: 3 } }).joinChannel(soft, { raw: { width: W, height: H, channels: 1 } }).png().toBuffer().then((b) => sharp(b).trim().png().toBuffer())
+}
