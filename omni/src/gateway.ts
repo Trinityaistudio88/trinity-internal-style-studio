@@ -84,7 +84,7 @@ export function gateway(s: Store, o: Opt) {
     'GET /api/references': { run: () => references(s) },
     'GET /api/images': { run: () => listImages(s) },
     'POST /api/publications/preview': { run: (a) => ({ batch: batchHash(a.publications) }) },
-    'POST /api/publications/schedule': { run: (a) => { if (publishingStopped(s)) throw new Bad(409, 'Posting is stopped. Turn it on in Autopilot first.'); return schedule(s, ghl(), a.campaign, a.publications, { draft: !!a.draft, userId: a.userId }) } },
+    'POST /api/publications/schedule': { run: (a) => { if (publishingStopped(s)) throw new Bad(409, 'Posting is stopped. Turn it on in Autopilot first.'); if (!a.draft && currentBatch(s, a.campaign)?.batch !== batchHash(a.publications ?? [])) throw new Bad(409, 'This is not the current version of the piece. Approve the newest one.'); return schedule(s, ghl(), a.campaign, a.publications, { draft: !!a.draft, userId: a.userId }) } },
     'POST /api/publications/verify': { run: () => verifyPublished(s, ghl()) },
     'GET /api/autopilot': { run: () => autopilotView(s) },
     'GET /api/series': { run: () => series(s) },
