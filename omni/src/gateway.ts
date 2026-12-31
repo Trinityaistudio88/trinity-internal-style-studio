@@ -19,6 +19,7 @@ import { autopilotView, batch, emergencyStop, loadProgram, moveEntry, originalit
 import { COVERS } from './covers.ts'
 import { TIMEZONE } from './policy.ts'
 import { addMetrics, insights } from './learning.ts'
+import { clipsRest, lessons } from './eye.ts'
 import { certification, recover, saveToLibrary, supplyImage, verifyStorage } from './operations.ts'
 import { route } from './governance.ts'
 import { managerView, setRules, startPaid } from './budget.ts'
@@ -85,7 +86,7 @@ export function gateway(s: Store, o: Opt) {
     'GET /api/piece': { run: (_a, u) => pieces(s, u.searchParams.get('id') ?? '-')[0] ?? null },
     'POST /api/ingest': { run: () => ingestBundled(s, o.drop) },
     'GET /api/library': { run: () => library(s) },
-    'GET /api/manager': { run: () => managerView(s) },
+    'GET /api/manager': { run: () => ({ ...managerView(s), eye: lessons(s), clipsRest: clipsRest(s) }) },
     'POST /api/manager': { owner: true, run: (a) => setRules(s, a) },
     'GET /api/techniques': { run: () => techniques(s) },
     'GET /api/research': { run: () => researchView(s, !!(o.meta ?? instagram())) },

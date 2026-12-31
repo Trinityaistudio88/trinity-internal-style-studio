@@ -37,7 +37,7 @@ export async function makePicture(s: Store, i: Row, o: { attempts: number; outDi
     waiting = undefined; tried++
     if (r.score >= GATES.advance) { s.run("update asset_versions set quality_status='passed' where id=?", pic.id); return pic }
     findings = r.findings ?? []
-    const next = optimizePrompt(r.brief ?? {}).problems.length || !r.brief?.subject ? { ...brief, negative: [brief.negative, ...findings].filter(Boolean).join(', ') } : r.brief as Row
+    const next = optimizePrompt(r.brief ?? {}).problems.length || !r.brief?.subject ? { ...brief, negative: [brief.negative, ...findings].filter(Boolean).join(', ') } : { ...r.brief as Row, ...(brief.look ? { look: brief.look } : {}) }
     s.run("update asset_versions set quality_status='failed',invalidated=1,params=? where id=?", JSON.stringify({ tried, next, findings }), pic.id)
     s.event('picture_rejected', { campaign: i.campaign, key: i.key, score: r.score, findings: findings.slice(0, 5) }); brief = next
   }
