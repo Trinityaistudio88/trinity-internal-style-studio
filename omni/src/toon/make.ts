@@ -38,7 +38,7 @@ export function toonHandlers(main: Store, data: string, o: { run?: Exec; every?:
   const claude = (c: string | null, a: { system: string; schema: Row }, input: Row, task: string, model = 'sonnet') => askClaude(main, c ?? 'toon_studio', a.system, JSON.stringify(input), a.schema, o.run, { model, dirs: [base], task })
   const file = (t: Store, x: string) => t.get('select location from asset_versions where id=?', x)?.location as string
   const who = (t: Store, names: string[]): Character[] => cast(t).filter((c) => names.includes(c.name))
-  const originals = (t: Store, l: Character[], each = 2) => l.map((c) => ({ name: c.name, sheet: c.sheet ?? c.notes, lock: CANON[c.name] ?? 'none, judge against the pictures', files: c.images.slice(0, each).map((x) => file(t, x)) }))
+  const originals = (t: Store, l: Character[], each = 4) => l.map((c) => ({ name: c.name, sheet: c.sheet ?? c.notes, lock: CANON[c.name] ?? 'none, judge against the pictures', files: c.images.slice(0, each).map((x) => file(t, x)) }))
   const brief = (t: Store) => cast(t).map((c) => ({ name: c.name, notes: c.notes, sheet: c.sheet }))
   const next = (t: Store, type: string, c: string, more: Row = {}) => enqueue(t, type, { campaign: c, ...more }, { campaign: c })
   const live = (t: Store, c: string) => status(t, c) === 'MAKING', STOPPED = { skipped: 'This video was stopped' }
@@ -81,7 +81,8 @@ export function toonHandlers(main: Store, data: string, o: { run?: Exec; every?:
     async toon_picture(i, { store: t }) {
       if (!live(t, i.campaign)) return STOPPED
       const p = planOf(t, i.campaign), key = `${i.campaign}/picture/${i.n}`, shot = p.story.shots[i.n - 1] as Row, l = who(t, shot.characters), first = i.n > 1 ? good(t, `${i.campaign}/picture/1`) : undefined, set = settings(t).together
-      const refs = [...l.flatMap((c) => c.images.slice(0, 2)), ...(set && l.length > 1 ? [set] : [])].map((x) => file(t, x)), all = [...refs, ...(first ? [first.location] : [])]
+      // Every picture the owner sent is a reference: up to eight in all, shared out between the characters in the shot.
+      const per = Math.max(1, Math.floor(8 / Math.max(1, l.length))), refs = [...l.flatMap((c) => c.images.slice(0, per)), ...(set && l.length > 1 ? [set] : [])].map((x) => file(t, x)), all = [...refs, ...(first ? [first.location] : [])]
       let a = good(t, key)
       while (!a) {
         const old = latest(t, key), waiting = old?.quality_status === 'unreviewed' ? old : undefined, k = waiting ? waiting.version - 1 : old?.version ?? 0
@@ -128,7 +129,7 @@ export function toonHandlers(main: Store, data: string, o: { run?: Exec; every?:
           a = register(t, { key, campaign: i.campaign, kind: 'shot', provider: 'ltx-video', file: takeFile(r, dir(i.campaign)), width: W, height: H, prompt, params: { try: k }, rights: 'Animated from the owner\'s characters with LTX' }, media); a = done(k)
           if (!a) { why = 'the same shot came back'; continue }
         }
-        if (a.quality_status === 'unreviewed') { const clip = a.location as string, r = await claude(i.campaign, MOTION, { picture: from.location, originals: originals(t, l, 1), sheets: contactSheets(a.location, join(dir(i.campaign), `sheets-${i.n}-${k}`), 3), frames: [0.2, SHOT / 2, SHOT - 0.3].map((s, j) => keyFrame(clip, s, join(dir(i.campaign), `key-${i.n}-${k}-${j}.png`))), asked: shot.motion }, 'motion check'); judged(t, a, 'toon-motion-inspector', 'motion', r, MOTION.checks); a = done(k)! }
+        if (a.quality_status === 'unreviewed') { const clip = a.location as string, r = await claude(i.campaign, MOTION, { picture: from.location, originals: originals(t, l, 4), sheets: contactSheets(a.location, join(dir(i.campaign), `sheets-${i.n}-${k}`), 3), frames: [0.2, SHOT / 2, SHOT - 0.3].map((s, j) => keyFrame(clip, s, join(dir(i.campaign), `key-${i.n}-${k}-${j}.png`))), asked: shot.motion }, 'motion check'); judged(t, a, 'toon-motion-inspector', 'motion', r, MOTION.checks); a = done(k)! }
         if (a.quality_status === 'passed') { if (i.n < SHOTS) next(t, 'toon_clip', i.campaign, { n: i.n + 1 }); else next(t, 'toon_edit', i.campaign); return { shot: a.id } }
         why = JSON.parse(a.params).why
       }

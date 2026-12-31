@@ -2,6 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import sharp from 'sharp'
 import { join } from 'node:path'
 import { spent } from '../src/budget.ts'
 import { control, setControl } from '../src/brain.ts'
@@ -72,4 +73,14 @@ test('Animation: the page is open, its data needs the key, and only the owner ca
     for (const p of ['approve', 'test', 'choose', 'cast', 'start', 'settings', 'accounts', 'autopilot']) assert.equal((await call('POST', '/api/toon/' + p, SV, {})).status, 403)
     assert.equal((await call('POST', '/api/toon/stop', SV, {})).status, 200); assert.equal(control(t).publishing, 'stopped'); assert.equal(control(main).publishing, 'on')
   } finally { g.close() }
+})
+
+test('Animation: every picture the owner sent is a reference for drawing the shots', async () => {
+  const x = await studio(), { t, main, data } = x, { uploadImage } = await import('../src/images.ts')
+  const png = (await sharp({ create: { width: 600, height: 800, channels: 3, background: '#c84' } }).png().toBuffer()).toString('base64')
+  const side = await uploadImage(t, T.toonDir(data), 'side.png', png), back = await uploadImage(t, T.toonDir(data), 'back.png', png), bean = T.cast(t)[0]
+  T.saveCharacter(t, { id: bean.id, name: 'Bean', notes: bean.notes, images: [x.img, side.id, back.id] }); await x.work()
+  T.startTest(main, t); await x.work()
+  const want = [x.img, side.id, back.id].map((id) => t.get('select location from asset_versions where id=?', id)!.location)
+  for (const w of want) assert.ok(x.log[0].refs.includes(w), 'missing reference ' + w)
 })
