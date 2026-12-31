@@ -54,6 +54,11 @@ test('Animation: the characters and Trinity never post to each other\'s accounts
   const p = prepare(main, k, { base: 'https://x.test', secret: 's' }); assert.equal(p.publications.find((q) => q.platform === 'instagram')?.accountId, 'ig-tri')
   await syncAccounts(main, G); assert.equal(prepare(main, k, { base: 'https://x.test', secret: 's' }).publications.find((q) => q.platform === 'instagram')?.accountId, 'ig-tri')
 })
+test('Animation: a named character gets its locked look from the production bible, and the checks read it', async () => {
+  const { t } = await studio(); const bean = T.cast(t)[0]; assert.match(bean.notes, /curious|curled forelock/)
+  const r = T.saveCharacter(t, { name: 'Rocco', images: [bean.images[0]] }); assert.match(r.notes, /two blunt ivory horns on the nose only/); assert.match(T.saveCharacter(t, { name: 'Ada', notes: 'Own look', images: [bean.images[0]] }).notes, /^Own look$/)
+})
+
 test('Animation: characters and stories are checked before anything is drawn', async () => {
   const { t, img } = await studio(); assert.throws(() => T.saveCharacter(t, { name: '', images: [img] }), /name/); assert.throws(() => T.saveCharacter(t, { name: 'Bean', images: [img] }), /already has/); assert.throws(() => T.saveCharacter(t, { name: 'Z', images: ['no'] }), /no longer here/); assert.throws(() => T.saveCharacter(t, { name: 'Z', images: [] }), /1 to 4/)
   const c = T.cast(t); assert.deepEqual(storyProblems(STORY, c), []); assert.match(storyProblems({ ...STORY, shots: [shot(1), { ...shot(2), characters: ['Mickey'] }] }, c).join(), /Mickey/); assert.ok(storyProblems({ ...STORY, shots: [shot(1)] }, c).length); assert.ok(storyProblems({} as Row, c).length)

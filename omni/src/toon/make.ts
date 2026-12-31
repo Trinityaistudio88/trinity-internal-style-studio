@@ -12,6 +12,7 @@ import { cachedReview, certify, checkVideo, contactSheets, detUnit, saveReview }
 import { tokens } from '../skills.ts'
 import { CRITIC, FINAL, IDEAS, JUDGE, LABEL, MOTION, PICTURE, SHEET, STORY, captions, failedChecks, storyProblems } from './story.ts'
 import { SECONDS, SHOT, SHOTS, cast, finish, hold, moneyReason, newEpisode, nextSlots, planOf, results, sameWords, savePlan, settings, shotUsd, status, toonDir, write, type Character } from './studio.ts'
+import { CANON } from './canon.ts'
 export const W = 1080, H = 1920, FPS = 24, TRIES = 2, STORY_GATE = 85
 const ff = (args: string[]) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...args], { maxBuffer: 1e8 })
 // One still from a shot, used for the identity check of the start, middle and end.
@@ -37,7 +38,7 @@ export function toonHandlers(main: Store, data: string, o: { run?: Exec; every?:
   const claude = (c: string | null, a: { system: string; schema: Row }, input: Row, task: string, model = 'sonnet') => askClaude(main, c ?? 'toon_studio', a.system, JSON.stringify(input), a.schema, o.run, { model, dirs: [base], task })
   const file = (t: Store, x: string) => t.get('select location from asset_versions where id=?', x)?.location as string
   const who = (t: Store, names: string[]): Character[] => cast(t).filter((c) => names.includes(c.name))
-  const originals = (t: Store, l: Character[], each = 2) => l.map((c) => ({ name: c.name, sheet: c.sheet ?? c.notes, files: c.images.slice(0, each).map((x) => file(t, x)) }))
+  const originals = (t: Store, l: Character[], each = 2) => l.map((c) => ({ name: c.name, sheet: c.sheet ?? c.notes, lock: CANON[c.name] ?? 'none, judge against the pictures', files: c.images.slice(0, each).map((x) => file(t, x)) }))
   const brief = (t: Store) => cast(t).map((c) => ({ name: c.name, notes: c.notes, sheet: c.sheet }))
   const next = (t: Store, type: string, c: string, more: Row = {}) => enqueue(t, type, { campaign: c, ...more }, { campaign: c })
   const live = (t: Store, c: string) => status(t, c) === 'MAKING', STOPPED = { skipped: 'This video was stopped' }

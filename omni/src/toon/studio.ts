@@ -9,6 +9,7 @@ import { BOGOTA_OFFSET } from '../policy.ts'
 import { approve, prepare, publishingStopped, toonAccounts, type Ghl } from '../publishing.ts'
 import { enqueue, requeue } from '../queue.ts'
 import { saveReview } from '../sentinel.ts'
+import { CANON } from './canon.ts'
 export const openToon = (data: string) => new Store(join(data, 'toon.db')), toonDir = (data: string) => join(data, 'toon')
 export const SHOT = 6, SHOTS = 2, SECONDS = SHOT * SHOTS, FREE_AFTER = 5, MAX_CAST = 6, MAX_WAITING = 4
 export const MODELS = { 'ltx-2-3-fast': 'Lower cost', 'ltx-2-5-fast': 'Higher cost' } as const
@@ -40,7 +41,7 @@ export function saveCharacter(t: Store, a: Row): Character {
   if (!images.length || images.length > 4) throw new Error('Add 1 to 4 pictures of the character')
   if (l.some((c) => c.id !== a.id && c.name.toLowerCase() === name.toLowerCase())) throw new Error('Another character already has this name')
   if (!old && l.length >= MAX_CAST) throw new Error(`The studio works with up to ${MAX_CAST} characters`)
-  const notes = String(a.notes ?? '').trim().slice(0, 600), same = !!old && old.name === name && old.notes === notes && old.images.join() === images.join(), c: Character = { id: old?.id ?? id('chr'), name, notes, images, sheet: same ? old.sheet : null }
+  const notes = (String(a.notes ?? '').trim() || CANON[name] || '').slice(0, 900), same = !!old && old.name === name && old.notes === notes && old.images.join() === images.join(), c: Character = { id: old?.id ?? id('chr'), name, notes, images, sheet: same ? old.sheet : null }
   write(t, 'cast', old ? l.map((x) => (x.id === c.id ? c : x)) : [...l, c])
   if (!c.sheet) enqueue(t, 'toon_sheet', { character: c.id, images, name, notes, at: now() })
   return c
