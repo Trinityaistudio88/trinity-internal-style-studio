@@ -29,7 +29,11 @@ dc exec -T gateway node --disable-warning=ExperimentalWarning -e '
 const { DatabaseSync } = require("node:sqlite"), d = new DatabaseSync("/data/trinity.db", { readOnly: true })
 const say = (a, b) => console.log(a.padEnd(26), b), q = (s) => { try { return d.prepare(s).all() } catch { return [] } }
 say("Claude skills loaded", q("select count(*) n from skills where kind=\u0027technique\u0027")[0]?.n ?? 0)
-for (const p of q("select provider,status from provider_connections order by provider")) say("Connection " + p.provider, p.status)
+const set = (id) => JSON.parse(q("select value from studio_settings where id=\u0027" + id + "\u0027")[0]?.value ?? "{}"), on = set("ai_connected"), off = set("ai_manager").on ?? {}, models = set("ai_models")
+// The paid services are run by the AI Manager, so its own state is shown and not the label they started with.
+const paid = { "ltx-video": "LTX video", "gemini-api": "Gemini pictures", relaymodels: "RelayModels", neokens: "Neokens" }
+for (const p of q("select provider,status from provider_connections order by provider")) if (!paid[p.provider]) say("Connection " + p.provider, ["openai-api", "generative-video"].includes(p.provider) && p.status === "BLOCKED" ? "LOCKED ON PURPOSE" : p.status)
+for (const [p, name] of Object.entries(paid)) say(name, !on[p] ? "NOT READY (no key or no prices)" : off[p] === false ? "SWITCHED OFF" : "READY" + (models[p]?.length ? ", " + models[p].length + " models" : ""))
 const w = JSON.parse(q("select value from studio_settings where id=\u0027research\u0027")[0]?.value ?? "{}"); say("Accounts to watch", (w.accounts ?? []).length)
 say("Paid AI this month", "$" + (q("select coalesce(sum(coalesce(cost_usd,reserved_usd)),0) n from paid_calls where month=\u0027" + new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 7) + "\u0027")[0]?.n ?? 0).toFixed(2)); say("Jobs", q("select status,count(*) n from production_jobs group by status").map((x) => x.n + " " + x.status).join(", ") || "none yet")
 ' || echo "The studio records could not be read."
