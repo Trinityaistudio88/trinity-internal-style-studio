@@ -2,6 +2,7 @@
 """Episode 1, "The Hot Coffee": animates the owner's three-panel storyboard with no paid service.
 Soft masks move ears, brows and bodies; eyelids are painted; sound is synthesized here.
     python3 hot_coffee.py storyboard.jpg out.mp4            # full episode
+    python3 hot_coffee.py storyboard.jpg out.mp4 --shot basket.mp4   # sequence 2 comes from a 10 s video clip
     python3 hot_coffee.py storyboard.jpg out.png --still 7  # one frame at 7 s, to check by eye
 Coordinates are pixels of the 1600x853 storyboard."""
 import math, subprocess, sys, wave
@@ -249,6 +250,13 @@ def soundtrack(path):
     with wave.open(path, 'wb') as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix * 32000).astype(np.int16).tobytes())
 
+def frames_of(clip):                                # the clip as 30 fps frames filling 1080x1920
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', clip, '-vf', f'scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS}', '-t', '10',
+                          '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], check=True, capture_output=True).stdout
+    size = W * H * 3; out = [raw[i:i + size] for i in range(0, len(raw) - size + 1, size)]
+    assert len(out) >= 9 * FPS, 'the clip must be about 10 seconds long'
+    return out
+
 def main():
     board = Image.open(sys.argv[1]).convert('RGB'); assert board.size == (1600, 853), 'this episode is set to the 1600x853 storyboard'
     panels = [Panel(board, i) for i in range(3)]; out = sys.argv[2]
@@ -258,7 +266,10 @@ def main():
     ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', wav,
                            '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-af', 'loudnorm=I=-14:TP=-2:LRA=11,aresample=48000',
                            '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
-    for n in range(30 * FPS): ff.stdin.write(frame(panels, n / FPS).tobytes())
+    shots = frames_of(sys.argv[sys.argv.index('--shot') + 1]) if '--shot' in sys.argv else []
+    for n in range(30 * FPS):
+        k = n - 10 * FPS
+        ff.stdin.write(shots[min(k, len(shots) - 1)] if shots and 0 <= k < 10 * FPS else frame(panels, n / FPS).tobytes())
     ff.stdin.close(); assert ff.wait() == 0
 
 if __name__ == '__main__': main()
