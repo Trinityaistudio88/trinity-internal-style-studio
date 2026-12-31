@@ -41,7 +41,7 @@ const fills = (x: Row, p: Row[], w: number, h: number) => (p.length === 1 || (p.
 // A finished design gets its pictures by key. Designs that show a loose object get it cut out of its plain background first.
 async function designFill(t: Row, images: Row[], own: Row[]) {
   const files = new Map<string, string>([...own.filter((x) => x.use === 'show').map((x) => [x.key, x.location] as const), ...images.map((x) => [String(x.asset_key).split('/').at(-1)!, x.location as string] as const)]), cut = TEMPLATES[t.id]?.cutout, logo = own.find((x) => x.use === 'logo')
-  const src = async (k: string) => { const f = files.get(k); if (!f) throw new Error(`The template picture ${k} is missing`); return cut ? 'data:image/png;base64,' + (await cutOut(f)).toString('base64') : await dataUri(f) }, pics: string[] = await Promise.all((t.pics ?? []).map(src)), m = t.id === 'anatomy' ? await sharp(Buffer.from(pics[0].split(',')[1], 'base64')).metadata() : null
+  const src = async (k: string, i: number) => { const f = files.get(k); if (!f) throw new Error(`The template picture ${k} is missing`); return cut && i >= (TEMPLATES[t.id].plates ?? 0) ? 'data:image/png;base64,' + (await cutOut(f)).toString('base64') : await dataUri(f) }, pics: string[] = await Promise.all((t.pics ?? []).map(src)), m = t.id === 'anatomy' ? await sharp(Buffer.from(pics[0].split(',')[1], 'base64')).metadata() : null
   return { id: t.id as string, words: t.words as string[], items: (t.items ?? []) as string[], pics, ...(t.tone ? { tone: t.tone as string } : {}), ...(m ? { ratio: m.width! / m.height! } : {}), ...(logo ? { logo: await dataUri(logo.location, 600) } : {}) }
 }
 async function templateProps(t: Row, seconds: number, images: Row[], own: Row[], audio: string) {

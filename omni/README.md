@@ -44,7 +44,7 @@ Claude writes and directs the reels, films products with the 3D camera, and move
 Skills packed from Claude (a `.skill` file) are added on the Library page. A plan uses at most two of them, beside the owner's own prompts.
 
 ## Photo sets
-`src/looks.ts` holds ten studio sets, such as Dark Studio, Sunlit Stone, Clear Water and Colour Room. Each has its own place, light, colours and lens. Name one in the request ("in the Clear Water look"), or the plan chooses one and avoids those of the last few pieces.
+`src/looks.ts` holds fourteen studio sets, such as Dark Studio, Sunlit Stone, Clear Water and Colour Room. Each has its own place, light, colours and lens. Name one in the request ("in the Clear Water look"), or the plan chooses one and avoids those of the last few pieces.
 
 The studio adds the set, the frame for the format and one photographic finish to every picture request, so quality does not depend on what the plan remembered. A picture made to be cut out is asked for on flat grey and is cut out at once as a test. The critic checks a named list of faults that real attempts had, and whether the product is recognised at phone size.
 
@@ -53,7 +53,7 @@ The studio adds the set, the frame for the format and one photographic finish to
 
 ## Finished reel designs
 
-Thirty-nine designs come with what each one is for and needs in `src/templates.ts`. Every design works as a reel, a post, a story, a wide banner and a carousel: `workers/remotion/Templates.tsx` and `Cinema.tsx` film them and `src/layouts.ts` draws the still ones. Ask for one by name ("Use the Big Offer template for a story about ..."), or let the plan choose one when it suits the idea and the length. A plan that gives a design the wrong number of words or pictures is sent back with the reason.
+Forty-nine designs come with what each one is for and needs in `src/templates.ts`. Every design works as a reel, a post, a story, a wide banner and a carousel: `workers/remotion/Templates.tsx`, `Cinema.tsx` and `Scenes.tsx` film them and `src/layouts.ts` draws the still ones. Ask for one by name ("Use the Big Offer template for a story about ..."), or let the plan choose one when it suits the idea and the length. A plan that gives a design the wrong number of words or pictures is sent back with the reason.
 
 ## LTX video (optional, paid)
 

@@ -3,12 +3,12 @@ import React from 'react'
 import { AbsoluteFill, Img, useCurrentFrame } from 'remotion'
 import { B, inOut, sans, serif, tw } from './kit'
 import { abs, big, cover, Edge, fit, Grain, INK, lin, Logo, lum, PAPER, Sweep, Up, type Css, type P } from './parts'
-const wave = (t: number) => (1 - Math.cos(Math.PI * t)) / 2
-const shadeUp = 'linear-gradient(180deg, rgba(0,0,0,.78) 6%, transparent 40%)', shadeLow = 'linear-gradient(180deg, transparent 56%, rgba(0,0,0,.86) 84%)'
+export const wave = (t: number) => (1 - Math.cos(Math.PI * t)) / 2
+export const shadeUp = 'linear-gradient(180deg, rgba(0,0,0,.78) 6%, transparent 40%)', shadeLow = 'linear-gradient(180deg, transparent 56%, rgba(0,0,0,.86) 84%)'
 // Letters that come into focus one after another.
-const Focus: React.FC<{ text: string; at: number; style: Css; each?: number }> = ({ text, at, style, each = 1.6 }) => { const f = useCurrentFrame()
+export const Focus: React.FC<{ text: string; at: number; style: Css; each?: number }> = ({ text, at, style, each = 1.6 }) => { const f = useCurrentFrame()
   return <div style={{ whiteSpace: 'nowrap', ...style }}>{[...text].map((c, i) => { const k = at < 0 ? 1 : tw(f, at + i * each, at + i * each + 13, 0, 1); return <span key={i} style={{ display: 'inline-block', whiteSpace: 'pre', opacity: k, filter: k < 1 ? `blur(${(1 - k) * 22}px)` : undefined, transform: `translateY(${(1 - k) * 46}px) scale(${1.25 - k * 0.25})` }}>{c}</span> })}</div> }
-const Close: React.FC<{ text: string; at: number; logo?: string; bottom?: number; color?: string }> = ({ text, at, logo, bottom = 340, color = B.white }) => <div style={abs({ left: 84, right: 84, bottom, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 40 })}><Up at={at}><span style={{ fontFamily: sans, fontWeight: 620, fontSize: 44, lineHeight: 1.2, color }}>{text}</span></Up><Logo src={logo} at={at + 5} style={{ flex: 'none' }} /></div>
+export const Close: React.FC<{ text: string; at: number; logo?: string; bottom?: number; color?: string }> = ({ text, at, logo, bottom = 340, color = B.white }) => <div style={abs({ left: 84, right: 84, bottom, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 40 })}><Up at={at}><span style={{ fontFamily: sans, fontWeight: 620, fontSize: 44, lineHeight: 1.2, color }}>{text}</span></Up><Logo src={logo} at={at + 5} style={{ flex: 'none' }} /></div>
 
 // 34. A drop of glass rolls past everything a product is made of and shows each one upside down, as real glass does. Then it opens into the product.
 const Glass: React.FC<{ x: number; y: number; r: number; o?: number; children?: React.ReactNode }> = ({ x, y, r, o = 1, children }) => <>
