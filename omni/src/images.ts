@@ -79,16 +79,32 @@ export async function dataUri(file: string, max = 2200): Promise<string> {
   const m = await sharp(file).metadata(), png = !!m.hasAlpha, p = sharp(file).resize(max, max, { fit: 'inside', withoutEnlargement: true })
   return `data:image/${png ? 'png' : 'jpeg'};base64,${(await (png ? p.png() : p.jpeg({ quality: 93, chromaSubsampling: '4:4:4' })).toBuffer()).toString('base64')}`
 }
+// Solves a small set of linear equations, each row holding its factors and then its result.
+const solve = (m: number[][]) => { const n = m.length
+  for (let i = 0; i < n; i++) { let top = i; for (let r = i + 1; r < n; r++) if (Math.abs(m[r][i]) > Math.abs(m[top][i])) top = r; [m[i], m[top]] = [m[top], m[i]]
+    for (let r = 0; r < n; r++) if (r !== i) { const k = m[r][i] / m[i][i]; for (let c = i; c <= n; c++) m[r][c] -= k * m[i][c] } }
+  return m.map((r, i) => r[n] / r[i]) }
 // Lifts one object off a plain background. It removes only what is joined to the edge of the picture, so light parts inside the object stay.
 export async function cutOut(file: string): Promise<Buffer> {
   const m = await sharp(file).metadata(); if (m.hasAlpha && !(await sharp(file).stats()).isOpaque) return await sharp(file).trim().png().toBuffer()
   const { data, info } = await sharp(file).resize(1400, 1400, { fit: 'inside', withoutEnlargement: true }).removeAlpha().toColourspace('srgb').raw().toBuffer({ resolveWithObject: true }), W = info.width, H = info.height, seen = new Uint8Array(W * H), todo: number[] = []
   const edge = [...Array.from({ length: W }, (_, x) => [x, (H - 1) * W + x]).flat(), ...Array.from({ length: H }, (_, y) => [y * W, y * W + W - 1]).flat()], mid = [0, 1, 2].map((c) => edge.map((p) => data[p * 3 + c]).sort((a, b) => a - b)[edge.length >> 1])
-  const far = (p: number) => Math.max(...[0, 1, 2].map((c) => Math.abs(data[p * 3 + c] - mid[c]))), step = (p: number, q: number) => Math.max(...[0, 1, 2].map((c) => Math.abs(data[p * 3 + c] - data[q * 3 + c])))
-  if (edge.filter((p) => far(p) < 26).length < edge.length * 0.9) throw new Error('This picture has no plain background to cut the object from')
-  for (const p of edge) if (!seen[p] && far(p) < 26) { seen[p] = 1; todo.push(p) }
-  // A soft gradient in the background is followed step by step, a real edge is not.
-  while (todo.length) { const p = todo.pop()!, x = p % W; for (const q of [x ? p - 1 : -1, x < W - 1 ? p + 1 : -1, p - W, p + W]) if (q >= 0 && q < W * H && !seen[q] && far(q) < 44 && step(p, q) < 9) { seen[q] = 1; todo.push(q) } }
+  const off = (p: number) => Math.max(...[0, 1, 2].map((c) => Math.abs(data[p * 3 + c] - mid[c]))), rim = edge.filter((p) => off(p) < 26)
+  if (rim.length < edge.length * 0.9) throw new Error('This picture has no plain background to cut the object from')
+  // The background is predicted everywhere as a smooth surface through its known points, so a pale object on a pale ground is not mistaken for it.
+  const calm = await sharp(data, { raw: { width: W, height: H, channels: 3 } }).blur(1.2).raw().toBuffer(), at = (p: number) => { const x = (p % W) / W - 0.5, y = Math.floor(p / W) / H - 0.5; return [1, x, y, x * x, y * y, x * y] }, bg = new Float32Array(W * H * 3); let tol = 0
+  const learn = (known: number[]) => { const every = Math.ceil(known.length / 6000), some = known.filter((_, i) => i % every === 0), sets = some.map(at)
+    const k = [0, 1, 2].map((c) => solve(Array.from({ length: 6 }, (_, i) => [...Array.from({ length: 6 }, (_, j) => sets.reduce((n, s) => n + s[i] * s[j], i === j ? 1e-6 : 0)), sets.reduce((n, s, q) => n + s[i] * calm[some[q] * 3 + c], 0)])))
+    for (let p = 0; p < W * H; p++) { const s = at(p); for (let c = 0; c < 3; c++) bg[p * 3 + c] = k[c].reduce((n, v, i) => n + v * s[i], 0) }
+    const miss = some.map(far).sort((a, b) => a - b); tol = Math.min(14, Math.max(4, miss[Math.floor(miss.length * 0.98)] * 1.6)) }
+  const far = (p: number) => Math.max(...[0, 1, 2].map((c) => Math.abs(calm[p * 3 + c] - bg[p * 3 + c])))
+  // A soft shadow is the background made darker in equal measure. An object of another tint is not.
+  const shade = (p: number) => { const k = [0, 1, 2].map((c) => calm[p * 3 + c] / Math.max(1, bg[p * 3 + c])); return Math.max(...k) < 1 && Math.min(...k) > 0.82 && Math.max(...k) - Math.min(...k) < 0.018 }
+  const step = (p: number, q: number) => Math.max(...[0, 1, 2].map((c) => Math.abs(calm[p * 3 + c] - calm[q * 3 + c])))
+  const flood = () => { seen.fill(0); for (const p of edge) if (!seen[p] && far(p) < Math.max(tol, 8)) { seen[p] = 1; todo.push(p) }
+    while (todo.length) { const p = todo.pop()!, x = p % W; for (const q of [x ? p - 1 : -1, x < W - 1 ? p + 1 : -1, p - W, p + W]) if (q >= 0 && q < W * H && !seen[q] && (far(q) < tol || (shade(q) && step(p, q) < 2.5))) { seen[q] = 1; todo.push(q) } } }
+  learn(rim); flood(); const found: number[] = []; for (let p = 0; p < W * H; p++) if (seen[p] && far(p) < tol) found.push(p)
+  if (found.length > edge.length) { learn(found); flood() }
   const mask = Buffer.from(seen.map((v) => (v ? 0 : 255))), one = { raw: { width: W, height: H, channels: 1 as const } }, soft = await sharp(mask, one).blur(1.5).linear(2.6, -364).extractChannel(0).raw().toBuffer(), left = seen.reduce((a, b) => a + (b ? 0 : 1), 0) / (W * H)
   if (left < 0.02 || left > 0.92) throw new Error('The object could not be cut from its background')
   // The rim of the object still carries the old background, so its colour is taken from just inside the object.
@@ -96,4 +112,11 @@ export async function cutOut(file: string): Promise<Buffer> {
   const [near, share] = await Promise.all([sharp(kept, { raw: { width: W, height: H, channels: 3 } }).blur(3).raw().toBuffer(), sharp(inside, one).blur(3).extractChannel(0).raw().toBuffer()])
   for (let p = 0; p < W * H; p++) if (!inside[p] && share[p] > 12) for (let c = 0; c < 3; c++) data[p * 3 + c] = Math.min(255, (near[p * 3 + c] * 255) / share[p])
   return await sharp(data, { raw: { width: W, height: H, channels: 3 } }).joinChannel(soft, { raw: { width: W, height: H, channels: 1 } }).png().toBuffer().then((b) => sharp(b).trim().png().toBuffer())
+}
+
+// A picture made to be cut out is tried at once, while it can still be made again.
+export async function cutProblems(file: string): Promise<string[]> {
+  try { const m = await sharp(file).metadata(), f = Math.min(1, 1400 / Math.max(m.width, m.height)), c = await sharp(await cutOut(file)).metadata()
+    return c.width > m.width * f * 0.985 || c.height > m.height * f * 0.985 ? ['The object touches the edge of the picture. Leave free space on every side'] : []
+  } catch (e: any) { return [`${e.message}. Use one flat even grey background without floor, shadow or vignette, clearly different from the object`] }
 }

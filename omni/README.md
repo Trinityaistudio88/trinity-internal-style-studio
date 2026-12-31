@@ -43,6 +43,11 @@ Claude writes and directs the reels, films products with the 3D camera, and move
 
 Skills packed from Claude (a `.skill` file) are added on the Library page. A plan uses at most two of them, beside the owner's own prompts.
 
+## Photo sets
+`src/looks.ts` holds ten studio sets, such as Dark Studio, Sunlit Stone, Clear Water and Colour Room. Each has its own place, light, colours and lens. Name one in the request ("in the Clear Water look"), or the plan chooses one and avoids those of the last few pieces.
+
+The studio adds the set, the frame for the format and one photographic finish to every picture request, so quality does not depend on what the plan remembered. A picture made to be cut out is asked for on flat grey and is cut out at once as a test. The critic checks a named list of faults that real attempts had, and whether the product is recognised at phone size.
+
 ## The 3D camera
 `workers/cinema/film.py` films product concepts with Blender (free software, runs on this server, no account and no credits). Claude gives a reel scene a `film` choice (form, material, set, move, frame); `src/cinema.ts` checks it, films it, develops it to 1080x1920 and keeps the shot for reuse in `data/film`. It films objects only: never people, logos or words, and the piece says it is a concept. Slow moves are filmed at 10 pictures a second and the lab fills in the rest, so a 3 second shot takes a few minutes on 4 processor cores and roughly three times that on a small server. Every reel also gets the same finish: rising words, the halo, light on the cuts, grain and a film score made by `workers/score.py`.
 

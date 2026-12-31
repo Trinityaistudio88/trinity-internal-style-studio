@@ -5,6 +5,7 @@ import { DEFAULT_MODE, MODES, SPECS, CANON, type Format, type Mode } from './pol
 import { select, load, library, matchReferences, fromClaude } from './skills.ts'
 import { route } from './governance.ts'
 import { findReusable } from './assets.ts'
+import { lookProblems } from './looks.ts'
 import { resolveImages, type OwnImage } from './images.ts'
 import { PERSON } from './brand.ts'
 import { isReinvention, planProblems } from './engine.ts'
@@ -45,7 +46,8 @@ export function planAssets(s: Store, b: Brief, wanted: { key: string; descriptio
 // Orders an image brief the way image models read best, drops repeats and refuses instructions that break the canon.
 export function optimizePrompt(brief: Row): { prompt: string; problems: string[] } {
   const order = ['subject', 'setting', 'elements', 'composition', 'lighting', 'materials', 'details', 'camera', 'palette', 'feeling', 'aspect', 'space', 'negative'], seen = new Set<string>(), problems: string[] = []
-  const keys = [...order.filter((k) => brief[k]), ...Object.keys(brief).filter((k) => !order.includes(k))]
+  // The look is written out in full by finish(), so its short name stays out of the text.
+  const keys = [...order.filter((k) => brief[k]), ...Object.keys(brief).filter((k) => k !== 'look' && !order.includes(k))]; problems.push(...lookProblems(brief))
   const parts = keys.map((k) => { const kept = String(brief[k]).split(/[,;]\s*/).map((x) => x.trim()).filter((x) => { const n = x.toLowerCase(); if (!x || (k !== 'negative' && seen.has(n))) return false; if (k !== 'negative') seen.add(n); return true }); return kept.length ? `${k}: ${kept.join(', ')}` : '' }).filter(Boolean)
   const positive = keys.filter((k) => k !== 'negative').map((k) => brief[k]).join(' ')
   if (/\b(logo|wordmark|headline|caption|text reading)\b/i.test(positive)) problems.push('Text and logos are composited later, never generated')

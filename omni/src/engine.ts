@@ -3,6 +3,7 @@
 import type { Brief, Need } from './director.ts'
 import type { Row } from './db.ts'
 import { templateProblems } from './templates.ts'
+import { LOOKS } from './looks.ts'
 export const LENSES = ['24mm', '35mm', '50mm', '85mm', '100mm macro'] as const
 export const ACTS = ['familiar', 'sensory', 'question', 'reinvention', 'proof', 'desire', 'signature'] as const
 export const MOVES = ['push', 'pull', 'left', 'right', 'rise', 'sink', 'still'] as const
@@ -14,7 +15,7 @@ const S = { type: 'string' }, texts = (k: readonly string[]) => Object.fromEntri
 export const SHOT_SCHEMA = { type: 'object', properties: { index: { type: 'integer' }, scene: S, act: { enum: ACTS }, start: S, end: S, lens: { enum: LENSES }, move: { enum: MOVES }, accept: { type: 'array', items: S }, ...texts(SHOT_FIELDS) }, required: ['index', 'scene', 'lens', 'move', 'accept', ...SHOT_FIELDS] }
 export const PRODUCT_SCHEMA = { type: 'object', properties: { master: S, ...texts(PRODUCT_FIELDS) }, required: ['master', ...PRODUCT_FIELDS] }
 export const INNOVATION_SCHEMA = { type: 'object', properties: texts(INNOVATION_FIELDS), required: [...INNOVATION_FIELDS] }
-export const IMAGE_SCHEMA = { type: 'object', additionalProperties: { type: 'object', properties: texts(IMAGE_FIELDS), required: [...IMAGE_FIELDS] } }
+export const IMAGE_SCHEMA = { type: 'object', additionalProperties: { type: 'object', properties: { ...texts(IMAGE_FIELDS), look: { enum: Object.keys(LOOKS) } }, required: [...IMAGE_FIELDS] } }
 export const isReinvention = (t: string) => /\b(reinvent\w*|redesign\w*|rebrand\w*|re-?imagin\w*)\b/i.test(t)
 // A new product is planned in full wherever pictures can be made. Websites have their own structure.
 export const needsProduct = (b: Brief) => !b.format.startsWith('website') && isReinvention(b.instruction)
