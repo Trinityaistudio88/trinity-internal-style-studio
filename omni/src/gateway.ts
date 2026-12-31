@@ -26,6 +26,8 @@ import { managerView, setRules, startPaid } from './budget.ts'
 import { techniques } from './packs.ts'
 import { connectInstagram, instagram, type Meta, researchView, runResearch, setWatch, useIdea } from './research.ts'
 import { askChange, currentBatch, pieces, planMonth } from './month.ts'
+import { openToon } from './toon/studio.ts'
+import { toonRoutes } from './toon/routes.ts'
 // Small samples of the owner's thumbnail styles. They show the founder, so they are only given to a signed-in page.
 const covers = () => COVERS.map((c) => { const f = join(import.meta.dirname, `../library/brand/covers/${c.code}.webp`); return { code: c.code, name: c.name, needs: c.needs ?? null, image: existsSync(f) ? 'data:image/webp;base64,' + readFileSync(f).toString('base64') : null } })
 const obj = (p: Row, required: string[] = []) => ({ type: 'object', properties: p, required, additionalProperties: false }), str = { type: 'string' }, FORMAT = { type: 'string', enum: ['reel', 'carousel', 'static', 'ad', 'branding', 'product', 'website', 'website3d'] }
@@ -52,7 +54,7 @@ function check(schema: Row, a: Row) {
   for (const r of schema.required) if (a[r] === undefined) throw new Bad(400, 'missing ' + r)
   for (const [k, v] of Object.entries(a)) { const p = schema.properties[k]; if (!p) throw new Bad(400, 'unknown field ' + k); const t = Array.isArray(v) ? 'array' : Number.isInteger(v) && p.type === 'integer' ? 'integer' : typeof v; if (t !== p.type || (p.enum && !p.enum.includes(v))) throw new Bad(400, 'invalid ' + k); if (p.type === 'integer' && ((v as number) < p.minimum || (v as number) > p.maximum)) throw new Bad(400, 'invalid ' + k) }
 }
-export type Opt = { service: string; owner: string; ghl?: ConstructorParameters<typeof LiveGhl> | null; web: string; meta?: Meta | null; drop?: string; mediaSecret?: string; data?: string }
+export type Opt = { service: string; owner: string; ghl?: ConstructorParameters<typeof LiveGhl> | null; web: string; meta?: Meta | null; drop?: string; mediaSecret?: string; data?: string; toon?: Store }
 export function gateway(s: Store, o: Opt) {
   if (o.service.length < 24 || o.owner.length < 24 || o.service === o.owner) throw new Error('Set two different tokens of at least 24 characters')
   const fails = new Map<string, { n: number; t: number }>()
@@ -124,7 +126,9 @@ export function gateway(s: Store, o: Opt) {
     'POST /api/jobs/supply': { owner: true, run: (a) => supplyImage(s, a.id, a.base64, o.data ?? 'data') },
     'POST /api/jobs/retry': { owner: true, run: (a) => ({ changed: requeue(s, a.id) }) },
     'POST /api/providers/verify': { owner: true, run: (a) => { verify(s, a.provider, String(a.evidence ?? 'owner confirmed sign-in')); resume(s, a.provider); return { ok: true } } },
+    ...(o.toon ? toonRoutes(s, o.toon, { data: o.data ?? 'data', ghl }) : {}),
   }
+  const stored = (sum: string) => s.get('select location from asset_versions where checksum=?', sum) ?? o.toon?.get('select location from asset_versions where checksum=?', sum)
   const send = (r: ServerResponse, code: number, v: unknown) => r.writeHead(code, { 'content-type': 'application/json' }).end(JSON.stringify(v ?? null))
   const file = (r: ServerResponse, f: string) => { r.writeHead(200, { 'content-type': ({ '.mp4': 'video/mp4', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.html': 'text/plain' } as Row)[extname(f)] ?? 'application/octet-stream', 'content-length': statSync(f).size }); createReadStream(f).pipe(r) }
   return createServer(async (q, r) => {
@@ -134,9 +138,9 @@ export function gateway(s: Store, o: Opt) {
       if (u.pathname === '/health') return send(r, 200, { ok: true, timezone: TIMEZONE })
       // The opening film of the page. Phones ask for it in parts.
       if (q.method === 'GET' && /^\/hero\.(mp4|jpg)$/.test(u.pathname)) { const f = join(o.web, u.pathname.slice(1)); if (!existsSync(f)) throw new Bad(404, 'No opening film'); const n = statSync(f).size, m = /^bytes=(\d+)-(\d*)$/.exec(String(q.headers.range ?? '')), a = m ? +m[1] : 0, z = m && m[2] ? Math.min(+m[2], n - 1) : n - 1; if (a > z) { r.writeHead(416, { 'content-range': `bytes */${n}` }).end(); return }; r.setHeader('cache-control', 'private, max-age=86400'); r.writeHead(m ? 206 : 200, { 'content-type': f.endsWith('jpg') ? 'image/jpeg' : 'video/mp4', 'accept-ranges': 'bytes', 'content-length': z - a + 1, ...(m ? { 'content-range': `bytes ${a}-${z}/${n}` } : {}) }); createReadStream(f, { start: a, end: z }).pipe(r); return }
-      if (q.method === 'GET' && (u.pathname === '/' || u.pathname === '/style-studio')) { const f = join(o.web, u.pathname === '/' ? 'index.html' : 'style-studio.html'); if (!existsSync(f)) throw new Bad(404, 'The existing F1 to F23 studio is added here once the repository is connected'); r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(readFileSync(f)); return }
+      if (q.method === 'GET' && (u.pathname === '/' || u.pathname === '/style-studio' || (o.toon && u.pathname === '/animation'))) { const f = join(o.web, u.pathname === '/' ? 'index.html' : u.pathname === '/animation' ? 'animation.html' : 'style-studio.html'); if (!existsSync(f)) throw new Bad(404, 'The existing F1 to F23 studio is added here once the repository is connected'); r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(readFileSync(f)); return }
       const sg = u.pathname.match(/^\/signed\/([0-9a-f]{64})\/(\d{10})\/([0-9a-f]{64})$/)
-      if (sg) { const a = o.mediaSecret && checkSigned(o.mediaSecret, sg[1], sg[2], sg[3]) ? s.get('select location from asset_versions where checksum=?', sg[1]) : null; if (!a || !existsSync(a.location)) throw new Bad(404, 'not found'); return file(r, a.location) }
+      if (sg) { const a = o.mediaSecret && checkSigned(o.mediaSecret, sg[1], sg[2], sg[3]) ? stored(sg[1]) : null; if (!a || !existsSync(a.location)) throw new Bad(404, 'not found'); return file(r, a.location) }
       const t = (q.headers.authorization ?? '').replace(/^Bearer /, ''), owner = same(t, o.owner)
       // Only wrong tokens are slowed down. Behind a proxy everyone shares one address, so a stranger must not be able to lock the owner out.
       if (!owner && !same(t, o.service)) { const f = fails.get(ip); if (f && f.n >= 10 && Date.now() - f.t < 60_000) throw new Bad(429, 'too many attempts'); fails.set(ip, { n: f && Date.now() - f.t < 60_000 ? f.n + 1 : 1, t: Date.now() }); throw new Bad(401, 'sign in') }
@@ -152,7 +156,7 @@ export function gateway(s: Store, o: Opt) {
         try { check(x.input, m.params.arguments ?? {}); return reply({ content: [{ type: 'text', text: JSON.stringify(x.run(s, m.params.arguments ?? {})) }] }) } catch (e: any) { return reply({ isError: true, content: [{ type: 'text', text: e.message }] }) }
       }
       const media = u.pathname.match(/^\/media\/([0-9a-f]{64})$/)
-      if (media) { const a = s.get('select location from asset_versions where checksum=?', media[1]); if (!a || !existsSync(a.location)) throw new Bad(404, 'not found'); return file(r, a.location) }
+      if (media) { const a = stored(media[1]); if (!a || !existsSync(a.location)) throw new Bad(404, 'not found'); return file(r, a.location) }
       const h = routes[`${q.method} ${u.pathname}`]; if (!h) throw new Bad(404, 'not found')
       if (h.owner && !owner) throw new Bad(403, 'only the owner can do this')
       return send(r, 200, await h.run(q.method === 'POST' ? await body(q) : {}, u))
@@ -166,6 +170,6 @@ if (import.meta.main) {
   // The saved skills are only the fallback when the original files are not in this copy.
   const saved = join(import.meta.dirname, '../skills'); if (!s.get('select id from skills limit 1') && existsSync(saved)) console.log('skills restored:', restoreSkills(s, saved))
   await seedBrand(s, join(e.TRI_DATA ?? 'data', 'media')).catch((x) => console.error('brand pictures were not read: ' + x.message))
-  const ghl: Opt['ghl'] = e.GHL_TOKEN && e.GHL_LOCATION_ID ? [e.GHL_TOKEN, e.GHL_LOCATION_ID] : null
-  gateway(s, { service: e.TRI_SERVICE_TOKEN ?? '', owner: e.TRI_OWNER_TOKEN ?? '', ghl, web: join(import.meta.dirname, '../web'), drop: e.TRI_LIBRARY, mediaSecret: e.TRI_MEDIA_SECRET, data: e.TRI_DATA ?? 'data' }).listen(Number(e.PORT ?? 8787), e.HOST ?? '127.0.0.1', () => { console.log('gateway ready'); if (ghl) startSender(s, new LiveGhl(...ghl)); console.log(ghl ? 'approved posts are sent automatically' : 'GoHighLevel is not connected, so nothing is sent') })
+  const toon = openToon(e.TRI_DATA ?? 'data'), ghl: Opt['ghl'] = e.GHL_TOKEN && e.GHL_LOCATION_ID ? [e.GHL_TOKEN, e.GHL_LOCATION_ID] : null
+  gateway(s, { service: e.TRI_SERVICE_TOKEN ?? '', owner: e.TRI_OWNER_TOKEN ?? '', ghl, web: join(import.meta.dirname, '../web'), drop: e.TRI_LIBRARY, mediaSecret: e.TRI_MEDIA_SECRET, data: e.TRI_DATA ?? 'data', toon }).listen(Number(e.PORT ?? 8787), e.HOST ?? '127.0.0.1', () => { console.log('gateway ready'); if (ghl) { startSender(s, new LiveGhl(...ghl)); startSender(toon, new LiveGhl(...ghl)) } console.log(ghl ? 'approved posts are sent automatically' : 'GoHighLevel is not connected, so nothing is sent') })
 }
