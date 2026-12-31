@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import sharp from 'sharp'
 import { askClaude, fits, generateImage, type Exec } from '../src/adapters.ts'
-import { MONTHLY_MAX_USD, ask, connected, estimate, keysFrom, managerView, rules, serveOne, setRules, spent, startPaid, usable, type Service } from '../src/budget.ts'
+import { MONTHLY_MAX_USD, ask, connected, estimate, helpers, keysFrom, readPrices, refreshPrices, managerView, rules, serveOne, setRules, spent, startPaid, usable, type Service } from '../src/budget.ts'
 import { Store } from '../src/db.ts'
 import { createCampaign } from '../src/director.ts'
 import { AllowanceExhausted, authorize, seedProviders, suspend, verify } from '../src/governance.ts'
@@ -14,8 +14,9 @@ import { liveShots } from '../src/handlers.ts'
 import { control, seedBrain } from '../src/brain.ts'
 delete process.env.ANTHROPIC_API_KEY; delete process.env.OPENAI_API_KEY; delete process.env.CODEX_API_KEY
 const ENV = { LTX_API_KEY: 'ltx-secret', GEMINI_API_KEY: 'gem-secret', RELAY_API_KEY: 'rel-secret', RELAY_MODEL: 'small', RELAY_PRICE_IN: '1', RELAY_PRICE_OUT: '2' }, K = keysFrom(ENV)
+const off = (async () => { throw new Error('no network in tests') }) as unknown as typeof fetch
 const setup = async (env: Record<string, string> = ENV) => {
-  const d = mkdtempSync(join(tmpdir(), 'tri-pay-')), s = new Store(join(d, 't.db')); seedProviders(s); seedBrain(s); clearInterval(startPaid(s, env as any, d, 1e9))
+  const d = mkdtempSync(join(tmpdir(), 'tri-pay-')), s = new Store(join(d, 't.db')); seedProviders(s); seedBrain(s); clearInterval(startPaid(s, env as any, d, 1e9, off))
   mkdirSync(join(d, 'media')); const pic = join(d, 'media', 'p.png'); await sharp({ create: { width: 90, height: 160, channels: 3, background: '#a52' } }).png().toFile(pic); return { s, d, pic }
 }
 const res = (body: any, status = 200) => new Response(Buffer.isBuffer(body) ? new Uint8Array(body) : JSON.stringify(body), { status })
@@ -49,7 +50,7 @@ test('Limit: a refused request is free, an unclear one counts as spent, and no k
 test('Limit: after a restart a clip is picked up again without a second charge; other open requests count as spent', async () => {
   const { s, d, pic } = await setup(), f = ltx(), a = ask(s, 'ltx-video', null, clip(pic), { every: 5 }); s.run("update paid_calls set status='running',reserved_usd=0.78,external_id='job1'")
   s.insert('paid_calls', { id: 'g', provider: 'gemini-api', input: {}, status: 'running', month: s.get('select month from paid_calls')!.month, reserved_usd: 0.15, created_at: 'x', updated_at: 'x' })
-  clearInterval(startPaid(s, ENV as any, d, 1e9)); await serveOne(s, K, d, { http: f.http, pause: 1 }); assert.ok((await a)!.file); assert.equal(f.sent.filter((x) => x.method === 'POST').length, 0); assert.equal(spent(s), 0.93)
+  clearInterval(startPaid(s, ENV as any, d, 1e9, off)); await serveOne(s, K, d, { http: f.http, pause: 1 }); assert.ok((await a)!.file); assert.equal(f.sent.filter((x) => x.method === 'POST').length, 0); assert.equal(spent(s), 0.93)
 })
 test('Limit: a service without a key or a price, or switched off, never runs; OpenAI is not in the list', async () => {
   const { s, d, pic } = await setup({ RELAY_API_KEY: 'k', RELAY_MODEL: 'm' }); assert.deepEqual(connected(s), { 'ltx-video': false, 'gemini-api': false, relaymodels: false, neokens: false }); assert.equal(await ask(s, 'ltx-video', null, clip(pic)), null)
@@ -85,5 +86,20 @@ test('Live shots: a shot is used only with the exact picture it was made from', 
 })
 test('Limit: the emergency stop also stops paid requests', async () => {
   const { s, d, pic } = await setup(); s.run("insert or replace into studio_settings (id,value,updated_at) values ('control','{\"production\":\"paused\"}','x')"); assert.notEqual(control(s).production, 'on')
-  const t = startPaid(s, ENV as any, d, 5); void ask(s, 'ltx-video', null, clip(pic), { every: 5, wait: 60 }); await new Promise((r) => setTimeout(r, 80)); clearInterval(t); assert.equal(s.get('select status from paid_calls')!.status !== 'running' && spent(s), 0); assert.ok(estimate('ltx-video', clip(pic), K) === 0.78)
+  const t = startPaid(s, ENV as any, d, 5, off); void ask(s, 'ltx-video', null, clip(pic), { every: 5, wait: 60 }); await new Promise((r) => setTimeout(r, 80)); clearInterval(t); assert.equal(s.get('select status from paid_calls')!.status !== 'running' && spent(s), 0); assert.ok(estimate('ltx-video', clip(pic), K) === 0.78)
+})
+test('Words: the manager picks the best value of every priced model, moves on when one fails, and rests a bad one', async () => {
+  const E2 = { RELAY_API_KEY: 'r', RELAY_MODELS: 'dear=5/25,cheap=0.1/0.4,noprice,free=0/0', NEOKENS_API_KEY: 'n', NEOKENS_BASE_URL: 'https://n.example/v1', NEOKENS_MODELS: 'middle=0.5/2' }, k = keysFrom(E2), { s, d } = await setup(E2); verify(s, 'claude-code', 't'); suspend(s, 'claude-code', 'allowance exhausted')
+  assert.deepEqual(helpers(s, 1000).map((x) => x.model), ['cheap', 'middle', 'dear']); const used: string[] = [], http = (async (_u: any, r: any) => { const m = JSON.parse(r.body).model; used.push(m); return res({ choices: [{ message: { content: m === 'cheap' ? '{"no":1}' : '{"word":"ok"}' } }], usage: { prompt_tokens: 100, completion_tokens: 10 } }) }) as typeof fetch, t = setInterval(() => void serveOne(s, k, d, { http }), 10)
+  const shape = { type: 'object', properties: { word: { type: 'string' } }, required: ['word'] }; for (const n of [1, 2, 3, 4]) assert.deepEqual(await askClaude(s, null, 'a', 'b' + n, shape, undefined, { backup: true }), { word: 'ok' }); clearInterval(t)
+  assert.equal(used[0], 'cheap'); assert.ok(used.filter((x) => x === 'cheap').length <= 3); assert.equal(used.at(-1), 'middle'); assert.ok(!helpers(s, 1000).some((x) => x.model === 'cheap' && x.usd < helpers(s, 1000)[0].usd)); setRules(s, { on: { neokens: false } }); assert.ok(!helpers(s, 1000).some((x) => x.provider === 'neokens'))
+})
+test('Prices: both public lists are read, only this key\'s text models are kept, and a job gets a model strong enough for it', async () => {
+  const relay = 'claude-haiku-5-5 | Haiku | — | text | text | ×1.3 | no | x | y\nhy4.1-flash | Hy | — | text | text | ×0.001 | no | x | y\ngpt-4o-transcribe | T | 16K | audio | text | ×1 | no | x | y\ngpt-6-luna | L | 1M | text+image | text | ×0.25 | r | x | y\nnot-mine | N | — | text | text | ×0.3 | no | x | y'
+  const neo = '| Model | API ID | Usage | NEOKENS PRO |\n| --- | --- | ---: | ---: |\n| Claude Haiku 5.5 | claude-haiku-5-5 | 1.3× | $0.13 | $0.078 |\n| GLM Uncensored | glm-uncensored | 59.85× | $5.985 | $3.5 |'
+  assert.deepEqual(readPrices('neokens', neo), [{ id: 'claude-haiku-5-5', in: 0.13, out: 0.13, weight: 1.3 }]); assert.deepEqual(readPrices('relaymodels', relay).map((m) => m.id), ['claude-haiku-5-5', 'hy4.1-flash', 'gpt-6-luna', 'not-mine'])
+  const e = { RELAY_API_KEY: 'r', NEOKENS_API_KEY: 'n' }, { s, d } = await setup(e), k = keysFrom(e); assert.equal(connected(s).relaymodels, false); let up = true
+  const http = (async (u: any) => { if (!up) throw new Error('away'); return /llms/.test(u) ? new Response(relay) : /pricing/.test(u) ? new Response(neo) : res({ data: ['claude-haiku-5-5', 'hy4.1-flash', 'gpt-6-luna', 'glm-uncensored'].map((id) => ({ id })) }) }) as typeof fetch
+  await refreshPrices(s, k, http); assert.equal(connected(s).relaymodels && connected(s).neokens, true); assert.deepEqual(helpers(s, 1000, 'month plan')[0].provider + ' ' + helpers(s, 1000, 'month plan')[0].model, 'neokens claude-haiku-5-5'); assert.equal(helpers(s, 1000)[0].model, 'gpt-6-luna'); assert.equal(helpers(s, 1000).at(-1)!.model, 'hy4.1-flash')
+  up = false; clearInterval(startPaid(s, e as any, d, 1e9, http)); await new Promise((r) => setTimeout(r, 20)); assert.equal(connected(s).neokens, true) // the last list stays
 })

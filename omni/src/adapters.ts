@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { Store, type Row } from './db.ts'
 import { authorize, record, route, suspend, AllowanceExhausted, SpendBlocked } from './governance.ts'
 import { NeedsHuman } from './queue.ts'
-import { ask, takeFile, usable } from './budget.ts'
+import { ask, helpers, takeFile, unusable, usable } from './budget.ts'
 export type Exec = (cmd: string, args: string[], o: { cwd: string; input?: string; env: Record<string, string | undefined>; timeoutMs: number }) => Promise<{ code: number; stdout: string; stderr: string }>
 export const exec: Exec = (cmd, args, o) => new Promise((res, rej) => {
   const c = spawn(cmd, args, { cwd: o.cwd, env: o.env as NodeJS.ProcessEnv, stdio: ['pipe', 'pipe', 'pipe'] }); let stdout = '', stderr = ''
@@ -22,7 +22,8 @@ export async function askClaude(s: Store, campaign: string | null, system: strin
   try { return await claude(s, campaign, system, prompt, schema, run, opt) } catch (e) {
     if (!(e instanceof AllowanceExhausted) || !opt.backup || system.length + prompt.length > 24_000) throw e
     // Only small text jobs without files may leave for a paid service, and only while Claude rests.
-    for (const p of ['relaymodels', 'neokens'] as const) { const a = (await ask(s, p, campaign, { system, prompt, schema: JSON.stringify(schema) }))?.answer; if (a && fits(a, schema)) { s.event('backup_text', { provider: p, task: opt.task }); return a } }
+    // The manager tries the best value first and at most three different models.
+    for (const h of helpers(s, system.length + prompt.length, opt.task).slice(0, 3)) { const input = { model: h.model, system, prompt, schema: JSON.stringify(schema) }, a = (await ask(s, h.provider, campaign, input))?.answer; if (a && fits(a, schema)) { s.event('backup_text', { provider: h.provider, model: h.model, task: opt.task }); return a } if (a) unusable(s, h.provider, input) }
     throw e
   }
 }
