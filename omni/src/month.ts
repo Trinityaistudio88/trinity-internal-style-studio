@@ -28,7 +28,7 @@ export function planMonth(s: Store, a: Row) {
   if (!String(a.theme ?? '').trim()) throw new Error('Tell Claude what the month is about, so it can fill the empty days')
   return { slots: x, open, job: enqueue(s, 'plan', { theme: a.theme, audience: a.audience, slots: x, ask: a.ask ?? 0 }).id }
 }
-const STEP: Record<string, string> = { produce: 'waiting', direct: 'planning', image: 'images', render: 'making', review: 'checking', correct: 'fixing', prepare: 'checking' }
+const STEP: Record<string, string> = { produce: 'waiting', direct: 'planning', image: 'images', clip: 'images', render: 'making', review: 'checking', correct: 'fixing', prepare: 'checking' }
 const latestPrepare = "select * from production_jobs p where type='prepare' and status='done' and campaign_id=? and not exists (select 1 from production_jobs l where l.campaign_id=p.campaign_id and l.rowid>p.rowid and l.type in ('correct','render','review','prepare'))"
 export const currentBatch = (s: Store, campaign: string) => { const p = s.get(latestPrepare, campaign); return p ? JSON.parse(p.output) as { publications: Row[]; batch: string; missing: string[] } : null }
 // The idea behind a piece, and the clips the owner can film or generate for it.

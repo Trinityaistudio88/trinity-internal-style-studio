@@ -21,6 +21,7 @@ import { TIMEZONE } from './policy.ts'
 import { addMetrics, insights } from './learning.ts'
 import { certification, recover, saveToLibrary, supplyImage, verifyStorage } from './operations.ts'
 import { route } from './governance.ts'
+import { managerView, setRules, startPaid } from './budget.ts'
 import { techniques } from './packs.ts'
 import { connectInstagram, instagram, type Meta, researchView, runResearch, setWatch, useIdea } from './research.ts'
 import { askChange, currentBatch, pieces, planMonth } from './month.ts'
@@ -84,6 +85,8 @@ export function gateway(s: Store, o: Opt) {
     'GET /api/piece': { run: (_a, u) => pieces(s, u.searchParams.get('id') ?? '-')[0] ?? null },
     'POST /api/ingest': { run: () => ingestBundled(s, o.drop) },
     'GET /api/library': { run: () => library(s) },
+    'GET /api/manager': { run: () => managerView(s) },
+    'POST /api/manager': { owner: true, run: (a) => setRules(s, a) },
     'GET /api/techniques': { run: () => techniques(s) },
     'GET /api/research': { run: () => researchView(s, !!(o.meta ?? instagram())) },
     'POST /api/research/watch': { owner: true, run: (a) => setWatch(s, a) },
@@ -157,7 +160,7 @@ export function gateway(s: Store, o: Opt) {
 }
 if (import.meta.main) {
   const e = process.env, s = new Store(join(e.TRI_DATA ?? 'data', 'trinity.db')); seedProviders(s)
-  seedBrain(s); connectInstagram(s, e, e.TRI_DATA ?? 'data')
+  seedBrain(s); connectInstagram(s, e, e.TRI_DATA ?? 'data'); startPaid(s, e, e.TRI_DATA ?? 'data')
   try { const r = ingestBundled(s, e.TRI_LIBRARY); console.log(`library: ${r.files} files, ${r.newSkills} new, ${r.updated} updated`) } catch (x: any) { console.error('library was not read: ' + x.message) }
   // The saved skills are only the fallback when the original files are not in this copy.
   const saved = join(import.meta.dirname, '../skills'); if (!s.get('select id from skills limit 1') && existsSync(saved)) console.log('skills restored:', restoreSkills(s, saved))

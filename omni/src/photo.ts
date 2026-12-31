@@ -28,10 +28,10 @@ export async function makePicture(s: Store, i: Row, o: { attempts: number; outDi
   while (waiting || tried < PHOTO_TRIES) {
     if (!waiting) {
       const { prompt } = optimizePrompt(brief), g = await generateImage(s, i.campaign, { prompt, width: i.width, height: i.height, references: masters.map((m) => m.location) }, o.outDir, o.run)
-      waiting = register(s, { key, campaign: i.campaign, kind: 'image', provider: g.provider, file: g.file, width: i.width, height: i.height, prompt, promptVersion: tried + 1, references: masters.map((m) => m.id), params: { tried }, rights: 'Generated for TRINITY on its own subscription' }, o.mediaDir)
+      waiting = register(s, { key, campaign: i.campaign, kind: 'image', provider: g.provider, file: g.file, width: i.width, height: i.height, prompt, promptVersion: tried + 1, references: masters.map((m) => m.id), params: { tried }, rights: g.provider === 'gemini-api' ? 'Generated for TRINITY with Gemini' : 'Generated for TRINITY on its own subscription' }, o.mediaDir)
       rmSync(g.file, { force: true }) // the stored copy is kept; a remake may reuse this file name
     }
-    const pic = waiting, r = await askClaude(s, i.campaign, INSPECTOR, JSON.stringify({ picture: pic.location, masters: masters.map((m) => m.location), brief }), INSPECT, o.run, { model: modelFor('review', mode), dirs: [dirname(dirname(pic.location))] })
+    const pic = waiting, r = await askClaude(s, i.campaign, INSPECTOR, JSON.stringify({ picture: pic.location, masters: masters.map((m) => m.location), brief }), INSPECT, o.run, { model: modelFor('review', mode), dirs: [dirname(dirname(pic.location))], task: 'picture check' })
     if (!Number.isFinite(r.score)) throw new Error('The picture inspector returned no score')
     saveReview(s, pic.checksum, 'creative', 'picture-inspector', [{ unit: 'picture', score: r.score, findings: r.findings ?? [] }])
     waiting = undefined; tried++
@@ -41,5 +41,5 @@ export async function makePicture(s: Store, i: Row, o: { attempts: number; outDi
     s.run("update asset_versions set quality_status='failed',invalidated=1,params=? where id=?", JSON.stringify({ tried, next, findings }), pic.id)
     s.event('picture_rejected', { campaign: i.campaign, key: i.key, score: r.score, findings: findings.slice(0, 5) }); brief = next
   }
-  throw new NeedsHuman(`Claude rejected ${PHOTO_TRIES} pictures from ChatGPT: ${findings.slice(0, 4).join('; ') || 'below the gate'}.\nUpload a better one, or make it with this corrected prompt:\n${optimizePrompt(brief).prompt}`)
+  throw new NeedsHuman(`Claude rejected ${PHOTO_TRIES} pictures: ${findings.slice(0, 4).join('; ') || 'below the gate'}.\nUpload a better one, or make it with this corrected prompt:\n${optimizePrompt(brief).prompt}`)
 }
