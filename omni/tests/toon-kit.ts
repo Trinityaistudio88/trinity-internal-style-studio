@@ -21,7 +21,7 @@ const YES = new Proxy({ findings: [], fix: '', score: 95 } as Row, { get: (o, k)
 export type Script = { picture?: (n: number) => Row; motion?: (n: number) => Row; final?: (n: number) => Row; draw?: () => void }
 export async function studio(o: Script = {}) {
   const data = mkdtempSync(join(tmpdir(), 'toon-d-')), main = new Store(), t = new Store(); seedProviders(main); verify(main, 'claude-code', 't'); verify(main, 'codex-image', 't')
-  const retries: string[] = [], n = { ideas: 0, picture: 0, motion: 0, final: 0, draw: 0, post: 0 }, log: Row[] = [], sent: Row[] = [], keys = keysFrom({ LTX_API_KEY: 'k' } as any)
+  const retries: string[] = [], n = { file: 0, ideas: 0, picture: 0, motion: 0, final: 0, draw: 0, post: 0 }, log: Row[] = [], sent: Row[] = [], keys = keysFrom({ LTX_API_KEY: 'k' } as any)
   main.run("insert into studio_settings (id,value,updated_at) values ('ai_connected',?,?)", { 'ltx-video': true }, now())
   const flat = (r: Row, keys: string[]) => Object.fromEntries(keys.map((k) => [k, r[k]]))
   const run: Exec = async (cmd: string, args: string[], x: any) => {
@@ -31,7 +31,7 @@ export async function studio(o: Script = {}) {
       : flat(/story critic/.test(sys) ? YES : /picture inspector/.test(sys) ? { ...flat(YES, need), ...o.picture?.(++n.picture) } : /motion inspector/.test(sys) ? { ...flat(YES, need), ...o.motion?.(++n.motion) } : { ...flat(YES, need), ...o.final?.(++n.final) }, need)
     return { code: 0, stdout: JSON.stringify({ is_error: false, structured_output: a }), stderr: '' }
   }
-  const http = (async (u: any, r: any = {}) => { const J = (x: unknown, s = 200) => new Response(JSON.stringify(x), { status: s }); if (r.method === 'POST') { n.post++; sent.push(JSON.parse(r.body)); return J({ id: 'j' + n.post }) } return /files/.test(String(u)) ? new Response(Buffer.concat([readFileSync(clip), Buffer.from([0, 0, 0, 12, 0x66, 0x72, 0x65, 0x65, 0, 0, n.post >> 8, n.post & 255])])) : J({ status: 'completed', result: { video_url: 'https://files.test/a.mp4' } }) }) as unknown as typeof fetch
+  const http = (async (u: any, r: any = {}) => { const J = (x: unknown, s = 200) => new Response(JSON.stringify(x), { status: s }); if (r.method === 'POST') { n.post++; sent.push(JSON.parse(r.body)); return J({ id: 'j' + n.post }) } return /files/.test(String(u)) ? new Response(Buffer.concat([readFileSync(clip), Buffer.from([0, 0, 0, 12, 0x66, 0x72, 0x65, 0x65, 0, 0, (++n.file) >> 8, n.file & 255])])) : J({ status: 'completed', result: { video_url: 'https://files.test/a.mp4' } }) }) as unknown as typeof fetch
   const h = toonHandlers(main, data, { run, every: 5 })
   const work = async (max = 80) => { let last: Row | null = null; for (let k = 0; k < max; k++) { let on = true; const pay = (async () => { while (on) { await serveOne(main, keys, data, { http, pause: 1, only: 'ltx-video' }); await new Promise((r) => setTimeout(r, 5)) } })(); const j = await runOne(t, h); on = false; await pay; if (!j) break; last = j; if (j.status === 'queued') { retries.push(`${j.type}: ${j.error}`); t.run('update production_jobs set run_after=0 where id=?', j.id) } } return last }
   const { uploadImage } = await import('../src/images.ts'), png = (await sharp({ create: { width: 600, height: 800, channels: 3, background: '#3a7' } }).png().toBuffer()).toString('base64')

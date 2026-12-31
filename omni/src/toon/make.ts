@@ -24,7 +24,7 @@ export function edit(shots: string[], sound: Row, out: string, dir: string) {
   const each = shots.map((_, i) => `[${i}:v]scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},fps=${FPS},tpad=stop_mode=clone:stop_duration=1,trim=duration=${SHOT},setpts=PTS-STARTPTS,setsar=1[v${i}]`)
   ff([...shots.flatMap((f) => ['-i', f]), '-filter_complex', `${each.join(';')};${shots.map((_, i) => `[v${i}]`).join('')}concat=n=${shots.length}:v=1:a=0[v]`, '-map', '[v]', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-pix_fmt', 'yuv420p', raw])
   // Effects are short and loud, so the level is measured and corrected until it is right for the platforms.
-  let gain = 0; const chain = () => `volume=${gain.toFixed(2)}dB,alimiter=limit=0.8:level=0:attack=2:release=60,aresample=48000`
+  let gain = 0; const chain = () => `volume=${gain.toFixed(2)}dB,alimiter=limit=0.6:level=0:attack=2:release=60,aresample=48000`
   for (let i = 0; i < 5; i++) {
     const m = spawnSync('ffmpeg', ['-hide_banner', '-i', wav, '-af', `${chain()},ebur128=peak=true`, '-f', 'null', '-'], { encoding: 'utf8', maxBuffer: 1e8 }).stderr, I = +(m.slice(m.lastIndexOf('Summary:')).match(/I:\s+(-?[\d.]+) LUFS/)?.[1] ?? NaN)
     if (!Number.isFinite(I)) throw new Error('The sound could not be measured'); if (Math.abs(I + 14) < 0.3) break; gain += -14 - I
