@@ -3,7 +3,7 @@ import type { Brief } from './director.ts'
 import type { Row } from './db.ts'
 type T = { name: string; use: string; words: string[]; pics: [number, number, string]; items?: [number, number, string]; seconds: [number, number]; cutout?: boolean; owner?: boolean }
 export const TEMPLATES: Record<string, T> = {
-  reinvention: { name: 'Reinvention', use: 'an ordinary product becomes something new', words: ['opening line', 'the question', 'line over the hero', 'closing line, first part', 'closing word', 'small line'], pics: [6, 6, 'ordinary product, raw material, familiar ritual, the new product revealed, the new product in use, hero'], seconds: [12, 20] },
+  reinvention: { name: 'Reinvention', use: 'an ordinary product becomes something new', words: ['opening line', 'the question', 'line over the hero', 'closing line, first part', 'closing word', 'small line'], pics: [6, 8, 'ordinary product, raw material, familiar ritual, the new product revealed, the new product in use, then if there is room its construction and its packaging, and always the hero last'], items: [0, 6, 'none, unless picture 6 of 7 or 8 shows the loose parts in one vertical line on black: then the height of each gap between parts as a number from 1 to 99, top to bottom'], seconds: [12, 20] },
   'type-stage': { name: 'Type Stage', use: 'one word and one product, for launches', words: ['one word of 3 to 8 letters', 'one short line'], pics: [1, 4, 'the product, then up to three small loose pieces of its material'], seconds: [5, 8], cutout: true },
   'proof-screen': { name: 'Proof Screen', use: 'answers a doubt by showing the work and its result', words: ['small line before the claim', 'the claim as italic word|MAIN WORDS', 'closing line'], pics: [1, 1, 'the result'], items: [3, 6, 'steps of the work, up to 18 letters each'], seconds: [6, 12] },
   menu: { name: 'Showcase Menu', use: 'a numbered list where every item is shown', words: ['the number of items', 'small words', 'TITLE in one or two lines', 'closing question'], pics: [4, 6, 'one for each item, same order'], items: [4, 6, 'item names, up to 20 letters each'], seconds: [8, 16] },
@@ -33,6 +33,7 @@ export function templateProblems(b: Brief, x: Row, keys: Set<string>): string[] 
   for (const w of [...(x.words ?? []), ...(x.items ?? [])]) if (String(w).split('=')[0].split('|').some((r) => r.length > 34)) p.push(`template ${x.id}: "${String(w).slice(0, 40)}" is too long for one row`)
   if (['menu', 'worlds'].includes(x.id) && x.items?.length !== x.pics?.length) p.push(`template ${x.id}: give one picture for each item`)
   if (x.id === 'posters') for (const i of x.items ?? []) if (!/=(hourglass|key|box|light|stones|door)$/.test(i)) p.push(`template posters: "${String(i).slice(0, 30)}" names no known object`)
+  if (x.id === 'reinvention') for (const i of x.items ?? []) if (!/^[1-9]\d?(\.\d)?$/.test(String(i))) p.push('template reinvention: items must be heights from 1 to 99')
   if (x.id === 'board') for (const i of x.items ?? []) if (!/^#[0-9a-f]{6}$/i.test(i)) p.push('template board: colours must be hex values')
   for (const k of x.pics ?? []) if (!keys.has(k)) p.push(`template ${x.id}: unknown picture ${k}`)
   if (t.owner && !/^own-/.test(x.pics?.[0] ?? '')) p.push(`template ${x.id}: the first picture must be the owner's own photo`)
