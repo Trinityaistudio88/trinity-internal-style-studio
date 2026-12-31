@@ -89,7 +89,11 @@ export async function cutOut(file: string): Promise<Buffer> {
   for (const p of edge) if (!seen[p] && far(p) < 26) { seen[p] = 1; todo.push(p) }
   // A soft gradient in the background is followed step by step, a real edge is not.
   while (todo.length) { const p = todo.pop()!, x = p % W; for (const q of [x ? p - 1 : -1, x < W - 1 ? p + 1 : -1, p - W, p + W]) if (q >= 0 && q < W * H && !seen[q] && far(q) < 44 && step(p, q) < 9) { seen[q] = 1; todo.push(q) } }
-  const mask = Buffer.from(seen.map((v) => (v ? 0 : 255))), soft = await sharp(mask, { raw: { width: W, height: H, channels: 1 } }).blur(1).linear(1.6, -90).extractChannel(0).raw().toBuffer(), left = seen.reduce((a, b) => a + (b ? 0 : 1), 0) / (W * H)
+  const mask = Buffer.from(seen.map((v) => (v ? 0 : 255))), one = { raw: { width: W, height: H, channels: 1 as const } }, soft = await sharp(mask, one).blur(1.5).linear(2.6, -364).extractChannel(0).raw().toBuffer(), left = seen.reduce((a, b) => a + (b ? 0 : 1), 0) / (W * H)
   if (left < 0.02 || left > 0.92) throw new Error('The object could not be cut from its background')
+  // The rim of the object still carries the old background, so its colour is taken from just inside the object.
+  const core = await sharp(mask, one).blur(2.5).linear(1, 0).extractChannel(0).raw().toBuffer(), inside = Buffer.from(core.map((v) => (v > 246 ? 255 : 0))), kept = Buffer.from(data.map((v, i) => (inside[Math.floor(i / 3)] ? v : 0)))
+  const [near, share] = await Promise.all([sharp(kept, { raw: { width: W, height: H, channels: 3 } }).blur(3).raw().toBuffer(), sharp(inside, one).blur(3).extractChannel(0).raw().toBuffer()])
+  for (let p = 0; p < W * H; p++) if (!inside[p] && share[p] > 12) for (let c = 0; c < 3; c++) data[p * 3 + c] = Math.min(255, (near[p * 3 + c] * 255) / share[p])
   return await sharp(data, { raw: { width: W, height: H, channels: 3 } }).joinChannel(soft, { raw: { width: W, height: H, channels: 1 } }).png().toBuffer().then((b) => sharp(b).trim().png().toBuffer())
 }
