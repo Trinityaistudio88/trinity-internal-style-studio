@@ -20,13 +20,18 @@ yes "Claude answers" dc exec -T worker timeout 90 claude -p "Reply with the word
 yes "ChatGPT signed in" dc exec -T worker codex login status
 yes "GoHighLevel key saved" set_ GHL_TOKEN
 yes "Instagram key saved" set_ META_TOKEN
+yes "AI Manager" dc exec -T gateway test -f src/budget.ts
+yes "LTX key saved" set_ LTX_API_KEY
+yes "Gemini key saved" set_ GEMINI_API_KEY
+yes "RelayModels key saved" set_ RELAY_API_KEY
+yes "Neokens key saved" set_ NEOKENS_API_KEY
 dc exec -T gateway node --disable-warning=ExperimentalWarning -e '
 const { DatabaseSync } = require("node:sqlite"), d = new DatabaseSync("/data/trinity.db", { readOnly: true })
 const say = (a, b) => console.log(a.padEnd(26), b), q = (s) => { try { return d.prepare(s).all() } catch { return [] } }
 say("Claude skills loaded", q("select count(*) n from skills where kind=\u0027technique\u0027")[0]?.n ?? 0)
 for (const p of q("select provider,status from provider_connections order by provider")) say("Connection " + p.provider, p.status)
 const w = JSON.parse(q("select value from studio_settings where id=\u0027research\u0027")[0]?.value ?? "{}"); say("Accounts to watch", (w.accounts ?? []).length)
-say("Jobs", q("select status,count(*) n from production_jobs group by status").map((x) => x.n + " " + x.status).join(", ") || "none yet")
+say("Paid AI this month", "$" + (q("select coalesce(sum(coalesce(cost_usd,reserved_usd)),0) n from paid_calls where month=\u0027" + new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 7) + "\u0027")[0]?.n ?? 0).toFixed(2)); say("Jobs", q("select status,count(*) n from production_jobs group by status").map((x) => x.n + " " + x.status).join(", ") || "none yet")
 ' || echo "The studio records could not be read."
 }
 main

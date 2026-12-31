@@ -1,17 +1,18 @@
 import { Store, type Row } from './db.ts'
-import { DEFAULT_MODE, GATES, MODES, POLICY_VERSION, RETRY, SPEND_AUTHORIZED_USD, TIMEZONE, CANON } from './policy.ts'
+import { DEFAULT_MODE, GATES, MODES, POLICY_VERSION, RETRY, TIMEZONE, CANON } from './policy.ts'
+import { connected, rules, spent } from './budget.ts'
 import { PROVIDERS } from './governance.ts'
 export function manifest(s: Store, tools: string[] = []) {
   const con = new Map(s.all('select * from provider_connections').map((r) => [r.provider, r])), ent = new Map(s.all('select * from subscription_entitlements').map((r) => [r.provider, r]))
   return {
     schema: 'trinity.integration-manifest/1', policyVersion: POLICY_VERSION, generatedAt: new Date().toISOString(),
-    providers: PROVIDERS.map((p) => ({ id: p.provider, plan: p.plan, authMethod: p.auth, tasks: p.tasks, unattended: p.unattended, billable: p.billable, status: con.get(p.provider)?.status, entitlementVerified: !!ent.get(p.provider)?.verified, suspended: !!ent.get(p.provider)?.suspended, restriction: p.note, allowance: p.allowance, lastVerified: con.get(p.provider)?.last_verified ?? null, source: p.source })),
-    tools, productionModes: MODES, defaultMode: DEFAULT_MODE, videoMethods: { A: 'Programmatic motion', B: 'Animated images', C: 'Generative video (off)', D: 'Hybrid of A and B' },
+    providers: PROVIDERS.map((p) => ({ id: p.provider, plan: p.plan, authMethod: p.auth, tasks: p.tasks, unattended: p.unattended, billable: p.billable, status: (connected(s) as Row)[p.provider] ? 'CONNECTED' : con.get(p.provider)?.status, entitlementVerified: !!ent.get(p.provider)?.verified, suspended: !!ent.get(p.provider)?.suspended, restriction: p.note, allowance: p.allowance, lastVerified: con.get(p.provider)?.last_verified ?? null, source: p.source })),
+    tools, productionModes: MODES, defaultMode: DEFAULT_MODE, videoMethods: { A: 'Programmatic motion', B: 'Animated images', C: 'Live shots from pictures (LTX, inside the monthly limit)', D: 'Hybrid of A and B' },
     skills: { total: s.get('select count(*) n from skills')!.n, byState: Object.fromEntries(s.all('select state,count(*) n from skills group by state').map((r) => [r.state, r.n])) },
     jobs: Object.fromEntries(s.all('select status,count(*) n from production_jobs group by status').map((r) => [r.status, r.n])),
     storage: { kind: 'content-addressed files', approvedAssets: s.get("select count(*) n from asset_versions where approval_status='approved'")!.n },
-    approval: { publishing: 'Exact batch approval by the owner', gates: GATES, retry: RETRY }, canon: CANON, finance: { authorizedUsd: SPEND_AUTHORIZED_USD, spentUsd: s.get('select coalesce(sum(cost_usd),0) n from spending_ledger')!.n, paidFallback: false }, timezone: TIMEZONE,
-    blockers: PROVIDERS.filter((p) => p.billable || !ent.get(p.provider)?.verified).map((p) => ({ provider: p.provider, reason: p.billable ? p.note : 'Waiting for sign-in on the real account' })),
+    approval: { publishing: 'Exact batch approval by the owner', gates: GATES, retry: RETRY }, canon: CANON, finance: { authorizedUsd: rules(s).limit, thisMonthUsd: spent(s), spentUsd: s.get('select coalesce(sum(cost_usd),0) n from spending_ledger')!.n, paidFallback: false }, timezone: TIMEZONE,
+    blockers: PROVIDERS.filter((p) => p.billable ? !(connected(s) as Row)[p.provider] : !ent.get(p.provider)?.verified).map((p) => ({ provider: p.provider, reason: p.billable ? p.note : 'Waiting for sign-in on the real account' })),
     evidence: s.all('select kind,detail,created_at from system_events order by created_at desc limit 20').map((e) => ({ kind: e.kind, at: e.created_at })),
   }
 }

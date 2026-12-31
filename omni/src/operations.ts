@@ -4,7 +4,7 @@ import { basename, extname, join } from 'node:path'
 import { Store, now, sha, type Row } from './db.ts'
 import { ingest } from './skills.ts'
 import { register } from './assets.ts'
-import { SPEND_AUTHORIZED_USD } from './policy.ts'
+import { MONTHLY_MAX_USD, spent } from './budget.ts'
 const TYPES = ['.pdf', '.md', '.txt', '.csv', '.xlsx', '.docx', '.skill', '.py', '.json', '.html']
 // Uploaded documents are read as text. Nothing in them is ever executed.
 export function saveToLibrary(s: Store, folder: string, name: string, base64: string) {
@@ -44,7 +44,7 @@ export function certification(s: Store, c: { ghl: boolean; media: boolean; studi
     { name: 'Claude signed in on the worker', ok: ent('claude-code') }, { name: 'Image provider signed in', ok: ent('codex-image') || ent('human-gemini') || ent('human-chatgpt') },
     { name: 'GoHighLevel configured', ok: c.ghl }, { name: 'Signed media links configured', ok: c.media }, { name: 'Social accounts read from GoHighLevel', ok: n('select count(*) n from platform_destinations where verified_at is not null') > 0 },
     { name: 'F1 to F23 studio attached', ok: c.studio }, { name: 'Skills indexed', ok: n('select count(*) n from skills') > 0 }, { name: 'Stored media intact', ok: !verifyStorage(s).bad.length },
-    { name: 'No billable provider enabled', ok: SPEND_AUTHORIZED_USD === 0 && n('select count(*) n from subscription_entitlements where billable=1 and suspended=0') === 0 }, { name: 'No money spent', ok: n('select coalesce(sum(cost_usd),0) n from spending_ledger') === 0 },
+    { name: 'Paid services locked outside the monthly limit', ok: n('select count(*) n from subscription_entitlements where billable=1 and suspended=0') === 0 }, { name: 'This month is inside the limit', ok: spent(s) <= MONTHLY_MAX_USD },
     { name: 'One production passed the 99 gate', ok: n("select count(*) n from learning_registry where json_extract(record,'$.passed')=1") > 0 }, { name: 'One post confirmed live', ok: n("select count(*) n from publication_jobs where status='PUBLISHED'") > 0 },
   ]
   return { operational: checks.every((x) => x.ok), passed: checks.filter((x) => x.ok).length, total: checks.length, checks }

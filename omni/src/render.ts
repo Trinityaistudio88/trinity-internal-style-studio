@@ -1,4 +1,5 @@
 // Deterministic rendering: Remotion for video, Chrome for slides and site checks. No model calls happen here.
+import { CLIP_SECONDS } from './budget.ts'
 import { mkdirSync, writeFileSync, existsSync, readFileSync, statSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { createServer } from 'node:http'
@@ -38,14 +39,15 @@ export async function renderReel(i: { scenes: any[]; images: Row[]; own?: Row[] 
   }
   // Clips are handed to the renderer over a private local address that closes when the render ends.
   const clips = (i.own ?? []).filter((x) => x.seconds), sv = clips.length ? await serve(dirname(dirname(clips[0].location))) : null; for (const x of clips) x.url = sv!.url + x.location.split(sep).slice(-2).join('/')
-  let fs: Awaited<ReturnType<typeof serve>> | null = null
+  let fs: Awaited<ReturnType<typeof serve>> | null = null, ls: Awaited<ReturnType<typeof serve>> | null = null
   try {
   // Product shots are filmed first, one after another, and handed over the same way.
   const film = new Map<Row, Row>(); for (const x of i.scenes.filter((x) => x.film)) { const m = await filmShot(x.film, +(x.end - x.start).toFixed(3), films, beat); fs ??= await serve(films); film.set(x, { src: fs.url + basename(m.location), seconds: m.seconds, w: 1080, h: 1920 }) }
+  for (const x of i.scenes.filter((x) => x.live && !x.film)) { ls ??= await serve(dirname(dirname(x.live))); film.set(x, { src: ls.url + x.live.split(sep).slice(-2).join('/'), seconds: CLIP_SECONDS, w: 1080, h: 1920 }) }
   const { at, logo } = await lookup(i.images, i.own ?? []), placed = new Set(i.scenes.flatMap((x) => x.images ?? []))
   const images = i.images.filter((x) => !placed.has(String(x.asset_key).split('/').at(-1))).map((x) => at.get(String(x.asset_key).split('/').at(-1)!)!)
-  return await renderComposition('Generic', { scenes: i.scenes.map(({ images: _, ...x }) => { const shot = film.get(i.scenes.find((y) => y.start === x.start)!), p = shot ? [shot] : picked({ images: _ }, at); return { ...x, pictures: p, fill: !!shot || fills(x, p, 1080, 1920) } }), images, logo, audio: name }, out, beat)
-  } finally { sv?.close(); fs?.close() }
+  return await renderComposition('Generic', { scenes: i.scenes.map(({ images: _, live: _l, motion: _m, ...x }) => { const shot = film.get(i.scenes.find((y) => y.start === x.start)!), p = shot ? [shot] : picked({ images: _ }, at); return { ...x, pictures: p, fill: !!shot || fills(x, p, 1080, 1920) } }), images, logo, audio: name }, out, beat)
+  } finally { sv?.close(); fs?.close(); ls?.close() }
 }
 export async function withBrowser<T>(f: (b: Browser) => Promise<T>): Promise<T> {
   const b = await chromium.launch({ executablePath: CHROME, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
