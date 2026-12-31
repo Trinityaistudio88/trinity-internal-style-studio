@@ -34,7 +34,7 @@ text() { # title, provider, setting prefix, address (asked for when empty)
   save "$3_API_KEY" "$k"; save "$3_BASE_URL" "$base"; save "$3_MODEL" "$m"; save "$3_PRICE_IN" "$i"; save "$3_PRICE_OUT" "$o"; new=1; echo "$1 is saved."
 }
 echo; echo "3 of 4  RelayModels"; text RelayModels relaymodels RELAY https://api.relaymodels.com/v1
-echo; echo "4 of 4  Neokens"; text Neokens neokens NEOKENS ""
+echo; echo "4 of 4  Neokens"; text Neokens neokens NEOKENS https://api.v2.neokens.com/v1
 echo
 [ -n "$new" ] || { echo "Nothing was changed."; exit 0; }
 dc up -d --no-build --wait gateway < /dev/null
