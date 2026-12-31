@@ -2,11 +2,17 @@
 (() => {
   const root = document.documentElement, track = document.querySelector('[data-film-track]')
   if (!track || root.classList.contains('still')) return
+  // Sections rise into place as they arrive. Added here, so a page without this file shows everything.
+  root.classList.add('anim')
+  const rise = new IntersectionObserver((list) => list.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); rise.unobserve(e.target) } }), { rootMargin: '0px 0px -8% 0px' })
+  document.querySelectorAll('.rv').forEach((x) => rise.observe(x))
+  const bar = () => root.style.setProperty('--p', Math.min(1, scrollY / Math.max(1, root.scrollHeight - innerHeight)).toFixed(4))
+  addEventListener('scroll', bar, { passive: true })
   const canvas = track.querySelector('canvas'), g = canvas.getContext('2d'), stages = [...track.querySelectorAll('.stage')], ticks = [...track.querySelectorAll('.rail i')]
   const n = +track.dataset.frames, shots = stages.length - 1, per = n / shots, clamp = (x, a, b) => Math.min(b, Math.max(a, x))
   let set = '', pics = [], now = 0, raf = 0, seen = true
   const near = (i) => { for (let d = 0; d < n; d++) { if (pics[i - d]?.ok) return pics[i - d]; if (pics[i + d]?.ok) return pics[i + d] } }
-  const paint = (im, a) => { const w = canvas.width, h = canvas.height, k = Math.max(w / im.naturalWidth, h / im.naturalHeight), x = im.naturalWidth * k, y = im.naturalHeight * k; g.globalAlpha = a; g.drawImage(im, (w - x) / 2, (h - y) / 2, x, y) }
+  const paint = (im, a) => { const w = canvas.width, h = canvas.height, k = Math.max(w / im.naturalWidth, h / im.naturalHeight) * (1 + 0.06 * (now / shots)), x = im.naturalWidth * k, y = im.naturalHeight * k; g.globalAlpha = a; g.drawImage(im, (w - x) / 2, (h - y) / 2, x, y) }
   // The film rests a moment on each stage, where the words are read.
   const target = () => { const r = track.getBoundingClientRect(), p = clamp(-r.top / (r.height - innerHeight), 0, 1) * shots, s = Math.min(Math.floor(p), shots - 1), t = clamp((p - s - 0.14) / 0.72, 0, 1); return s + t * t * (3 - 2 * t) }
   function draw() {

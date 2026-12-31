@@ -34,6 +34,8 @@ test('Website: pictures and shots become a page that passes at three widths and 
     assert.ok(!html.includes('<script>alert')); assert.match(html, /class="btn "[^>]*href="#offer"/); assert.ok(!html.includes('An invented brand')); assert.match(html, /Our &#34;shop&#34;/)
     // A dark film on a light page gets its own readable colours; a film that fits the page keeps the page's.
     const page = { bg: '#F6F0E6', ink: '#2A1C12' }, t = await filmTone(stills.slice(0, 1), page); assert.ok(contrast(t.bg, t.ink) >= 7 && t.ink === '#ffffff', JSON.stringify(t)); assert.deepEqual(await filmTone(stills.slice(0, 1), { bg: '#0B0D10', ink: '#F2F4F5' }), { bg: '#0B0D10', ink: '#F2F4F5' })
+    // On a phone every offer card takes the full width, however many there are.
+    { const { chromium } = await import('playwright-core'), b = await chromium.launch({ executablePath: process.env.CHROME_HEADLESS_SHELL ?? '/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell' }); try { const t = await b.newPage({ viewport: { width: 390, height: 844 } }); await t.goto('file://' + join(d, 'site/index.html')); const w = await t.$$eval('.cards li', (l) => l.map((x) => (x as HTMLElement).offsetWidth)); assert.ok(w.length && w.every((x) => x > 300), String(w)) } finally { await b.close() } }
     const c = await checkSite(join(d, 'site')); assert.deepEqual(c.filter((x) => !x.ok), []); assert.equal(c.filter((x) => /film plays/.test(x.check)).length, 3)
   } finally { rmSync(d, { recursive: true, force: true }) }
 })
