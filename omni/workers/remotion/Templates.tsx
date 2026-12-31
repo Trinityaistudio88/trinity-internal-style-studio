@@ -3,26 +3,9 @@
 import React from 'react'
 import { AbsoluteFill, Audio, Img, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
 import { LAYOUT_CSS, layoutHtml } from '../../src/layouts'
+import { CINEMA } from './Cinema'
 import { B, head, inOut, sans, serif, tw } from './kit'
-export type TemplateProps = { id: string; seconds: number; words: string[]; pics: string[]; items?: string[]; bits?: string[]; logo?: string; tone?: string; ratio?: number; audio?: string }
-type P = TemplateProps
-type Css = React.CSSProperties
-const PAPER = '#F4F3EF', INK = '#0A0A0A', lin = (t: number) => t
-const abs = (s: Css): Css => ({ position: 'absolute', ...s })
-const cover: Css = { width: '100%', height: '100%', objectFit: 'cover', display: 'block' }
-const big = (size: number, s: Css = {}): Css => ({ fontFamily: head, fontWeight: 800, fontSize: size, lineHeight: 0.92, letterSpacing: '-0.045em', wordSpacing: '0.09em', ...s })
-// The size at which the longest line of capitals still fits the width.
-const fit = (lines: string[], w: number, max: number) => Math.min(max, w / (Math.max(...lines.map((l) => l.length)) * 0.72))
-const Up: React.FC<{ children: React.ReactNode; at: number; d?: number; style?: Css }> = ({ children, at, d = 16, style }) => { const f = useCurrentFrame(), k = at <= 0 ? 1 : tw(f, at, at + d, 0, 1)
-  return <div style={{ overflow: 'hidden', padding: '0.05em 0.05em 0.14em', margin: '-0.05em -0.05em -0.14em', ...style }}><div style={{ transform: `translateY(${(1 - k) * 112}%)` }}>{children}</div></div> }
-const Logo: React.FC<{ src?: string; at?: number; size?: number; style?: Css }> = ({ src, at = 0, size = 92, style }) => { const f = useCurrentFrame(); return src ? <Img src={src} style={{ height: size, opacity: at ? tw(f, at, at + 14, 0, 1) : 1, ...style }} /> : null }
-const Edge = () => <AbsoluteFill style={{ background: 'radial-gradient(80% 66% at 50% 48%, transparent 55%, rgba(0,0,0,.45) 100%)' }} />
-// A slow band of light across a photograph, and fine grain that changes every frame, so stills read as filmed.
-const Sweep: React.FC<{ from: number; len: number; o?: number }> = ({ from, len, o = 0.5 }) => { const f = useCurrentFrame(), x = tw(f, from, from + len, -40, 140, lin); return f < from || f > from + len ? null : <AbsoluteFill style={{ mixBlendMode: 'soft-light', opacity: o, background: `linear-gradient(108deg, transparent ${x - 20}%, #fff1dc ${x}%, transparent ${x + 20}%)` }} /> }
-const Grain = () => { const f = useCurrentFrame(); return <AbsoluteFill style={{ opacity: 0.07, mixBlendMode: 'overlay' }}><svg width="1080" height="1920"><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed={f % 12} /><feColorMatrix type="saturate" values="0" /></filter><rect width="1080" height="1920" filter="url(#grain)" /></svg></AbsoluteFill> }
-const Bits: React.FC<{ src: string[]; n: number; paint: (i: number, f: number) => { x: number; y: number; s: number; r: number; o?: number; blur?: number } }> = ({ src, n, paint }) => { const f = useCurrentFrame()
-  return <>{Array.from({ length: src.length ? n : 0 }, (_, i) => { const q = paint(i, f); return <Img key={i} src={src[i % src.length]} style={abs({ left: q.x, top: q.y, width: q.s, height: q.s, marginLeft: -q.s / 2, marginTop: -q.s / 2, objectFit: 'contain', transform: `rotate(${q.r}deg)`, opacity: q.o ?? 1, filter: q.blur ? `blur(${q.blur}px)` : undefined })} /> })}</> }
-
+import { abs, big, Bits, cover, Edge, fit, Grain, INK, lin, Logo, lum, PAPER, pop, Sweep, Up, type Css, type P } from './parts'
 // 01. An ordinary product becomes something nobody expected. Pictures: ordinary, material, ritual, turn, proof, up to two more, hero.
 const Reinvention: React.FC<P> = ({ words, pics, items = [], logo, seconds }) => { const n = Math.min(8, pics.length), end = seconds * 30 - 66, weight = pics.slice(0, n).map((_, i) => (i === n - 1 ? 1.35 : i === 3 ? 1.15 : i === 1 ? 0.8 : 1)), sum = weight.reduce((a, b) => a + b, 0), cut = [0, ...weight.map((_, i) => Math.round((end * weight.slice(0, i + 1).reduce((a, b) => a + b, 0)) / sum))]
   const move = [[1.04, 1.13, 0, 0], [1.06, 1.2, 0, 50], [1.14, 1.04, 0, 0], [1.02, 1.14, -18, 0], [1.18, 1.05, 22, 0], [1.03, 1.12, 0, -20], [1.14, 1.03, 0, 0], [1.02, 1.12, 0, 0]], pick = (i: number) => (i === n - 1 ? move[7] : move[i])
@@ -165,9 +148,7 @@ const Filmed: React.FC<P> = ({ seconds, ...x }) => { const f = useCurrentFrame()
     {gone < 1 && <AbsoluteFill style={{ background: x.tone ?? '#EFE6D8', clipPath: `inset(0 0 ${gone * 100}% 0)`, overflow: 'hidden' }}>{shot(f, false)}</AbsoluteFill>}
     {back > 0 && <AbsoluteFill style={{ background: loose ? x.tone ?? '#EFE6D8' : '#000', clipPath: `inset(${(1 - back) * 100}% 0 0 0)`, overflow: 'hidden' }}>{shot(f - end, true)}{!loose && <AbsoluteFill style={{ background: pale ? `linear-gradient(180deg, ${x.tone ?? '#fff'} 14%, transparent 40%)` : 'linear-gradient(180deg, rgba(0,0,0,.72) 8%, rgba(0,0,0,.28) 36%, transparent 52%)' }} />}<div style={abs({ left: 84, right: 84, top: 250 })}>{L.map((l, i) => <Up key={i} at={end + 9 + i * 4} style={big(fit(L, 800, 150), { color: loose || pale ? fg : B.white })}>{l}</Up>)}</div><Logo src={x.logo} at={end + 16} style={abs({ right: 84, bottom: 340 })} /></AbsoluteFill>}
     <Sweep from={Math.round(N * 0.3)} len={Math.round(N * 0.6)} o={0.4} /><Grain /></AbsoluteFill> }
-const lum = (c = '#000000') => { const n = parseInt(c.slice(1), 16); return (n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114 }
 // A short push on every cut.
-const pop = (g: number) => 0.1 * Math.pow(0.72, g)
 
 // The third set. 25. Three details seen close, then the camera pulls back and the whole product answers the question.
 const Macro: React.FC<P> = ({ words, pics, items = [], seconds, logo }) => { const f = useCurrentFrame(), N = seconds * 30, each = Math.round(N * 0.17), n = items.length, i = Math.min(n - 1, Math.floor(f / each)), g = f - i * each, cut = n * each, out = tw(f, cut, cut + 34, 0, 1, inOut), at = items.map((x) => x.split(',').map(Number)), [px, py] = at[i], z = (4.2 - i * 0.5 + (i % 2 ? -1 : 1) * 0.006 * g + pop(g) * 3) * (1 - out) + (1.04 + Math.max(0, f - cut) * 0.0014) * out, lim = (p: number) => Math.max(-50 + 50 / z, Math.min(50 - 50 / z, 50 - p)), L = words[1].split('|')
@@ -242,5 +223,5 @@ const Match: React.FC<P> = ({ words, pics, items = [], seconds, logo, tone = '#F
         <div style={{ ...side, transform: 'rotateY(180deg)', background: '#000' }}><Img src={p} style={{ ...cover, objectPosition: '50% 60%', transform: `scale(${1.16 - Math.min(0.1, Math.max(0, f - s) * 0.0016)})` }} /><AbsoluteFill style={{ background: 'linear-gradient(180deg, rgba(0,0,0,.5), transparent 30%, transparent 56%, rgba(0,0,0,.86))' }} /><div style={abs({ left: small ? 26 : 60, right: 20, top: small ? 24 : 56, fontFamily: serif, fontStyle: 'italic', fontSize: small ? 46 : 74, lineHeight: 1, color: B.white })}>{l[k][0]}</div><div style={abs({ left: small ? 26 : 60, bottom: small ? 24 : 56, ...(small ? { fontFamily: sans, fontWeight: 660, fontSize: 38 } : big(fit([l[k][1].toUpperCase()], 740, 150))), color: B.white })}>{small ? l[k][1] : l[k][1].toUpperCase()}</div></div></div> })}</AbsoluteFill>
     <div style={abs({ left: 84, right: 220, bottom: 286 })}><Up at={end + 22}><span style={{ fontFamily: sans, fontWeight: 620, fontSize: 42, lineHeight: 1.2, color: fg }}>{words[2]}</span></Up></div><Logo src={logo} at={end + 22} style={abs({ right: 84, top: 224 })} /><Sweep from={end} len={N - end} o={0.35} /><Grain /></AbsoluteFill> }
 const LOOSE = ['anatomy', 'offer', 'lineup']
-export const TEMPLATES: Record<string, React.FC<P>> = { reinvention: Reinvention, 'type-stage': TypeStage, 'proof-screen': ProofScreen, menu: Menu, worlds: Worlds, posters: Posters, promise: Promise_, breakout: Breakout, magazine: Magazine, split: Split, board: Board, founder: Founder, macro: Macro, strip: Strip, window: Window, orbit: Orbit, swap: Swap, count: Count, zoom: Zoom, cross: Cross, match: Match, ...Object.fromEntries(['anatomy', 'offer', 'invite', 'voice', 'howto', 'myth', 'lineup', 'soon', 'inside', 'versus', 'season', 'news'].map((k) => [k, Filmed])) }
+export const TEMPLATES: Record<string, React.FC<P>> = { reinvention: Reinvention, 'type-stage': TypeStage, 'proof-screen': ProofScreen, menu: Menu, worlds: Worlds, posters: Posters, promise: Promise_, breakout: Breakout, magazine: Magazine, split: Split, board: Board, founder: Founder, macro: Macro, strip: Strip, window: Window, orbit: Orbit, swap: Swap, count: Count, zoom: Zoom, cross: Cross, match: Match, ...CINEMA, ...Object.fromEntries(['anatomy', 'offer', 'invite', 'voice', 'howto', 'myth', 'lineup', 'soon', 'inside', 'versus', 'season', 'news'].map((k) => [k, Filmed])) }
 export const Template: React.FC<P> = (p) => { const T = TEMPLATES[p.id]; useVideoConfig(); if (!T) throw new Error(`Unknown reel template: ${p.id}`); return <><T {...p} />{p.audio && <Audio src={staticFile(p.audio)} />}</> }
