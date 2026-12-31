@@ -14,6 +14,8 @@ import { CRITIC, FINAL, IDEAS, JUDGE, LABEL, MOTION, PICTURE, SHEET, STORY, capt
 import { SECONDS, SHOT, SHOTS, cast, finish, hold, moneyReason, newEpisode, nextSlots, planOf, results, sameWords, savePlan, settings, shotUsd, status, toonDir, write, type Character } from './studio.ts'
 export const W = 1080, H = 1920, FPS = 24, TRIES = 2, STORY_GATE = 85
 const ff = (args: string[]) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...args], { maxBuffer: 1e8 })
+// One still from a shot, used for the identity check of the start, middle and end.
+const keyFrame = (video: string, at: number, out: string) => { ff(['-ss', at.toFixed(2), '-i', video, '-frames:v', '1', out]); return out }
 const words = (f: string[], r: Row) => [...f.map((k) => LABEL[k] ?? k), ...((r.findings ?? []) as string[]).slice(0, 3)].join('; ')
 // Sound from numbers: music exactly as long as the video plus effects on the visible moments. Nothing to license.
 export function edit(shots: string[], sound: Row, out: string, dir: string) {
@@ -125,7 +127,7 @@ export function toonHandlers(main: Store, data: string, o: { run?: Exec; every?:
           a = register(t, { key, campaign: i.campaign, kind: 'shot', provider: 'ltx-video', file: takeFile(r, dir(i.campaign)), width: W, height: H, prompt, params: { try: k }, rights: 'Animated from the owner\'s characters with LTX' }, media); a = done(k)
           if (!a) { why = 'the same shot came back'; continue }
         }
-        if (a.quality_status === 'unreviewed') { const r = await claude(i.campaign, MOTION, { picture: from.location, originals: originals(t, l, 1), sheets: contactSheets(a.location, join(dir(i.campaign), `sheets-${i.n}-${k}`), 3), asked: shot.motion }, 'motion check'); judged(t, a, 'toon-motion-inspector', 'motion', r, MOTION.checks); a = done(k)! }
+        if (a.quality_status === 'unreviewed') { const clip = a.location as string, r = await claude(i.campaign, MOTION, { picture: from.location, originals: originals(t, l, 1), sheets: contactSheets(a.location, join(dir(i.campaign), `sheets-${i.n}-${k}`), 3), frames: [0.2, SHOT / 2, SHOT - 0.3].map((s, j) => keyFrame(clip, s, join(dir(i.campaign), `key-${i.n}-${k}-${j}.png`))), asked: shot.motion }, 'motion check'); judged(t, a, 'toon-motion-inspector', 'motion', r, MOTION.checks); a = done(k)! }
         if (a.quality_status === 'passed') { if (i.n < SHOTS) next(t, 'toon_clip', i.campaign, { n: i.n + 1 }); else next(t, 'toon_edit', i.campaign); return { shot: a.id } }
         why = JSON.parse(a.params).why
       }
