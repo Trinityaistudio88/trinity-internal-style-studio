@@ -11,7 +11,7 @@ export const SERVICES: Record<Service, { name: string; job: string; does: string
   'ltx-video': { name: 'LTX video', job: 'video', does: 'Realistic moving shots, made from your pictures' },
   'gemini-api': { name: 'Gemini pictures', job: 'image', does: 'Makes pictures when ChatGPT reaches its limit' },
   relaymodels: { name: 'RelayModels', job: 'text', does: 'Small text jobs when Claude reaches its limit' },
-  neokens: { name: 'Neokens', job: 'text', does: 'Small text jobs when Claude and RelayModels cannot answer' },
+  neokens: { name: 'Neokens', job: 'text', does: 'Small text jobs when Claude reaches its limit' },
 }
 const NAMES = Object.keys(SERVICES) as Service[]
 // LTX prices per second at 1080x1920, read on docs.ltx.io/pricing on 2026-12-31. Clips are 6, 8 or 10 seconds.
@@ -35,9 +35,10 @@ export const connected = (s: Store): Record<Service, boolean> => ({ 'ltx-video':
 export const usable = (s: Store, p: Service, usd = 0.01) => connected(s)[p] && rules(s).on[p] && spent(s) + usd <= rules(s).limit
 
 // ---- The worker's side ----
+const payId = (provider: string, input: Row) => 'paid_' + sha(stable({ provider, input })).slice(0, 32)
 // The same request is never paid for twice: it has one id, and a finished one is handed back.
 export async function ask(s: Store, provider: Service, campaign: string | null, input: Row, o: { wait?: number; every?: number } = {}): Promise<Row | null> {
-  const pid = 'paid_' + sha(stable({ provider, input })).slice(0, 32), read = () => s.get('select * from paid_calls where id=?', pid), old = read()
+  const pid = payId(provider, input), read = () => s.get('select * from paid_calls where id=?', pid), old = read()
   if (old?.status === 'done') { const r = JSON.parse(old.output); if (!r.file || existsSync(r.file)) return r }
   if (!usable(s, provider)) return null
   if (!old) s.insert('paid_calls', { id: pid, provider, campaign_id: campaign, input, status: 'waiting', month: month(), reserved_usd: 0, created_at: now(), updated_at: now() })
@@ -57,22 +58,64 @@ export async function ask(s: Store, provider: Service, campaign: string | null, 
 
 // ---- The gateway's side ----
 type Http = typeof fetch
-export type Keys = { ltx?: string; gemini?: string; geminiModel: string; text: Partial<Record<'relaymodels' | 'neokens', { key: string; base: string; model: string; in: number; out: number }>> }
+export type Keys = { ltx?: string; gemini?: string; geminiModel: string; text: Partial<Record<Helper, { key: string; base: string; models: Model[] }>> }
+export type Helper = 'relaymodels' | 'neokens'
+export type Model = { id: string; in: number; out: number; weight?: number }
+// "name=0.2/0.8,other=1/4": dollars per million input and output tokens. A model without both prices is left out, because the limit could not be kept.
+export const readModels = (list: string): Model[] => list.split(',').flatMap((x) => { const m = x.trim().match(/^([\w./:@-]{1,80})=(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/); return m && +m[2] > 0 && +m[3] > 0 ? [{ id: m[1], in: +m[2], out: +m[3] }] : [] })
 export function keysFrom(e: NodeJS.ProcessEnv): Keys {
   const text: Keys['text'] = {}
-  for (const [p, n, home] of [['relaymodels', 'RELAY', 'https://api.relaymodels.com/v1'], ['neokens', 'NEOKENS', '']] as const) {
-    const key = e[n + '_API_KEY'], base = (e[n + '_BASE_URL'] || home).replace(/\/+$/, ''), model = e[n + '_MODEL'], i = Number(e[n + '_PRICE_IN']), o = Number(e[n + '_PRICE_OUT'])
-    // Without a price the limit cannot be kept, so the service stays locked.
-    if (key && model && /^https:\/\/[a-z0-9.-]+(\/|$)/i.test(base) && i > 0 && o > 0) text[p] = { key, base, model, in: i, out: o }
+  for (const [p, n, home] of [['relaymodels', 'RELAY', 'https://api.relaymodels.com/v1'], ['neokens', 'NEOKENS', 'https://api.v2.neokens.com/v1']] as const) {
+    const key = e[n + '_API_KEY'], base = (e[n + '_BASE_URL'] || home).replace(/\/+$/, ''), models = readModels([e[n + '_MODELS'], e[n + '_MODEL'] && `${e[n + '_MODEL']}=${e[n + '_PRICE_IN']}/${e[n + '_PRICE_OUT']}`].filter(Boolean).join(','))
+    // Prices come from the service's own public list. Without one the limit cannot be kept, so the service stays locked.
+    if (key && /^https:\/\/[a-z0-9.-]+(\/|$)/i.test(base)) text[p] = { key, base, models: models.filter((m, n) => models.findIndex((x) => x.id === m.id) === n) }
   }
   return { ltx: e.LTX_API_KEY || undefined, gemini: e.GEMINI_API_KEY || undefined, geminiModel: e.GEMINI_MODEL || 'gemini-3.1-flash-image', text }
 }
-export const has = (k: Keys, p: Service) => p === 'ltx-video' ? !!k.ltx : p === 'gemini-api' ? !!k.gemini : !!k.text[p]
+export const has = (k: Keys, p: Service) => p === 'ltx-video' ? !!k.ltx : p === 'gemini-api' ? !!k.gemini : !!k.text[p]?.models.length
 const MAX_OUT = 6000
+// RelayModels charges 4 rubles per million tokens times a model's weight and does not publish how much more written tokens weigh.
+// So 0.08 dollars is counted instead of about 0.05, and written tokens eight times: the limit is reached early rather than late.
+const RELAY_UNIT = 0.08, RELAY_OUT = 8, NOT_TEXT = /transcribe|image|tts|embed|uncensored|abliterated|-cursor$/i
+export const LISTS: Record<Helper, string> = { relaymodels: 'https://relaymodels.com/llms.txt', neokens: 'https://v2.neokens.com/pricing.md' }
+export function readPrices(p: Helper, page: string): Model[] {
+  return page.split('\n').flatMap((l) => {
+    const c = l.split('|').map((x) => x.trim())
+    if (p === 'relaymodels') { const w = Number(c[5]?.match(/^×(\d+(?:\.\d+)?)$/)?.[1]); return /^[\w.:@-]+$/.test(c[0]) && w > 0 && c[4] === 'text' && !NOT_TEXT.test(c[0]) ? [{ id: c[0], in: w * RELAY_UNIT, out: w * RELAY_UNIT * RELAY_OUT, weight: w }] : [] }
+    // The smallest pack has the highest price per token, so that one is counted.
+    const w = Number(c[3]?.match(/^(\d+(?:\.\d+)?)×$/)?.[1]), usd = Number(c[4]?.match(/^\$(\d+(?:\.\d+)?)$/)?.[1]); return /^[\w.:@-]+$/.test(c[2] ?? '') && w > 0 && usd > 0 && !NOT_TEXT.test(c[2]) ? [{ id: c[2], in: usd, out: usd, weight: w }] : []
+  })
+}
+// Reads both price lists and keeps the models this key may use. When a page is away, the last list that was read stays.
+export async function refreshPrices(s: Store, k: Keys, http: Http = fetch) {
+  const kept = (setting(s, 'ai_prices') ?? {}) as Partial<Record<Helper, Model[]>>
+  for (const [p, t] of Object.entries(k.text) as [Helper, NonNullable<Keys['text']['neokens']>][]) {
+    try {
+      const [page, mine] = await Promise.all([http(LISTS[p], { redirect: 'error', signal: AbortSignal.timeout(30_000) }).then((r) => { if (!r.ok) throw new Error('price list ' + r.status); return r.text() }), http(t.base + '/models', { headers: { authorization: 'Bearer ' + t.key }, redirect: 'error', signal: AbortSignal.timeout(30_000) }).then(async (r) => { if (!r.ok) throw new Error('models ' + r.status); return new Set(((await json(r)).data ?? []).map((x: Row) => x.id)) })])
+      const l = readPrices(p, page).filter((m) => mine.has(m.id)); if (l.length) kept[p] = l
+    } catch (e: any) { console.error(`${p}: ${clean(e.message, t.key)}; the last known prices stay`) }
+    const typed = t.models.filter((m) => m.weight == null); t.models = [...typed, ...(kept[p] ?? []).filter((m) => !typed.some((x) => x.id === m.id))]
+  }
+  save(s, 'ai_prices', kept); publish(s, k)
+}
+const publish = (s: Store, k: Keys) => { save(s, 'ai_connected', Object.fromEntries(NAMES.map((p) => [p, has(k, p)]))); save(s, 'ai_models', Object.fromEntries(Object.entries(k.text).map(([p, x]) => [p, x!.models]))) }
+const modelOf = (k: Keys, p: Helper, i: Row) => { const m = k.text[p]!.models.find((x) => x.id === i.model); if (!m) throw new NotCharged('This model has no saved price'); return m }
+// The manager's choice between every priced model of both helpers, by fixed rules and without using tokens.
+// Each job names the lightest model that may do it: ideas need a stronger one than a wording fix. From there up, the lowest expected cost for one usable answer wins.
+// Lighter models are only tried after those. A model that often fails becomes dearer in this sum, and one that failed most of its last tries rests.
+export const LIGHTEST: Record<string, number> = { 'month plan': 1.3, corrections: 0.2 }
+export function helpers(s: Store, size: number, task = 'corrections'): { provider: Helper; model: string; usd: number }[] {
+  const all = (setting(s, 'ai_models') ?? {}) as Partial<Record<Helper, Model[]>>, on = rules(s).on, c = connected(s), min = LIGHTEST[task] ?? 0.2
+  return (Object.entries(all) as [Helper, Model[]][]).filter(([p]) => on[p] && c[p]).flatMap(([p, l]) => l.map((m) => {
+    const h = s.all("select status,error from paid_calls where provider=? and json_extract(input,'$.model')=? and status in ('done','failed') order by updated_at desc limit 10", p, m.id), ok = h.filter((x) => x.status === 'done' && !x.error).length
+    return { provider: p, model: m.id, usd: (size / 2 * m.in + 1500 * m.out) / 1e6 / ((ok + 1) / (h.length + 1)), light: (m.weight ?? min) < min, rest: h.length >= 3 && ok * 2 < h.length }
+  })).filter((x) => !x.rest).sort((a, b) => Number(a.light) - Number(b.light) || a.usd - b.usd).map(({ rest: _, light: _l, ...x }) => x)
+}
+export const unusable = (s: Store, provider: Helper, input: Row) => s.run("update paid_calls set error='The answer had the wrong shape' where id=? and status='done'", payId(provider, input))
 export function estimate(p: Service, i: Row, k: Keys): number {
   if (p === 'ltx-video') { const rate = LTX[i.model as keyof typeof LTX]; if (!rate || ![6, 8, 10].includes(i.seconds)) throw new NotCharged('Unknown clip size'); return cents(rate * i.seconds) }
   if (p === 'gemini-api') return GEMINI.reserve
-  const t = k.text[p]!; return cents(((i.system.length + i.prompt.length + i.schema.length) / 2 * t.in + MAX_OUT * t.out) / 1e6)
+  const t = modelOf(k, p as Helper, i); return cents(((i.system.length + i.prompt.length + i.schema.length) / 2 * t.in + MAX_OUT * t.out) / 1e6)
 }
 // Pictures handed to a paid service must be the studio's own files.
 const own = (data: string, f: string) => { const p = resolve(f); if (!p.startsWith(resolve(data) + sep)) throw new NotCharged('Only the studio\'s own pictures can be sent'); return p }
@@ -111,7 +154,8 @@ async function gemini(i: Row, k: Keys, data: string, http: Http) {
   const p = ((j.candidates?.[0]?.content?.parts ?? []) as Row[]).filter((x) => x.inlineData?.data && !x.thought).at(-1); if (!p) return { usd, error: 'Gemini returned no picture: ' + clean(j.candidates?.[0]?.finishReason ?? j.promptFeedback?.blockReason, k.gemini!) }
   const { default: sharp } = await import('sharp'); return { bytes: await sharp(Buffer.from(p.inlineData.data, 'base64')).png().toBuffer(), ext: '.png', usd }
 }
-async function text(i: Row, t: NonNullable<Keys['text']['neokens']>, http: Http) {
+async function text(i: Row, h: NonNullable<Keys['text']['neokens']>, m: Model, http: Http) {
+  const t = { ...h, model: m.id, in: m.in, out: m.out }
   const q = await http(t.base + '/chat/completions', { method: 'POST', redirect: 'error', headers: { authorization: 'Bearer ' + t.key, 'content-type': 'application/json' }, body: JSON.stringify({ model: t.model, max_tokens: MAX_OUT, messages: [{ role: 'system', content: i.system + '\nAnswer with one JSON object only, no other words, in this shape:\n' + i.schema }, { role: 'user', content: i.prompt }] }), signal: AbortSignal.timeout(180_000) }), j = await json(q)
   if (!q.ok) { const m = `It answered ${q.status}: ${clean(j.error?.message ?? j.message, t.key)}`; throw q.status < 500 ? new NotCharged(m) : new Error(m) }
   const u = j.usage, usd = u?.prompt_tokens >= 0 && u?.completion_tokens >= 0 ? (u.prompt_tokens * t.in + u.completion_tokens * t.out) / 1e6 : undefined
@@ -133,7 +177,7 @@ export async function serveOne(s: Store, k: Keys, data: string, o: { http?: Http
     if (why) { if (/limit/.test(why)) s.event('monthly_limit', { provider: p, why }); return end('refused', { error: why, usd: 0 }) }
   } else s.run("update paid_calls set status='running',updated_at=? where id=?", now(), r.id)
   try {
-    const x: Row = p === 'ltx-video' ? await ltx(s, r, i, k, data, o.http ?? fetch, o.pause ?? 6000) : p === 'gemini-api' ? await gemini(i, k, data, o.http ?? fetch) : await text(i, k.text[p]!, o.http ?? fetch), cost = x.usd == null ? usd : cents(x.usd)
+    const x: Row = p === 'ltx-video' ? await ltx(s, r, i, k, data, o.http ?? fetch, o.pause ?? 6000) : p === 'gemini-api' ? await gemini(i, k, data, o.http ?? fetch) : await text(i, k.text[p]!, modelOf(k, p, i), o.http ?? fetch), cost = x.usd == null ? usd : cents(x.usd)
     if (x.error) return end('failed', { error: x.error, usd: cost })
     if (!x.bytes) return end('done', { output: { answer: x.answer }, usd: cost })
     const d = join(data, 'paid'); mkdirSync(d, { recursive: true }); const f = join(d, r.id + x.ext); writeFileSync(f, x.bytes); return end('done', { output: { file: f }, usd: cost })
@@ -142,8 +186,9 @@ export async function serveOne(s: Store, k: Keys, data: string, o: { http?: Http
     return e instanceof NotCharged ? (s.run('update paid_calls set reserved_usd=0 where id=?', r.id), end('refused', { error: m, usd: 0 })) : end('failed', { error: m + ' (counted as spent, because it may have been charged)', unclear: usd })
   }
 }
-export function startPaid(s: Store, e: NodeJS.ProcessEnv, data: string, every = 2000) {
-  const k = keysFrom(e); save(s, 'ai_connected', Object.fromEntries(NAMES.map((p) => [p, has(k, p)])))
+export function startPaid(s: Store, e: NodeJS.ProcessEnv, data: string, every = 2000, http: Http = fetch) {
+  const k = keysFrom(e), kept = setting(s, 'ai_prices') ?? {}; for (const [p, x] of Object.entries(k.text)) x!.models = [...x!.models, ...(kept[p] ?? [])]
+  publish(s, k); if (Object.keys(k.text).length) { void refreshPrices(s, k, http).catch((x) => console.error('prices: ' + x.message)); setInterval(() => void refreshPrices(s, k, http).catch(() => {}), 12 * 36e5).unref() }
   // After a restart only a clip can be picked up again without paying twice. Everything else that was open counts as spent.
   s.run("update paid_calls set status='waiting' where status='running' and provider='ltx-video'"); s.run("update paid_calls set status='failed',error='The studio restarted during this request. It is counted as spent.' where status='running'")
   const busy = new Set<Service>()
@@ -153,7 +198,7 @@ export const takeFile = (r: Row, dir: string) => { const f = join(dir, r.file.sp
 export function managerView(s: Store) {
   const r = rules(s), c = connected(s), m = month(), per = new Map(s.all("select provider,sum(case when cost_usd is null then reserved_usd else cost_usd end) usd,sum(status='done') made from paid_calls where month=? group by provider", m).map((x) => [x.provider, x])), since = new Date(Date.now() - 30 * 864e5).toISOString(), ent = (p: string) => s.get('select verified,suspended from subscription_entitlements where provider=?', p) ?? {}
   return { month: m, limit: r.limit, max: MONTHLY_MAX_USD, spent: spent(s), clipUsd: cents(LTX['ltx-2-5-fast'] * CLIP_SECONDS), plans: [['claude-code', 'Claude', 'Ideas, prompts, planning and quality checks'], ['codex-image', 'ChatGPT', 'Pictures'], ['human-gemini', 'Gemini app, by hand', 'Pictures when nothing else can make them']].map(([id, name, does]) => { const e = ent(id); return { id, name, does, state: e.suspended ? 'resting' : e.verified ? 'ready' : 'off' } }),
-    services: NAMES.map((id) => ({ id, ...SERVICES[id], connected: c[id], on: r.on[id], usd: cents((per.get(id)?.usd ?? 0) - 1e-9), made: per.get(id)?.made ?? 0 })),
+    helpers: { ideas: helpers(s, 4000, 'month plan').slice(0, 3), fixes: helpers(s, 4000).slice(0, 3) }, models: Object.fromEntries(Object.entries(setting(s, 'ai_models') ?? {}).map(([p, l]) => [p, (l as Model[]).length])), services: NAMES.map((id) => ({ id, ...SERVICES[id], connected: c[id], on: r.on[id], usd: cents((per.get(id)?.usd ?? 0) - 1e-9), made: per.get(id)?.made ?? 0 })),
     recent: s.all('select provider,status,error,case when cost_usd is null then reserved_usd else cost_usd end usd,updated_at from paid_calls order by updated_at desc limit 15'),
     // Counted by Claude itself. Cached tokens are read again at a fraction of the weight.
     tokens: s.all("select operation,count(distinct case when unit='output tokens' then id end) calls,sum(case when unit in ('input tokens','new cached tokens') then quantity else 0 end) fresh,sum(case when unit='cached tokens' then quantity else 0 end) cached,sum(case when unit='output tokens' then quantity else 0 end) written from spending_ledger where provider='claude-code' and decision='allowed' and created_at>? group by operation order by fresh+written desc", since),
