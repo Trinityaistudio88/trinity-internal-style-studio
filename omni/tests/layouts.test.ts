@@ -11,13 +11,13 @@ import { toGhl, validate, type Pub } from '../src/publishing.ts'
 import { designPage, renderDesign, shootSlides } from '../src/render.ts'
 import { TEMPLATES, slidesFor, templateProblems, templateRules } from '../src/templates.ts'
 const PX = 'data:image/png;base64,' + (await sharp({ create: { width: 60, height: 80, channels: 3, background: '#456' } }).png().toBuffer()).toString('base64')
-const ITEM: Record<string, string> = { posters: 'ONE|IDEA=key', board: '#123456', anatomy: 'Part@20,30', versus: 'Lasts=right', macro: '40,50', swap: 'Dawn=#E8C9B4' }
+const ITEM: Record<string, string> = { posters: 'ONE|IDEA=key', board: '#123456', anatomy: 'Part@20,30', versus: 'Lasts=right', macro: '40,50', swap: 'Dawn=#E8C9B4', zoom: 'Stop@40,60', cross: 'TWO|ROWS', match: 'You love mornings=The tube' }
 // The words each design is made for: rows of capitals, one sentence, or a date.
 const fill = (id: string): Fill => { const t = TEMPLATES[id], n = id === 'reinvention' ? 0 : t.items?.[1] ?? 0, pics = id === 'inside' ? n + 1 : t.pics[1]; return { id, words: t.words.map((w) => (['type-stage', 'window'].includes(id) && /^one word/i.test(w) ? 'NOIR' : id === 'menu' && /^the number/.test(w) ? '6' : 'TWO|ROWS')), pics: Array(pics).fill(PX), items: Array(n).fill(ITEM[id] ?? 'Item'), logo: PX } }
 test('Designs: every template is drawn as a post, a story and a banner, and stays inside the margins', { timeout: 200_000 }, async () => {
-  assert.deepEqual([...LAYOUTS].sort(), Object.keys(TEMPLATES).sort()); assert.equal(LAYOUTS.length, 30); assert.throws(() => layoutHtml({ id: 'nope', words: [], pics: [] }, SPECS.static), /Unknown design/)
+  assert.deepEqual([...LAYOUTS].sort(), Object.keys(TEMPLATES).sort()); assert.equal(LAYOUTS.length, 33); assert.throws(() => layoutHtml({ id: 'nope', words: [], pics: [] }, SPECS.static), /Unknown design/)
   assert.deepEqual([SPECS.static, SPECS.story, SPECS.banner].map(shapeOf), ['post', 'tall', 'wide'])
-  const d = mkdtempSync(join(tmpdir(), 'tri-lay-')); await Promise.all(([SPECS.static, SPECS.story, SPECS.banner]).map(async (sp, i) => { const f = await shootSlides(designPage(LAYOUTS.map((id) => layoutHtml(fill(id), sp)).join(''), sp), sp, d, 's' + i); assert.equal(f.length, 30); const m = await sharp(f[3]).metadata(); assert.deepEqual([m.width, m.height], [sp.w, sp.h]) }))
+  const d = mkdtempSync(join(tmpdir(), 'tri-lay-')); await Promise.all(([SPECS.static, SPECS.story, SPECS.banner]).map(async (sp, i) => { const f = await shootSlides(designPage(LAYOUTS.map((id) => layoutHtml(fill(id), sp)).join(''), sp), sp, d, 's' + i); assert.equal(f.length, 33); const m = await sharp(f[3]).metadata(); assert.deepEqual([m.width, m.height], [sp.w, sp.h]) }))
 })
 test('Designs: each carousel has one slide for every part and one to close', { timeout: 100_000 }, async () => {
   const all: string[] = []; for (const id of LAYOUTS) { const x = fill(id), n = carouselLength(x); assert.ok(n >= 3 && n <= 10, id); assert.equal(slidesFor(x), n); const h = carouselHtml(x, Array.from({ length: n }, () => ({ title: 'TWO|ROWS', body: 'A short line.' })), SPECS.carousel); assert.equal(h.length, n, id); all.push(...h) }
@@ -30,6 +30,8 @@ test('Designs: a request names the format and the design, and wrong fills are re
   const bad = (id: string, o: object, rx: RegExp) => { const b = { ...interpret('A post'), template: undefined }, x = { ...fill(id), ...o }; assert.match(templateProblems(b, { ...x, pics: x.pics.map((_, i) => 'k' + i) }, new Set(x.pics.map((_, i) => 'k' + i))).join(), rx) }
   bad('anatomy', { items: ['Sole', 'Sole@1,2', 'Sole@1,200'] }, /needs a name and a place/); bad('versus', { items: ['a=me', 'b=both', 'c=left'] }, /must end in/); bad('offer', { tone: 'red' }, /tone must be/); bad('howto', { items: ['a', 'b', 'c'] }, /one picture for each step/); bad('lineup', { items: ['a', 'b', 'c'] }, /one picture for each name/); bad('inside', { items: ['a', 'b'] }, /product first/)
   bad('macro', { items: ['4,50', '40,50', '40,95'] }, /between 18 and 82/); bad('swap', { items: ['Dawn', 'Sea=#8FB2C4', 'Moss=green'] }, /a name and a hex/); bad('window', { words: ['ESPRESSO', 'A line'] }, /6 letters/); assert.equal(interpret('Use the Colour Drop template for a reel about tea').template, 'swap')
+  bad('zoom', { items: Array(5).fill('Stop@5,60') }, /between 14 and 86/); bad('zoom', { items: ['A@40,60', 'B@40,60', 'C@40,60'] }, /one picture for each item/); bad('match', { items: Array(4).fill('The tube') }, /a need and a name/); bad('cross', { items: ['ONE'] }, /4 to 5/)
+  assert.deepEqual(['Endless Zoom', 'Crossed Out', 'Find Your Match'].map((x) => interpret(`Use the ${x} template for a reel about tea`).template), ['zoom', 'cross', 'match'])
   const c = interpret('Use the Line-up template for a carousel'); assert.match(preflight(c, { template: { id: 'lineup', words: ['a', 'B'], pics: ['a', 'b', 'c'], items: ['a', 'b', 'c'] }, copy: [{}] }, []).problems.join(), /1 of 5 slides/)
 })
 test('Designs: a finished design is rendered from the files of a piece', { timeout: 60_000 }, async () => {
