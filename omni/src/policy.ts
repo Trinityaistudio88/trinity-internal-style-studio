@@ -34,7 +34,7 @@ export function modelFor(task: 'direct' | 'review' | 'correct' | 'classify', mod
 }
 // How a model is named in the records, both as a maker and as a reviewer.
 export const agent = (model: string) => `claude-code/${model}`
-export type Format = 'reel' | 'carousel' | 'static' | 'ad' | 'branding' | 'product' | 'website' | 'website3d'
+export type Format = 'reel' | 'carousel' | 'static' | 'ad' | 'branding' | 'product' | 'story' | 'banner' | 'website' | 'website3d'
 export const SPECS: Record<Format, { w: number; h: number; kind: 'video' | 'images' | 'site'; fps?: number; maxSeconds?: number }> = {
   reel: { w: 1080, h: 1920, kind: 'video', fps: 30, maxSeconds: 60 },
   carousel: { w: 1080, h: 1350, kind: 'images' },
@@ -42,6 +42,8 @@ export const SPECS: Record<Format, { w: number; h: number; kind: 'video' | 'imag
   ad: { w: 1080, h: 1350, kind: 'images' },
   branding: { w: 1080, h: 1350, kind: 'images' },
   product: { w: 1080, h: 1350, kind: 'images' },
+  story: { w: 1080, h: 1920, kind: 'images' },
+  banner: { w: 1920, h: 1080, kind: 'images' },
   website: { w: 1440, h: 900, kind: 'site' },
   website3d: { w: 1440, h: 900, kind: 'site' },
 }

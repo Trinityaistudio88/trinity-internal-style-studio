@@ -5,12 +5,14 @@ import { capture, limited } from './run.ts'
 import { createServer } from 'node:http'
 import { basename, dirname, join, extname, resolve, sep } from 'node:path'
 import { chromium, type Browser } from 'playwright-core'
+import sharp from 'sharp'
 import { sha, type Row } from './db.ts'
 import { filmShot } from './cinema.ts'
 import { orangeShare, type Finding } from './sentinel.ts'
 import { CANON } from './policy.ts'
 import { cutOut, dataUri, logoTone } from './images.ts'
 import { TEMPLATES } from './templates.ts'
+import { LAYOUT_CSS, carouselHtml, layoutHtml, type Fill } from './layouts.ts'
 import { COVER_CSS, COVERS, coverHtml } from './covers.ts'
 const ROOT = join(import.meta.dirname, '..'), W = join(ROOT, 'workers/remotion')
 const CHROME = process.env.CHROME_HEADLESS_SHELL ?? '/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell'
@@ -37,10 +39,19 @@ const picked = (x: Row, at: Map<string, Row>) => ((x.images ?? []) as string[]).
 // Filling the frame crops, so it is only allowed when almost nothing of the picture is lost.
 const fills = (x: Row, p: Row[], w: number, h: number) => (p.length === 1 || (p.length === 2 && !!x.move && p.every((y) => y.made))) && x.show === 'full' && (p[0].made || Math.abs(Math.log((p[0].w / p[0].h) / (w / h))) < 0.08)
 // A finished design gets its pictures by key. Designs that show a loose object get it cut out of its plain background first.
-async function templateProps(t: Row, seconds: number, images: Row[], own: Row[], audio: string) {
+async function designFill(t: Row, images: Row[], own: Row[]) {
   const files = new Map<string, string>([...own.filter((x) => x.use === 'show').map((x) => [x.key, x.location] as const), ...images.map((x) => [String(x.asset_key).split('/').at(-1)!, x.location as string] as const)]), cut = TEMPLATES[t.id]?.cutout, logo = own.find((x) => x.use === 'logo')
-  const src = async (k: string) => { const f = files.get(k); if (!f) throw new Error(`The template picture ${k} is missing`); return cut ? 'data:image/png;base64,' + (await cutOut(f)).toString('base64') : await dataUri(f) }, pics = await Promise.all((t.pics ?? []).map(src)), loose = ['type-stage', 'breakout'].includes(t.id)
-  return { id: t.id, seconds, words: t.words, items: t.items ?? [], pics: loose ? pics.slice(0, 1) : pics, bits: loose ? pics.slice(1) : [], ...(logo ? { logo: await dataUri(logo.location, 600) } : {}), audio }
+  const src = async (k: string) => { const f = files.get(k); if (!f) throw new Error(`The template picture ${k} is missing`); return cut ? 'data:image/png;base64,' + (await cutOut(f)).toString('base64') : await dataUri(f) }, pics: string[] = await Promise.all((t.pics ?? []).map(src)), m = t.id === 'anatomy' ? await sharp(Buffer.from(pics[0].split(',')[1], 'base64')).metadata() : null
+  return { id: t.id as string, words: t.words as string[], items: (t.items ?? []) as string[], pics, ...(t.tone ? { tone: t.tone as string } : {}), ...(m ? { ratio: m.width! / m.height! } : {}), ...(logo ? { logo: await dataUri(logo.location, 600) } : {}) }
+}
+async function templateProps(t: Row, seconds: number, images: Row[], own: Row[], audio: string) {
+  const x = await designFill(t, images, own), loose = ['type-stage', 'breakout'].includes(t.id)
+  return { ...x, seconds, pics: loose ? x.pics.slice(0, 1) : x.pics, bits: loose ? x.pics.slice(1) : [], audio }
+}
+export const designPage = (html: string, sp: { w: number; h: number }) => `<style>${fontCss()}*{box-sizing:border-box;margin:0}body{width:${sp.w}px;font-family:TriSans}[data-slide]{position:relative;width:${sp.w}px;height:${sp.h}px;overflow:hidden}${LAYOUT_CSS}</style>${html}`
+// The same finished design as a post, a story, a banner or a carousel.
+export async function renderDesign(t: Row, copy: { title: string; body: string }[], images: Row[], sp: { w: number; h: number }, out: string, own: Row[] = [], slides = false) {
+  const x: Fill = await designFill(t, images, own); return shootSlides(designPage(slides ? carouselHtml(x, copy, sp).join('') : layoutHtml(x, sp), sp), sp, out)
 }
 export async function renderReel(i: { scenes: any[]; images: Row[]; own?: Row[]; template?: Row; moving?: Map<number, { location: string; seconds: number }> }, out: string, beat?: () => void, films = join(ROOT, 'data/film')) {
   const secs = i.scenes.at(-1).end, cuts = i.scenes.slice(1).map((x) => +(+x.start).toFixed(2)).join(','), name = `score-${secs}-${sha(cuts + readFileSync(join(ROOT, 'workers/score.py'))).slice(0, 8)}.wav`, raw = join(W, 'public', 'raw-' + name)
@@ -84,7 +95,7 @@ export async function shootSlides(html: string, sp: { w: number; h: number }, ou
       document.querySelectorAll('[data-slide].pic').forEach((s, i) => { if (s.querySelector('.pics')!.clientHeight < s.clientHeight * 0.3) e.push(`"${(s.textContent ?? '').slice(0, 30)}" has too much text beside its picture`) })
       for (const f of ['800 40px TriHead', '40px TriSans']) if (!document.fonts.check(f)) e.push('font missing: ' + f)
       document.querySelectorAll('[data-slide]').forEach((s, i) => { const r = s.getBoundingClientRect()
-        s.querySelectorAll('[data-t]').forEach((t) => { const q = t.getBoundingClientRect(); if (q.left < r.left + 56 || q.right > r.right - 56 || q.top < r.top + 56 || q.bottom > r.bottom - 56) e.push(`slide ${i + 1}: "${(t.textContent ?? '').slice(0, 30)}" leaves the safe margin`); if (t.scrollWidth > t.clientWidth + 2) e.push(`slide ${i + 1}: "${(t.textContent ?? '').slice(0, 30)}" overflows`) }) })
+        s.querySelectorAll('[data-t]').forEach((t) => { const g = document.createRange(); g.selectNodeContents(t); const q = (s.classList.contains('ly') ? g : t).getBoundingClientRect(); if (q.left < r.left + 56 || q.right > r.right - 56 || q.top < r.top + 56 || q.bottom > r.bottom - 56) e.push(`slide ${i + 1}: "${(t.textContent ?? '').slice(0, 30)}" leaves the safe margin`); if (t.scrollWidth > t.clientWidth + 2) e.push(`slide ${i + 1}: "${(t.textContent ?? '').slice(0, 30)}" overflows`) }) })
       return e })
     if (bad.length) throw new Error('Layout: ' + bad.join('; '))
     const files: string[] = []

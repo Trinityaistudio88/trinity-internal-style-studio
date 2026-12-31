@@ -23,7 +23,7 @@ import { route } from './governance.ts'
 import { askChange, currentBatch, pieces, planMonth } from './month.ts'
 // Small samples of the owner's thumbnail styles. They show the founder, so they are only given to a signed-in page.
 const covers = () => COVERS.map((c) => { const f = join(import.meta.dirname, `../library/brand/covers/${c.code}.webp`); return { code: c.code, name: c.name, needs: c.needs ?? null, image: existsSync(f) ? 'data:image/webp;base64,' + readFileSync(f).toString('base64') : null } })
-const obj = (p: Row, required: string[] = []) => ({ type: 'object', properties: p, required, additionalProperties: false }), str = { type: 'string' }, FORMAT = { type: 'string', enum: ['reel', 'carousel', 'static', 'ad', 'branding', 'product', 'website', 'website3d'] }
+const obj = (p: Row, required: string[] = []) => ({ type: 'object', properties: p, required, additionalProperties: false }), str = { type: 'string' }, FORMAT = { type: 'string', enum: ['reel', 'carousel', 'static', 'ad', 'branding', 'product', 'story', 'banner', 'website', 'website3d'] }
 type Tool = { description: string; input: Row; run: (s: Store, a: Row) => unknown }
 // The MCP surface has no approval tool on purpose: a model can prepare a batch but only the owner can approve it.
 export const TOOLS: Record<string, Tool> = {

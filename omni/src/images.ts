@@ -55,7 +55,7 @@ export function resolveImages(s: Store, list: unknown, format: Format, from = 0)
     return { ...(v.seconds ? { seconds: v.seconds, sheet: v.sheet } : {}), key: `own-${from + i + 1}`, asset: a.id, use: x.use, note: String(x.note ?? '').slice(0, 300), name: a.tags, width: a.width, height: a.height }
   })
   if (out.filter((x) => x.use === 'logo').length > 1) throw new Error('Use one logo per piece')
-  if (['static', 'ad', 'branding', 'product'].includes(format) && out.filter((x) => x.use === 'show').length > PER_ITEM) throw new Error(`One post has room for ${PER_ITEM} images. Choose a carousel for more.`)
+  if (['static', 'ad', 'branding', 'product', 'story', 'banner'].includes(format) && out.filter((x) => x.use === 'show').length > PER_ITEM) throw new Error(`One post has room for ${PER_ITEM} images. Choose a carousel for more.`)
   return out
 }
 // The director says where each picture goes. Anything it forgot still gets a place, because the owner asked for it.

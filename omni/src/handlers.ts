@@ -20,19 +20,21 @@ import { placeImages, resolveImages } from './images.ts'
 import { checkImage, checkVideo, contactSheets, detUnit, makersOf, nearDuplicates, saveReview, unitsFor, cachedReview, certify, RUBRIC_VERSION } from './sentinel.ts'
 import { prepare } from './publishing.ts'
 import { QualityStop, enqueue, type Handler } from './queue.ts'
-import { coverPhoto, renderCover, renderReel, renderSlides, buildSite, checkSite } from './render.ts'
+import { coverPhoto, renderCover, renderDesign, renderReel, renderSlides, buildSite, checkSite } from './render.ts'
 export const DATA = process.env.TRI_DATA ?? join(process.cwd(), 'data')
 export const MEDIA = join(DATA, 'media')
 const dir = (c: string) => { const d = join(DATA, 'work', c); mkdirSync(d, { recursive: true }); return d }
 const S = { type: 'string' }, arr = (items: Row) => ({ type: 'array', items }), obj = (properties: Row, required = Object.keys(properties)) => ({ type: 'object', properties, required })
 const SHOW = { enum: ['framed', 'full'] }
-const TEMPLATE = obj({ id: { enum: Object.keys(TEMPLATES) }, words: arr(S), pics: arr(S), items: arr(S) }, ['id', 'words', 'pics'])
+const TEMPLATE = obj({ id: { enum: Object.keys(TEMPLATES) }, words: arr(S), pics: arr(S), items: arr(S), tone: S }, ['id', 'words', 'pics'])
 const CREATIVE = obj({ concept: S, direction: S, objective: S, script: S, audio: S, continuity: S, hierarchy: S, layout: S, architecture: S, designSystem: S, responsive: S, components: arr(S), copy: arr(obj({ title: S, accent: S, body: S, visual: S, images: arr(S), show: SHOW }, ['title', 'body'])), scenes: arr(obj({ start: { type: 'number' }, end: { type: 'number' }, layout: { enum: ['hook', 'statement', 'list', 'steps', 'quote', 'cta'] }, text: S, accent: S, items: arr(S), images: arr(S), show: SHOW, film: FILM_SCHEMA }, ['start', 'end', 'layout', 'text'])), assets: arr(obj({ key: S, description: S, synthetic: { type: 'boolean' }, from: arr(S) }, ['key', 'description', 'synthetic'])), images: IMAGE_SCHEMA, captions: { type: 'object' }, shots: arr(SHOT_SCHEMA), product: PRODUCT_SCHEMA, innovation: INNOVATION_SCHEMA, series: S, whyDifferent: S, template: TEMPLATE, cover: { type: 'object' } }, ['concept', 'direction', 'captions'])
 const IDEAS = obj({ ideas: arr(obj({ index: { type: 'integer' }, topic: S, hook: S, prompt: S })) })
 const REVIEW = obj({ units: arr(obj({ unit: S, score: { type: 'number' }, findings: arr(S) })) })
 const FIX = obj({ cover: { type: 'object' }, changes: arr(obj({ index: { type: 'integer' }, title: S, body: S, text: S, accent: S, layout: S, items: arr(S), images: arr(S), show: SHOW, film: FILM_SCHEMA }, ['index'])), redo: arr(obj({ key: S, why: S })), template: obj({ words: arr(S), items: arr(S) }, []) }, ['changes'])
 const IMAGES = 'When the message has images, open each file with Read before planning. Use "show" means the owner wants that exact picture in the piece: put its key in the images list of the slide or scene where it fits, follow its note, and write that text to go with it. Use show "full" only when the picture suits the whole frame, otherwise "framed". Never describe a picture that is not there. An item with clip true is a video clip: its file is a sheet of stills in time order, it fills one scene, and that scene should not run more than twice its seconds. Use "logo" is placed by the renderer. Use "inspire" is for mood, colour and layout only and must not appear.'
 const place = (c: Row, b: Brief, made: string[]) => { for (const k of ['copy', 'scenes']) if (c[k]?.length && (k === 'scenes') === (b.format === 'reel')) { if (b.cover && k === 'copy' && c[k].length > 1) c[k] = [{ ...c[k][0], images: [] }, ...placeImages(c[k].slice(1), b.images ?? [], made)]; else c[k] = placeImages(c[k], b.images ?? [], made); for (const x of c[k]) if (x.film && x.images?.length) delete x.film } }
+// A finished design is its own first slide, so the thumbnail style steps back.
+const briefFor = (b: Brief, c: Row): Brief => (c.template && b.format === 'carousel' && b.cover ? { ...b, cover: undefined } : b)
 // Masters first. Anything derived from a master waits for it and receives it as a reference image.
 function queueImages(s: Store, campaign: string, need: Row[], briefs: Row, round = 0, notes = new Map<string, string>()): string[] {
   const jobs = new Map<string, string>(), left = [...need]
@@ -64,7 +66,7 @@ export const handlers: Record<string, Handler> = {
       if (b.format === 'reel') applyShots(out)
       let assets: ReturnType<typeof planAssets> = [], pf: ReturnType<typeof preflight>
       try {
-        const wanted = pictures ? out.assets ?? [] : (out.assets ?? []).filter((a: Row) => !a.synthetic); place(out, b, wanted.map((a: Row) => a.key)); assets = planAssets(s, b, wanted); pf = preflight(b, out, assets, pictures)
+        const wanted = pictures ? out.assets ?? [] : (out.assets ?? []).filter((a: Row) => !a.synthetic); place(out, b, wanted.map((a: Row) => a.key)); assets = planAssets(s, b, wanted); pf = preflight(briefFor(b, out), out, assets, pictures)
         const guides = new Set((b.images ?? []).filter((o) => canGuide(s, o)).map((o) => o.key)), bad = assets.flatMap((a) => (a.from ?? []).filter((f) => /^own-/.test(f) && !guides.has(f)).map((f) => `${a.key}: ${f} cannot guide an image tool. Only pictures of products can`))
         if (bad.length) pf = { ...pf, ok: false, problems: [...pf.problems, ...bad] }
       } catch (e: any) { pf = { ok: false, problems: [e.message], hash: '' } }
@@ -77,7 +79,7 @@ export const handlers: Record<string, Handler> = {
     if (!best) throw new QualityStop('Preflight: ' + wrong.join('; '))
     if (best.v && best.v.score < QUALITY.floor) throw new QualityStop(`The plan scored ${best.v.score} and needs ${QUALITY.floor}: ${wrong.slice(0, 4).join('; ')}`)
     const { out, assets, pf } = best
-    s.insert('production_plans', { id: id('pln'), campaign_id: i.campaign, version: p.version + 1, plan: { ...JSON.parse(p.plan), creative: out, assets, planScore: best.v?.score ?? null, planNotes: notes.slice(0, 20), makers: [agent(model)] }, preflight: pf, created_at: now() })
+    s.insert('production_plans', { id: id('pln'), campaign_id: i.campaign, version: p.version + 1, plan: { ...JSON.parse(p.plan), brief: briefFor(b, out), creative: out, assets, planScore: best.v?.score ?? null, planNotes: notes.slice(0, 20), makers: [agent(model)] }, preflight: pf, created_at: now() })
     const img = queueImages(s, i.campaign, assets.filter((a) => a.how === 'generate'), out.images)
     return { render: enqueue(s, 'render', { campaign: i.campaign, preflight: pf.hash }, { campaign: i.campaign, after: img }).id }
   },
@@ -101,7 +103,7 @@ export const handlers: Record<string, Handler> = {
     const plan = JSON.parse(s.get('select plan from production_plans where campaign_id=? order by version desc', i.campaign)!.plan), f = plan.brief.format as Format, sp = SPECS[f], out = dir(i.campaign)
     const imgs = [...s.all("select asset_key,location,width,height from asset_versions a where campaign_id=? and kind='image' and invalidated=0 and version=(select max(version) from asset_versions b where b.asset_key=a.asset_key)", i.campaign), ...((plan.assets ?? []) as Row[]).filter((a) => a.assetId).map((a) => ({ ...s.get('select location,width,height from asset_versions where id=?', a.assetId)!, asset_key: `${i.campaign}/${a.key}` }) as Row)]
     const own = ((plan.brief.images ?? []) as Row[]).filter((x) => x.use !== 'inspire').map((x) => ({ ...x, location: s.get('select location from asset_versions where id=?', x.asset)!.location as string }))
-    const files = sp.kind === 'video' ? [await renderReel({ scenes: plan.creative.scenes, images: imgs, own, template: plan.creative.template, moving: plan.brief.motion === 'ltx' && !plan.creative.template ? await realMotion(s, i.campaign, plan.creative, imgs, join(DATA, 'film'), { beat: heartbeat }) : undefined }, join(out, 'reel.mp4'), heartbeat, join(DATA, 'film'))] : sp.kind === 'images' ? await renderSlides(plan.creative.copy, imgs, sp, out, own, plan.brief.cover ? { code: plan.brief.cover, fields: plan.creative.cover } : null) : [await buildSite(plan.creative, out, own, imgs.map((x) => ({ ...x, alt: (plan.assets ?? []).find((a: Row) => a.key === String(x.asset_key).split('/').at(-1))?.description })))]
+    const files = sp.kind === 'video' ? [await renderReel({ scenes: plan.creative.scenes, images: imgs, own, template: plan.creative.template, moving: plan.brief.motion === 'ltx' && !plan.creative.template ? await realMotion(s, i.campaign, plan.creative, imgs, join(DATA, 'film'), { beat: heartbeat }) : undefined }, join(out, 'reel.mp4'), heartbeat, join(DATA, 'film'))] : sp.kind === 'images' ? plan.creative.template ? await renderDesign(plan.creative.template, plan.creative.copy, imgs, sp, out, own, f === 'carousel') : await renderSlides(plan.creative.copy, imgs, sp, out, own, plan.brief.cover ? { code: plan.brief.cover, fields: plan.creative.cover } : null) : [await buildSite(plan.creative, out, own, imgs.map((x) => ({ ...x, alt: (plan.assets ?? []).find((a: Row) => a.key === String(x.asset_key).split('/').at(-1))?.description })))]
     const ids = files.map((file, n) => register(s, { key: `${i.campaign}/${f}/${n + 1}`, campaign: i.campaign, kind: sp.kind === 'video' ? 'video' : sp.kind === 'images' ? 'slide' : 'site', provider: 'renderer', file, width: sp.w, height: sp.h, rights: 'Rendered by TRINITY' }, MEDIA))
     if (sp.kind === 'video' && plan.brief.cover) ids.push(register(s, { key: `${i.campaign}/cover/1`, campaign: i.campaign, kind: 'cover', provider: 'renderer', file: await renderCover({ code: plan.brief.cover, fields: plan.creative.cover }, coverPhoto(own), out, 1920, own.find((x: Row) => x.use === 'logo')?.location), width: 1080, height: 1920, rights: 'Rendered by TRINITY' }, MEDIA))
     // A correction can render to the same files. The plan version keeps its review from being taken for the earlier one, which would leave the piece stuck.

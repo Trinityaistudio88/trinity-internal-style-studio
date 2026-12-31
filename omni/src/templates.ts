@@ -1,6 +1,8 @@
-// The finished reel designs in workers/remotion/Templates.tsx: what each one is for and what it needs. A plan fills one with words and pictures.
+// The finished designs: what each one is for and what it needs. A plan fills one with words and pictures.
+// workers/remotion/Templates.tsx films them, layouts.ts draws them as posts, stories, banners and carousels.
 import type { Brief } from './director.ts'
 import type { Row } from './db.ts'
+import { carouselLength } from './layouts.ts'
 type T = { name: string; use: string; words: string[]; pics: [number, number, string]; items?: [number, number, string]; seconds: [number, number]; cutout?: boolean; owner?: boolean }
 export const TEMPLATES: Record<string, T> = {
   reinvention: { name: 'Reinvention', use: 'an ordinary product becomes something new', words: ['opening line', 'the question', 'line over the hero', 'closing line, first part', 'closing word', 'small line'], pics: [6, 8, 'ordinary product, raw material, familiar ritual, the new product revealed, the new product in use, then if there is room its construction and its packaging, and always the hero last'], items: [0, 6, 'none, unless picture 6 of 7 or 8 shows the loose parts in one vertical line on black: then the height of each gap between parts as a number from 1 to 99, top to bottom'], seconds: [12, 20] },
@@ -15,22 +17,39 @@ export const TEMPLATES: Record<string, T> = {
   split: { name: 'Before and After', use: 'redesigns, with one line of light between old and new', words: ['before label', 'after label', 'closing line in two rows'], pics: [1, 2, 'before, then after. With one picture the before side is the same picture without its light'], seconds: [5, 9] },
   board: { name: 'Brand Board', use: 'a whole brand world at once', words: ['small line', 'BRAND NAME'], pics: [7, 7, 'hero, wide detail, texture, material, tall detail, use, small detail'], items: [3, 5, 'brand colours as hex values'], seconds: [5, 10] },
   founder: { name: 'Founder', use: 'the owner says one thing and shows the proof', words: ['statement in up to three rows', 'line over the proof', 'small line', 'WORD to send'], pics: [2, 2, 'the owner\'s own supplied photo, then the proof'], seconds: [7, 14], owner: true },
+  anatomy: { name: 'Anatomy', use: 'explains what a product is made of, with a line to each part', words: ['TITLE in one or two rows', 'one short line'], pics: [1, 1, 'the whole product from the side'], items: [3, 6, 'Part name@x,y where x and y say where that part sits, in percent of the object from its left and top edge. The picture must show each part there'], seconds: [6, 9], cutout: true },
+  offer: { name: 'Big Offer', use: 'a sale, a bundle or a price. Only an offer the owner gave, never an invented one', words: ['small line', 'THE OFFER in one or two short rows', 'what it is for', 'dates and terms exactly as the owner gave them'], pics: [1, 1, 'the product'], seconds: [5, 8], cutout: true },
+  invite: { name: 'Invitation', use: 'an event, a class or an opening. Only with a real date and place from the owner', words: ['small line', 'Event name in one or two rows', 'DATE', 'time and place', 'how to reply'], pics: [1, 1, 'the place or the table, empty of people'], seconds: [5, 8] },
+  voice: { name: 'Kind Words', use: 'a customer review. Only words the owner supplied, exactly as written, never invented', words: ['the review, up to 140 letters', 'who said it'], pics: [1, 1, 'the product where it is used, dark and calm in its upper half'], seconds: [6, 9] },
+  howto: { name: 'Step by Step', use: 'a recipe, a routine or a short lesson', words: ['TITLE in one or two rows', 'small line before it'], pics: [3, 4, 'one for each step, same order'], items: [3, 4, 'steps, up to 20 letters each'], seconds: [7, 10] },
+  myth: { name: 'Myth or Fact', use: 'corrects a common belief with one checkable fact', words: ['THE MYTH in two rows', 'THE FACT in two rows', 'one plain sentence that explains it'], pics: [1, 1, 'the proof seen close, on a pale ground that is empty in its upper third'], seconds: [6, 9] },
+  lineup: { name: 'Line-up', use: 'a range, flavours, colours or sizes of one product', words: ['small line', 'TITLE'], pics: [3, 5, 'one product each, all at the same angle and size'], items: [3, 5, 'names, same order, up to 14 letters'], seconds: [6, 9], cutout: true },
+  soon: { name: 'Coming Soon', use: 'a teaser before a launch. The product stays hidden', words: ['small line', 'COMING|SOON or another short call', 'date the owner gave'], pics: [1, 1, 'the product covered or in shadow, low in the frame'], seconds: [5, 8] },
+  inside: { name: "What's Inside", use: 'ingredients, materials or what comes in the box', words: ['TITLE in one or two rows', 'one short line'], pics: [3, 4, 'the product first, then one close view for each item'], items: [2, 3, 'item names, same order, up to 14 letters'], seconds: [6, 9] },
+  versus: { name: 'Side by Side', use: 'an honest comparison of two ways or two products. No competitor by name', words: ['TITLE in one or two rows', 'name on the left', 'name on the right'], pics: [2, 2, 'left, then right'], items: [3, 5, 'point=left, point=right or point=both, for who has it. Up to 24 letters'], seconds: [6, 9] },
+  season: { name: 'Seasonal Card', use: 'greetings for a holiday or a season', words: ['small line', 'Greeting in one or two rows', 'one warm sentence'], pics: [1, 1, 'a small festive still life, no people'], seconds: [5, 8] },
+  news: { name: 'Front Page', use: 'an announcement that deserves a headline', words: ['name of the page', 'HEADLINE in one or two rows', 'one or two plain sentences', 'edition or date'], pics: [1, 1, 'the news in one picture'], seconds: [5, 8] },
 }
 const NAMED = Object.entries(TEMPLATES).map(([id, t]) => [id, new RegExp(`\\b${t.name.replace(/ /g, '[ -]')}\\b`, 'i')] as const)
 // The owner can ask for one by name: "use the Feed Breakout template".
 export const askedTemplate = (t: string) => /\b(template|design|style|layout)\b/i.test(t) ? NAMED.find(([, rx]) => rx.test(t))?.[0] : undefined
-const fits = (b: Brief) => Object.entries(TEMPLATES).filter(([id, t]) => b.template === id || (!b.template && (b.seconds ?? 0) >= t.seconds[0] && (b.seconds ?? 0) <= t.seconds[1] && (!t.owner || b.images?.some((x) => x.use === 'show'))))
+const fits = (b: Brief) => Object.entries(TEMPLATES).filter(([id, t]) => b.template === id || (!b.template && (b.format !== 'reel' || ((b.seconds ?? 0) >= t.seconds[0] && (b.seconds ?? 0) <= t.seconds[1])) && (!t.owner || b.images?.some((x) => x.use === 'show'))))
 export function templateRules(b: Brief, pictures: boolean): string {
-  const l = fits(b).filter(([, t]) => pictures || !t.pics[0]); if (b.format !== 'reel' || !l.length) return ''
-  return `${b.template ? 'The owner asked for this finished design, so fill template with it' : 'You may use one finished design instead of building the reel scene by scene. Choose one only when it suits the idea better than a film. Then fill template'}: id, words, pics (picture keys) and items. In words and items a | starts a new row. Use at most 14 letters in a row. With a template, scenes only give the timing and the words of each beat, shots stays empty, and every picture sits in template.pics. ${l.map(([id, t]) => `${id}: ${t.use}. ${t.seconds.join(' to ')} seconds. words: ${t.words.join('; ')}. pics: ${t.pics[2]}.${t.items ? ` items: ${t.items[2]}.` : ''}${t.cutout ? ' Ask for each picture as one whole object alone on a plain flat light grey background, without a floor or a shadow, because the studio cuts it out.' : ''}`).join(' ')}`
+  const l = fits(b).filter(([, t]) => pictures || !t.pics[0]); if (b.format.startsWith('website') || !l.length) return ''
+  const film = b.format === 'reel', slides = b.format === 'carousel'
+  return `${b.template ? 'The owner asked for this finished design, so fill template with it' : film ? 'You may use one finished design instead of building the reel scene by scene. Choose one only when it suits the idea better than a film. Then fill template' : 'You may use one finished design. Choose the one that suits the idea best, or none. Then fill template'}: id, words, pics (picture keys) and items. In words and items a | starts a new row. Use at most 14 letters in a row. ${film ? 'With a template, scenes only give the timing and the words of each beat, shots stays empty, and every picture sits in template.pics.' : slides ? 'With a template, copy gives the words of each slide in order: the first slide is the design itself, then one slide for each picture (or for each item in proof-screen, posters and anatomy; three in type-stage, two in breakout, two in promise and founder, one in offer; reinvention leaves its hero out and board uses its first six), and one closing slide. Titles take a | for a new row, bodies stay under 90 letters. Leave cover out.' : 'With a template, copy repeats its words as one item, and every picture sits in template.pics.'} tone is the colour of the ground as a hex value for anatomy, offer, howto, myth, lineup, inside, versus and season: a soft tint that suits the product, never orange. ${l.map(([id, t]) => `${id}: ${t.use}.${film ? ` ${t.seconds.join(' to ')} seconds.` : ''} words: ${t.words.join('; ')}. pics: ${t.pics[2]}.${t.items ? ` items: ${t.items[2]}.` : ''}${t.cutout ? ' Ask for each picture as one whole object alone on a plain flat light grey background, without a floor or a shadow, because the studio cuts it out.' : ''}`).join(' ')}`
 }
+// These hold a sentence, not a headline.
+const LONG: Record<string, number> = { voice: 140, myth: 90, news: 130, offer: 60, season: 60, anatomy: 60, inside: 50, invite: 50 }
+// How many slides a filled design makes. The words of each one come from copy.
+export const slidesFor = (x: Row) => { try { return carouselLength(x as any) } catch { return 0 } }
 export function templateProblems(b: Brief, x: Row, keys: Set<string>): string[] {
   const t = TEMPLATES[x?.id], p: string[] = []; if (!t) return [`template must be one of ${Object.keys(TEMPLATES).join(', ')}`]
   const count = (n: string, l: unknown, [a, z]: readonly number[]) => { const k = Array.isArray(l) ? l.length : 0; if (k < a || k > z) p.push(`template ${x.id}: ${n} needs ${a === z ? a : `${a} to ${z}`}, it has ${k}`) }
   if (b.template && b.template !== x.id) p.push(`the owner asked for the ${b.template} template`)
   count('words', x.words, [t.words.length, t.words.length]); count('pics', x.pics, t.pics as unknown as number[]); if (t.items) count('items', x.items, t.items as unknown as number[])
   if ((x.words ?? []).some((w: unknown) => typeof w !== 'string' || !w.trim())) p.push(`template ${x.id}: every word field needs text`)
-  for (const w of [...(x.words ?? []), ...(x.items ?? [])]) if (String(w).split('=')[0].split('|').some((r) => r.length > 34)) p.push(`template ${x.id}: "${String(w).slice(0, 40)}" is too long for one row`)
+  for (const w of [...(x.words ?? []), ...(x.items ?? [])]) if (String(w).split('=')[0].split('|').some((r) => r.length > (LONG[x.id] ?? 34))) p.push(`template ${x.id}: "${String(w).slice(0, 40)}" is too long for one row`)
   if (['menu', 'worlds'].includes(x.id) && x.items?.length !== x.pics?.length) p.push(`template ${x.id}: give one picture for each item`)
   if (x.id === 'posters') for (const i of x.items ?? []) if (!/=(hourglass|key|box|light|stones|door)$/.test(i)) p.push(`template posters: "${String(i).slice(0, 30)}" names no known object`)
   if (x.id === 'reinvention') for (const i of x.items ?? []) if (!/^[1-9]\d?(\.\d)?$/.test(String(i))) p.push('template reinvention: items must be heights from 1 to 99')
@@ -38,6 +57,13 @@ export function templateProblems(b: Brief, x: Row, keys: Set<string>): string[] 
   for (const k of x.pics ?? []) if (!keys.has(k)) p.push(`template ${x.id}: unknown picture ${k}`)
   if (t.owner && !/^own-/.test(x.pics?.[0] ?? '')) p.push(`template ${x.id}: the first picture must be the owner's own photo`)
   for (const o of (b.images ?? []).filter((o) => o.use === 'show')) { if (!x.pics?.includes(o.key)) p.push(`${o.key}: the owner's picture must be in template pics`); if (o.seconds) p.push(`${o.key}: a clip cannot sit in a template`) }
+  if (x.id === 'howto' && x.items?.length !== x.pics?.length) p.push('template howto: give one picture for each step')
+  if (x.id === 'lineup' && x.items?.length !== x.pics?.length) p.push('template lineup: give one picture for each name')
+  if (x.id === 'inside' && x.items?.length !== (x.pics?.length ?? 0) - 1) p.push('template inside: give the product first and then one picture for each item')
+  if (x.id === 'anatomy') for (const i of x.items ?? []) { const [, a, c] = String(i).match(/^[^@]{1,24}@(\d{1,3}),(\d{1,3})$/) ?? []; if (!a || +a > 100 || +c > 100) p.push(`template anatomy: "${String(i).slice(0, 30)}" needs a name and a place, such as Sole@40,90`) }
+  if (x.id === 'versus') for (const i of x.items ?? []) if (!/=(left|right|both)$/.test(i)) p.push(`template versus: "${String(i).slice(0, 30)}" must end in =left, =right or =both`)
+  if (x.tone !== undefined && !/^#[0-9a-f]{6}$/i.test(x.tone)) p.push(`template ${x.id}: tone must be a hex value`)
+  if (b.format !== 'reel') return p
   if ((b.seconds ?? 0) < t.seconds[0] || (b.seconds ?? 0) > t.seconds[1]) p.push(`template ${x.id} runs ${t.seconds.join(' to ')} seconds, the brief asks ${b.seconds}`)
   return p
 }

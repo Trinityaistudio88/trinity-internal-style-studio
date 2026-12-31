@@ -8,7 +8,7 @@ import { findReusable } from './assets.ts'
 import { resolveImages, type OwnImage } from './images.ts'
 import { PERSON } from './brand.ts'
 import { isReinvention, planProblems } from './engine.ts'
-import { TEMPLATES, askedTemplate } from './templates.ts'
+import { TEMPLATES, askedTemplate, slidesFor } from './templates.ts'
 import { wantsLtx } from './ltx.ts'
 import { chooseCover, COVERS, coverProblems } from './covers.ts'
 export type Brief = { instruction: string; format: Format; platforms: string[]; seconds?: number; slides?: number; method?: 'A' | 'B' | 'C' | 'D'; audience: string; objective: string; mode: Mode; inferred: string[]; style?: string; images?: OwnImage[]; cover?: string; template?: string; motion?: 'ltx' }
@@ -16,13 +16,13 @@ export function interpret(instruction: string, o: Partial<Brief> = {}): Brief {
   const t = instruction.toLowerCase(), inferred: string[] = [], has = (rx: RegExp) => rx.test(t)
   const pick = <T>(k: string, given: T | undefined, v: T): T => { if (given !== undefined) return given; inferred.push(k); return v }
   const film = has(/\b(cinematic|product|tv) (commercial|film|ad reel)\b|\bstart[- ]frame|\bstoryboard\b/)
-  const format: Format = film && !has(/web ?site|landing page/) ? 'reel' : has(/3d (web)?site|immersive/) ? 'website3d' : has(/web ?site|landing page|web page/) ? 'website' : has(/carousel|slides?\b/) ? 'carousel' : has(/reel|short|tiktok|video/) ? 'reel'
+  const format: Format = film && !has(/web ?site|landing page/) ? 'reel' : has(/3d (web)?site|immersive/) ? 'website3d' : has(/web ?site|landing page|web page/) ? 'website' : has(/\b(instagram|facebook|ig) stor(y|ies)\b|\bstor(y|ies) (template|post|design)\b|\bas a story\b/) ? 'story' : has(/\b(wide|web|linkedin|youtube|facebook) (banner|header|cover)\b|\bbanner\b|youtube thumbnail/) ? 'banner' : has(/carousel|slides?\b/) ? 'carousel' : has(/reel|short|tiktok|video/) ? 'reel'
     : has(/rebrand|brand identity|branding/) ? 'branding' : has(/reinvent/) ? 'product' : has(/advert|campaign|\bad\b/) ? 'ad' : has(/how|explain|teach/) ? 'reel' : has(/\b(three|four|five|six|seven|\d+) (ways|tips|steps|ideas|mistakes)/) ? 'carousel' : 'static'
   const f = pick('format', o.format, format), secs = Math.max(0, ...[...t.matchAll(/(\d+)[- ]?(?:s\b|sec)/g)].map((m) => +m[1])), sl = t.match(/(\d+)[- ]slide/)
-  const template = f === 'reel' ? o.template ?? askedTemplate(instruction) : undefined, run = template ? TEMPLATES[template].seconds : undefined
+  const template = !f.startsWith('website') ? o.template ?? askedTemplate(instruction) : undefined, run = template && f === 'reel' ? TEMPLATES[template].seconds : undefined
   const teach = has(/how|explain|teach|ways|tips|guide/)
   return {
-    instruction, format: f, platforms: pick('platforms', o.platforms, f === 'reel' ? ['instagram', 'tiktok', 'youtube'] : f.startsWith('website') ? [] : ['instagram']),
+    instruction, format: f, platforms: pick('platforms', o.platforms, f === 'reel' ? ['instagram', 'tiktok', 'youtube'] : f.startsWith('website') ? [] : f === 'story' ? ['instagram', 'facebook'] : ['instagram']),
     seconds: f === 'reel' ? Math.min(pick('duration', o.seconds, secs || (run ? Math.round((run[0] + run[1]) / 2) : isReinvention(t) ? 29 : 25)), 60) : undefined, slides: f === 'carousel' ? Math.min(Math.max(pick('slides', o.slides, sl ? +sl[1] : 7), 2), 10) : undefined,
     ...(template ? { template } : {}), ...(f === 'reel' && (o.motion === 'ltx' || wantsLtx(instruction)) ? { motion: 'ltx' as const } : {}),
     method: f === 'reel' ? pick('method', o.method, teach ? 'A' : 'B') : undefined,
@@ -77,7 +77,8 @@ export function preflight(b: Brief, c: Row, assets: Need[], pictures = false): {
   }
   p.push(...planProblems(b, c, assets, pictures))
   if (b.cover) p.push(...coverProblems(b.cover, c.cover ?? {}))
-  if (b.format === 'carousel' && (c.copy?.length ?? 0) !== b.slides) p.push(`copy covers ${c.copy?.length ?? 0} of ${b.slides} slides`)
+  const slides = c.template ? slidesFor(c.template) : b.slides
+  if (b.format === 'carousel' && slides && (c.copy?.length ?? 0) !== slides) p.push(`copy covers ${c.copy?.length ?? 0} of ${slides} slides`)
   return { ok: !p.length, problems: p, hash: sha(stable({ b, c, assets })) }
 }
 export const titleOf = (t: string) => (t.split('\n').map((l) => l.replace(/^[#*\s>-]+|[*\s]+$/g, '')).find(Boolean) ?? 'Untitled').slice(0, 80)
@@ -104,7 +105,7 @@ export function createCampaign(s: Store, instruction: string, o: Omit<Partial<Br
   const wanted = style?.match(/^st(2[6-9]|3[0-3])\b/i)?.[0] ?? instruction.match(/\bST(2[6-9]|3[0-3])\b/)?.[0], coverCode = wanted?.toUpperCase(), blocked = COVERS.find((c) => c.code === coverCode && c.needs); if (blocked) throw new Error(`${blocked.name} needs ${blocked.needs}. Add one, or choose another cover.`)
   // A picture the owner wants whole on the first slide wins over an automatic cover.
   const firstSlide = b.format === 'carousel' && b.images?.some((x) => x.use === 'show' && /first|slide 1\b/i.test(x.note) && !/cover|thumbnail/i.test(x.note))
-  if (wanted || (b.format === 'carousel' && !firstSlide) || b.format === 'reel') b.cover = chooseCover(instruction, s.all("select json_extract(plan,'$.brief.cover') c from production_plans where version=1 and json_extract(plan,'$.brief.cover') is not null order by created_at desc, rowid desc limit 8").map((r) => r.c), coverCode)?.code
+  if (wanted || (b.format === 'carousel' && !firstSlide && !b.template) || b.format === 'reel') b.cover = chooseCover(instruction, s.all("select json_extract(plan,'$.brief.cover') c from production_plans where version=1 and json_extract(plan,'$.brief.cover') is not null order by created_at desc, rowid desc limit 8").map((r) => r.c), coverCode)?.code
   const max = MODES[b.mode].maxSkills, chosen = chooseStyle(s, instruction.replace(/\bST(2[6-9]|3[0-3])\b/g, ''), b.format, wanted && style ? undefined : style), hits = select(s, instruction, b.format, max + 6), packed = hits.filter((k) => fromClaude(s, k.id)).slice(0, 2), found = hits.filter((k) => packed.includes(k) || !fromClaude(s, k.id)).slice(0, max), named = chosen && { id: chosen.id, name: chosen.name, why: chosen.why }
   if (chosen) b.style = chosen.code ?? chosen.id
   const skills = [...(named ? [named] : []), ...found.filter((k) => k.id !== chosen?.id && !COVERS.some((c) => k.id.startsWith(c.code.toLowerCase() + '-')) && (!chosen?.code || !/^(st|p)\d+/.test(k.id)))].slice(0, max), references = matchReferences(s, instruction, b.format, 2, recentReferences(s)), brief = id('brf'), cmp = id('cmp')

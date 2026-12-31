@@ -37,8 +37,8 @@ export function planProblems(b: Brief, c: Row, assets: Need[], pictures: boolean
   if (blank(c.whyDifferent)) p.push('missing whyDifferent')
   for (const a of made) if (!/^[a-z0-9][\w-]{0,40}$/i.test(a.key) || /^own-/i.test(a.key)) p.push(`${a.key.slice(0, 40)}: use a short picture key of letters, numbers and dashes that does not start with own-`)
   if (!pictures && !c.template) return p
-  if (c.template) return [...p, ...(film ? templateProblems(b, c.template, new Set([...keys, ...(b.images ?? []).filter((x) => x.use === 'show').map((x) => x.key)])) : ['only a reel can use a template']), ...[...keys].filter((k) => !c.template.pics?.includes(k) && !made.some((a) => a.from?.includes(k))).map((k) => `${k} is made but never used`)]
-  if (film && b.template) return [...p, `the owner asked for the ${b.template} template, so fill template`]
+  if (c.template) return [...p, ...(!site ? templateProblems(b, c.template, new Set([...keys, ...(b.images ?? []).filter((x) => x.use === 'show').map((x) => x.key)])) : ['a website cannot use a template']), ...[...keys].filter((k) => !c.template.pics?.includes(k) && !made.some((a) => a.from?.includes(k))).map((k) => `${k} is made but never used`)]
+  if (!site && b.template) return [...p, `the owner asked for the ${b.template} template, so fill template`]
   if (site) { if (!made.length && !b.images?.some((x) => x.use === 'show')) p.push('the page has no picture'); return p }
   if (film) {
     for (const [n, x] of shots.entries()) {
