@@ -39,7 +39,7 @@ export function planAssets(s: Store, b: Brief, wanted: { key: string; descriptio
 }
 // Orders an image brief the way image models read best, drops repeats and refuses instructions that break the canon.
 export function optimizePrompt(brief: Row): { prompt: string; problems: string[] } {
-  const order = ['subject', 'composition', 'camera', 'lighting', 'materials', 'palette', 'aspect', 'negative'], seen = new Set<string>(), problems: string[] = []
+  const order = ['subject', 'composition', 'camera', 'lighting', 'materials', 'palette', 'look', 'aspect', 'negative'], seen = new Set<string>(), problems: string[] = []
   const keys = [...order.filter((k) => brief[k]), ...Object.keys(brief).filter((k) => !order.includes(k))]
   const parts = keys.map((k) => { const kept = String(brief[k]).split(/[,;]\s*/).map((x) => x.trim()).filter((x) => { const n = x.toLowerCase(); if (!x || (k !== 'negative' && seen.has(n))) return false; if (k !== 'negative') seen.add(n); return true }); return kept.length ? `${k}: ${kept.join(', ')}` : '' }).filter(Boolean)
   const positive = keys.filter((k) => k !== 'negative').map((k) => brief[k]).join(' ')
