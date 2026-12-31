@@ -15,12 +15,12 @@ import { STORY, make, shot, studio } from './toon-kit.ts'
 test('Animation: the first video is made with both qualities from the same drawings, and choosing one starts the automatic work', async () => {
   const x = await studio(), { t, main } = x; assert.equal(T.cast(t)[0].sheet, 'Round, green, 2 arms'); assert.equal(T.tick(main, t), null)
   T.startTest(main, t); assert.throws(() => T.startTest(main, t), /already/); await x.work()
-  const e = T.view(main, t).episodes; assert.deepEqual(e.map((v) => v.status), ['READY', 'READY']); assert.deepEqual(new Set(e.map((v) => v.model)), new Set(['ltx-2-3-fast', 'ltx-2-5-fast'])); assert.equal(x.n.draw, 2)
-  assert.deepEqual(x.retries, []); assert.equal(spent(main), 2.28); assert.equal(T.toonSpent(main), 2.28)
-  assert.equal(x.sent.length, 4); assert.equal(x.sent.filter((s) => s.last_frame_uri).length, 2); assert.ok(x.sent.every((s) => s.resolution === '1080x1920' && s.generate_audio === false))
+  const e = T.view(main, t).episodes; assert.deepEqual(e.map((v) => v.status), ['READY', 'READY']); assert.deepEqual(new Set(e.map((v) => v.model)), new Set(['ltx-2-3-fast', 'ltx-2-5-fast'])); assert.equal(x.n.draw, 3)
+  assert.deepEqual(x.retries, []); assert.equal(spent(main), 5.7); assert.equal(T.toonSpent(main), 5.7)
+  assert.equal(x.sent.length, 6); assert.equal(x.sent.filter((s) => s.last_frame_uri).length, 2); assert.ok(x.sent.every((s) => s.resolution === '1080x1920' && s.generate_audio === false))
   const last = x.sent.find((s) => s.last_frame_uri)!, open = x.sent.find((s) => !s.last_frame_uri)!; assert.equal(last.last_frame_uri, open.image_uri)
   assert.ok(x.log[0].refs.some((f: string) => f === t.get('select location from asset_versions where id=?', x.img)!.location)); assert.match(x.log[0].draw, /exactly like the attached pictures of Bean/)
-  const v = t.get("select * from asset_versions where kind='video'")!, p = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', v.location], { encoding: 'utf8' })); assert.ok(Math.abs(+p.format.duration - 12) < 0.1); assert.ok(p.streams.some((s: Row) => s.codec_type === 'audio'))
+  const v = t.get("select * from asset_versions where kind='video'")!, p = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', v.location], { encoding: 'utf8' })); assert.ok(Math.abs(+p.format.duration - 30) < 0.1); assert.ok(p.streams.some((s: Row) => s.codec_type === 'audio'))
   T.choose(t, e.find((v) => v.model === 'ltx-2-3-fast')!.id); assert.equal(T.settings(t).model, 'ltx-2-3-fast'); assert.equal(control(t).autopilot, true); assert.equal(T.view(main, t).episodes.length, 1)
   // It plans the next two free days by itself, from twenty ideas, and makes them.
   T.tick(main, t); await x.work(); const plan = t.all("select * from content_calendar where status='PLANNED'"); assert.ok(plan.length >= 1 && plan.length <= 2); assert.equal(plan[0].priority, 19)
@@ -28,17 +28,17 @@ test('Animation: the first video is made with both qualities from the same drawi
 })
 test('Animation: a drawing or shot gets one remake with the correction, then the video is held and no more is spent', async () => {
   const x = await studio({ picture: (n) => (n === 1 ? { same_characters: false, fix: 'Give Bean two arms' } : {}), motion: () => ({ holds_together: false, fix: 'Keep the hat on' }) }), [c] = await make(x)
-  assert.equal(x.n.draw, 3); assert.match(x.log[1].draw, /Give Bean two arms/); assert.equal(x.n.post, 2); assert.match(x.sent[1].prompt, /Keep the hat on/); assert.equal(T.status(x.t, c), 'HELD'); assert.equal(spent(x.main), 0.72)
+  assert.equal(x.n.draw, 4); assert.match(x.log[1].draw, /Give Bean two arms/); assert.equal(x.n.post, 2); assert.match(x.sent[1].prompt, /Keep the hat on/); assert.equal(T.status(x.t, c), 'HELD'); assert.equal(spent(x.main), 1.2)
   await x.work(); assert.equal(x.n.post, 2); assert.equal(currentBatch(x.t, c), null)
 })
 test('Animation: a restart after a shot was paid for does not buy it again', async () => {
   let crash = true; const x = await studio({ motion: () => { if (crash) { crash = false; throw new Error('power cut') } return {} } }), [c] = await make(x)
-  assert.equal(T.status(x.t, c), 'READY'); assert.equal(x.n.post, 2); assert.equal(spent(x.main), 0.72)
+  assert.equal(T.status(x.t, c), 'READY'); assert.equal(x.n.post, 3); assert.equal(spent(x.main), 1.8)
 })
 test('Animation: at the limit the video waits, and goes on by itself later', async () => {
-  const x = await studio(), { t, main } = x; T.setSettings(t, { share: 0.4 }); const [c] = await make(x); assert.equal(x.n.post, 1)
+  const x = await studio(), { t, main } = x; T.setSettings(t, { share: 0.7 }); const [c] = await make(x); assert.equal(x.n.post, 1)
   const j = t.get("select * from production_jobs where type='toon_clip' and status='paused'")!; assert.match(j.error, /^Money: The animation share/); assert.equal(T.toonWake(main, t), 0); assert.equal(T.status(t, c), 'MAKING')
-  T.setSettings(t, { share: 13 }); assert.equal(T.toonWake(main, t), 1); await x.work(); assert.equal(T.status(t, c), 'READY'); assert.equal(x.n.post, 2)
+  T.setSettings(t, { share: 13 }); assert.equal(T.toonWake(main, t), 1); await x.work(); assert.equal(T.status(t, c), 'READY'); assert.equal(x.n.post, 3)
   setControl(main, { production: 'paused' }); assert.match(T.moneyReason(main, t, 0.1)!, /main studio is stopped/)
 })
 test('Animation: an answer after the planned time moves the post to the next free day', async () => {

@@ -14,9 +14,9 @@ import { toonHandlers } from '../src/toon/make.ts'
 import * as T from '../src/toon/studio.ts'
 process.env.TRI_PUBLIC_URL = 'https://studio.test'; process.env.TRI_MEDIA_SECRET = 'media-secret-for-tests-only'
 const tmp = mkdtempSync(join(tmpdir(), 'toon-')), clip = join(tmp, 'clip.mp4')
-execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=108x192:r=24:d=6.04,scale=1080:1920:flags=neighbor', '-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', clip])
+execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=108x192:r=24:d=10.04,scale=1080:1920:flags=neighbor', '-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', clip])
 export const shot = (n: number) => ({ picture: 'Bean stands on a table ' + n, characters: ['Bean'], motion: 'Bean grows ' + n, camera: 'static', sounds: [{ at: n * 5, kind: 'pop' }] })
-export const STORY = { title: 'Hot pepper', look: 'soft 3D', mood: 'playful', coverAt: 3, youtubeTitle: 'She ate the pepper', caption: 'Never leave the pepper out.', hashtags: ['#cartoon', 'funny animals'], shots: [shot(1), shot(2)] }
+export const STORY = { title: 'Hot pepper', look: 'soft 3D', mood: 'playful', coverAt: 3, youtubeTitle: 'She ate the pepper', caption: 'Never leave the pepper out.', hashtags: ['#cartoon', 'funny animals'], shots: [shot(1), shot(2), shot(3)] }
 const YES = new Proxy({ findings: [], fix: '', score: 95 } as Row, { get: (o, k) => (k in o ? o[k as string] : true) })
 export type Script = { picture?: (n: number) => Row; motion?: (n: number) => Row; final?: (n: number) => Row; draw?: () => void }
 export async function studio(o: Script = {}) {

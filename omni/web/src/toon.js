@@ -32,7 +32,7 @@ async function charactersBox(v) {
 function testBox(v) {
   const tests = v.episodes.filter((e) => e.test && e.status === 'READY' && e.video)
   return box('Test',
-    E('p', { class: 'hint' }, `The test makes one 12-second video two ways, with the cheap and the better LTX model, from the same drawings. It costs about ${money(v.test.usd)}. Then you choose which one the studio keeps.`),
+    E('p', { class: 'hint' }, `The test makes one 30-second video two ways, with the cheap and the better LTX model, from the same drawings. It costs about ${money(v.test.usd)}. Then you choose which one the studio keeps.`),
     v.test.thinking ? E('p', { class: 'e' }, 'Claude is writing the test story now.') : act('Start the test', () => api('POST', '/api/toon/test', {}).then(() => 'Test started. It takes a while.'), 'q'),
     ...tests.map((e) => E('div', { class: 'choice' }, E('h3', {}, e.model), thumbFor(e.video), act('Keep this one', () => api('POST', '/api/toon/choose', { id: e.id }).then(() => 'Chosen. The studio now makes videos on its own.')))))
 }

@@ -11,12 +11,12 @@ import { enqueue, requeue } from '../queue.ts'
 import { saveReview } from '../sentinel.ts'
 import { CANON } from './canon.ts'
 export const openToon = (data: string) => new Store(join(data, 'toon.db')), toonDir = (data: string) => join(data, 'toon')
-export const SHOT = 6, SHOTS = 2, SECONDS = SHOT * SHOTS, FREE_AFTER = 5, MAX_CAST = 6, MAX_WAITING = 4
+export const SHOT = 10, SHOTS = 3, SECONDS = SHOT * SHOTS, FREE_AFTER = 5, MAX_CAST = 6, MAX_WAITING = 4
 export const MODELS = { 'ltx-2-3-fast': 'Lower cost', 'ltx-2-5-fast': 'Higher cost' } as const
 export type ToonModel = keyof typeof MODELS
 export const PLATFORMS = ['instagram', 'youtube'] as const
 export type Settings = { days: number[]; time: string; model: ToonModel | null; share: number; askMe: boolean; together: string | null }
-const START: Settings = { days: [2, 5], time: '17:00', model: null, share: 13, askMe: false, together: null }
+const START: Settings = { days: [2, 5], time: '17:00', model: null, share: 17, askMe: false, together: null }
 export const read = (s: Store, k: string) => JSON.parse(s.get('select value from studio_settings where id=?', k)?.value ?? 'null')
 export const write = (s: Store, k: string, v: unknown) => { s.run('insert into studio_settings (id,value,updated_at) values (?,?,?) on conflict(id) do update set value=excluded.value,updated_at=excluded.updated_at', k, JSON.stringify(v), now()) }
 export const settings = (t: Store): Settings => ({ ...START, ...read(t, 'toon') })
