@@ -15,7 +15,7 @@
     stages.forEach((x, k) => { const v = clamp(1 - (Math.abs(now - k) - 0.1) / 0.22, 0, 1); x.style.setProperty('--v', v.toFixed(3)) })
     ticks.forEach((x, k) => x.classList.toggle('on', Math.round(now) === k)); root.dataset.frame = i
   }
-  function step() { raf = 0; const t = target(), d = t - now; now = Math.abs(d) < 0.0008 ? t : now + d * 0.16; draw(); root.dataset.rest = now === t ? 'yes' : 'no'; if (now !== t && seen) raf = requestAnimationFrame(step) }
+  function step() { raf = 0; root.classList.toggle('past', track.getBoundingClientRect().bottom < 90); const t = target(), d = t - now; now = Math.abs(d) < 0.0008 ? t : now + d * 0.16; draw(); root.dataset.rest = now === t ? 'yes' : 'no'; if (now !== t && seen) raf = requestAnimationFrame(step) }
   const wake = () => { if (!raf && seen) raf = requestAnimationFrame(step) }
   function load(name) {
     set = name; const mine = pics = Array(n), order = []
@@ -32,5 +32,5 @@
     if (name !== set) load(name); draw(); wake()
   }
   new IntersectionObserver((e) => { seen = e[0].isIntersecting; wake() }).observe(track)
-  addEventListener('scroll', wake, { passive: true }); addEventListener('resize', size); now = target(); size()
+  addEventListener('scroll', () => { if (!seen) root.classList.toggle('past', track.getBoundingClientRect().bottom < 90); wake() }, { passive: true }); addEventListener('resize', size); now = target(); size()
 })()
