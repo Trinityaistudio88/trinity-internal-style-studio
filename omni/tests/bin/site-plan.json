@@ -1,0 +1,138 @@
+{
+ "concept": "A muddy car comes back to black",
+ "brand": "Blacktide",
+ "language": "en",
+ "title": "Blacktide car detailing",
+ "description": "Hand detailing that brings the black back.",
+ "type": "bold",
+ "palette": {
+  "bg": "#0B0D10",
+  "ink": "#F2F4F5",
+  "accent": "#FF6A2B"
+ },
+ "look": {
+  "light": "one softbox from the left",
+  "lens": "85mm",
+  "grade": "cool and deep",
+  "place": "dark studio"
+ },
+ "stages": [
+  {
+   "title": "Dirt hides the car",
+   "accent": "hides",
+   "body": "One clear sentence about this moment.",
+   "alt": "Black car, stage one",
+   "brief": {
+    "subject": "black sedan, stage 0",
+    "composition": "car centred",
+    "camera": "85mm",
+    "lighting": "softbox left",
+    "materials": "clear coat, dust",
+    "palette": "black, grey",
+    "aspect": "16:9",
+    "negative": "CGI"
+   }
+  },
+  {
+   "title": "Foam lifts it off",
+   "accent": "lifts",
+   "body": "One clear sentence about this moment.",
+   "alt": "Black car, stage two",
+   "brief": {
+    "subject": "black sedan, stage 1",
+    "composition": "car centred",
+    "camera": "85mm",
+    "lighting": "softbox left",
+    "materials": "clear coat, dust",
+    "palette": "black, grey",
+    "aspect": "16:9",
+    "negative": "CGI"
+   }
+  },
+  {
+   "title": "Water takes it away",
+   "accent": "away",
+   "body": "One clear sentence about this moment.",
+   "alt": "Black car, stage three",
+   "brief": {
+    "subject": "black sedan, stage 2",
+    "composition": "car centred",
+    "camera": "85mm",
+    "lighting": "softbox left",
+    "materials": "clear coat, dust",
+    "palette": "black, grey",
+    "aspect": "16:9",
+    "negative": "CGI"
+   }
+  },
+  {
+   "title": "Black is back",
+   "accent": "back",
+   "body": "One clear sentence about this moment.",
+   "alt": "Black car, stage four",
+   "brief": {
+    "subject": "black sedan, stage 3",
+    "composition": "car centred",
+    "camera": "85mm",
+    "lighting": "softbox left",
+    "materials": "clear coat, dust",
+    "palette": "black, grey",
+    "aspect": "16:9",
+    "negative": "CGI"
+   }
+  }
+ ],
+ "moves": [
+  "Foam slides down and covers the mud",
+  "Water runs down and carries the foam off",
+  "The last drops slide away and the paint shines"
+ ],
+ "action": {
+  "label": "See the services"
+ },
+ "offer": {
+  "title": "What we do",
+  "items": [
+   {
+    "name": "Outside",
+    "text": "Wash, clay and wax by hand."
+   },
+   {
+    "name": "Inside",
+    "text": "Seats, mats and glass."
+   }
+  ]
+ },
+ "steps": {
+  "title": "How it works",
+  "items": [
+   {
+    "name": "Write to us",
+    "text": "Tell us the car."
+   },
+   {
+    "name": "Leave the keys",
+    "text": "We do the rest."
+   },
+   {
+    "name": "Drive it home",
+    "text": "Clean and dry."
+   }
+  ]
+ },
+ "gallery": {
+  "title": "From the shop"
+ },
+ "closing": {
+  "title": "Bring us the worst one",
+  "body": "We like a challenge."
+ },
+ "words": {
+  "skip": "Skip the film",
+  "address": "Address",
+  "hours": "Hours",
+  "email": "Email",
+  "concept": "An invented brand, made as a design concept.",
+  "film": "The film was made with AI."
+ }
+}

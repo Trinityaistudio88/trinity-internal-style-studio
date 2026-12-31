@@ -14,7 +14,7 @@ export const SERVICES: Record<Service, { name: string; job: string; does: string
   neokens: { name: 'Neokens', job: 'text', does: 'Small text jobs when Claude reaches its limit' },
 }
 const NAMES = Object.keys(SERVICES) as Service[]
-// LTX prices per second at 1080x1920, read on docs.ltx.io/pricing on 2026-12-31. Clips are 6, 8 or 10 seconds.
+// LTX prices per second at 1080x1920 and 1920x1080, read on docs.ltx.io/pricing on 2026-12-31. Clips are 6, 8 or 10 seconds.
 export const LTX = { 'ltx-2-5-fast': 0.13, 'ltx-2-5-pro': 0.17 } as const
 export const CLIP_SECONDS = 6, CLIPS_PER_REEL = 2
 // Gemini 3.1 Flash Image, dollars per million tokens. A 2K picture is 1,680 picture tokens, about $0.10; more is set aside for the prompt and references.
@@ -123,10 +123,10 @@ const jpeg = async (f: string, w: number, h: number, cover: boolean) => { const 
 const clean = (m: unknown, key: string) => String(m ?? '').replaceAll(key, '[key]').slice(0, 300)
 const json = async (r: Response) => await r.json().catch(() => ({})) as Row
 async function ltx(s: Store, r: Row, i: Row, k: Keys, data: string, http: Http, pause: number) {
-  const url = 'https://api.ltx.io/v2/image-to-video', auth = { authorization: 'Bearer ' + k.ltx }; let job = r.external_id as string | null
+  const [w, h] = i.wide ? [1920, 1080] : [1080, 1920], picture = async (f: string) => 'data:image/jpeg;base64,' + await jpeg(own(data, f), w, h, true), url = 'https://api.ltx.io/v2/image-to-video', auth = { authorization: 'Bearer ' + k.ltx }; let job = r.external_id as string | null
   if (!job) {
     // The key makes a repeated send after a restart return the same clip instead of a second charge.
-    const q = await http(url, { method: 'POST', headers: { ...auth, 'content-type': 'application/json', 'idempotency-key': r.id }, body: JSON.stringify({ image_uri: 'data:image/jpeg;base64,' + await jpeg(own(data, i.image), 1080, 1920, true), prompt: i.prompt, model: i.model, duration: i.seconds, resolution: '1080x1920', fps: 24, generate_audio: false, ...(i.camera ? { camera_motion: i.camera } : {}) }), signal: AbortSignal.timeout(120_000) }), j = await json(q)
+    const q = await http(url, { method: 'POST', headers: { ...auth, 'content-type': 'application/json', 'idempotency-key': r.id }, body: JSON.stringify({ image_uri: await picture(i.image), ...(i.last ? { last_frame_uri: await picture(i.last) } : {}), prompt: i.prompt, model: i.model, duration: i.seconds, resolution: `${w}x${h}`, fps: 24, generate_audio: false, ...(i.camera ? { camera_motion: i.camera } : {}) }), signal: AbortSignal.timeout(120_000) }), j = await json(q)
     if (!q.ok) { const m = `LTX answered ${q.status}: ${clean(j.error?.message, k.ltx!)}`; throw q.status < 500 ? new NotCharged(m) : new Error(m) }
     if (!j.id) throw new Error('LTX gave no job number'); job = String(j.id); s.run('update paid_calls set external_id=? where id=?', job, r.id)
   }

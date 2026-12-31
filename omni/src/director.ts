@@ -7,9 +7,10 @@ import { route } from './governance.ts'
 import { findReusable } from './assets.ts'
 import { resolveImages, type OwnImage } from './images.ts'
 import { PERSON } from './brand.ts'
+import { readSite, type SiteInfo } from './site-rules.ts'
 import { pickTechniques, techniqueText } from './packs.ts'
 import { chooseCover, COVERS, coverProblems } from './covers.ts'
-export type Brief = { instruction: string; format: Format; platforms: string[]; seconds?: number; slides?: number; method?: 'A' | 'B' | 'C' | 'D'; audience: string; objective: string; mode: Mode; inferred: string[]; style?: string; images?: OwnImage[]; cover?: string }
+export type Brief = { instruction: string; format: Format; platforms: string[]; seconds?: number; slides?: number; method?: 'A' | 'B' | 'C' | 'D'; audience: string; objective: string; mode: Mode; inferred: string[]; style?: string; images?: OwnImage[]; cover?: string; site?: SiteInfo }
 export function interpret(instruction: string, o: Partial<Brief> = {}): Brief {
   const t = instruction.toLowerCase(), inferred: string[] = [], has = (rx: RegExp) => rx.test(t)
   const pick = <T>(k: string, given: T | undefined, v: T): T => { if (given !== undefined) return given; inferred.push(k); return v }
@@ -91,8 +92,9 @@ export function chooseStyle(s: Store, instruction: string, format: Format, asked
   return { ...by(hit.id)!, why: hit.why }
 }
 const recentReferences = (s: Store) => new Set(s.all("select plan from production_plans where version=1 and created_at>?", new Date(Date.now() - 30 * 864e5).toISOString()).flatMap((r) => (JSON.parse(r.plan).references ?? []).map((x: Row) => x.id as string)))
-export function createCampaign(s: Store, instruction: string, o: Omit<Partial<Brief>, 'images'> & { authorized?: boolean; publishAt?: string; images?: unknown } = {}) {
-  const { images, style, ...rest } = o, b = interpret(instruction, rest), own = resolveImages(s, images, b.format); if (own.length) b.images = own
+export function createCampaign(s: Store, instruction: string, o: Omit<Partial<Brief>, 'images' | 'site'> & { authorized?: boolean; publishAt?: string; images?: unknown; site?: unknown } = {}) {
+  const { images, style, site, ...rest } = o, b = interpret(instruction, rest); if (b.format === 'website3d') b.site = readSite(site)
+  const own = resolveImages(s, images, b.format); if (own.length) b.images = own
   if (MODES[b.mode].needsAuthorization && !o.authorized) throw new Error('EXPERIMENTAL mode needs explicit authorization')
   // Carousels, posts and reels get one of the owner's thumbnail styles. Choosing ST26 to ST33 as the style means that cover.
   const wanted = style?.match(/^st(2[6-9]|3[0-3])\b/i)?.[0] ?? instruction.match(/\bST(2[6-9]|3[0-3])\b/)?.[0], coverCode = wanted?.toUpperCase(), blocked = COVERS.find((c) => c.code === coverCode && c.needs); if (blocked) throw new Error(`${blocked.name} needs ${blocked.needs}. Add one, or choose another cover.`)
@@ -121,7 +123,7 @@ export function contextFor(s: Store, campaign: string, role: 'director' | 'image
     case 'director': return { brief: { ...plan.brief, images: undefined }, canon: CANON, skills: plan.skills.map((k: Row, i: number) => load(s, k.id, 2, undefined, i === 0 || /^(st|p)\d+/.test(k.id))), techniques: techniqueText(s, (plan.techniques ?? []).map((t: Row) => t.id)), references: (plan.references ?? []).map(({ id, type, what, use, prompt }: Row) => ({ id, type, what, use, prompt })), images: ownFiles(s, plan.brief), ...(plan.brief.cover ? { cover: { ...COVERS.find((c) => c.code === plan.brief.cover)!, topic: undefined } } : {}) }
     case 'image': return { palette: CANON.colors, images: plan.creative?.images ?? {}, spec: SPECS[plan.brief.format as Format] }
     case 'renderer': return { spec: SPECS[plan.brief.format as Format], canon: CANON, scenes: plan.creative?.scenes, copy: plan.creative?.copy }
-    case 'reviewer': return { objective: plan.brief.objective, audience: plan.brief.audience, format: plan.brief.format, seconds: plan.creative?.scenes?.at(-1)?.end ?? plan.brief.seconds, canon: CANON, ...(plan.brief.cover ? { cover: `${plan.brief.format === 'reel' ? 'The separate cover picture' : 'Slide 1'} follows the owner's thumbnail style ${plan.brief.cover}, ${COVERS.find((c) => c.code === plan.brief.cover)!.name}: warm white or orange ground, Inter Black and Instrument Serif. That look is correct there and wrong on every other slide or scene.` } : {}), ownerImages: ownFiles(s, plan.brief).filter((x) => x.use !== 'inspire') }
+    case 'reviewer': return { objective: plan.brief.objective, audience: plan.brief.audience, format: plan.brief.format, seconds: plan.creative?.scenes?.at(-1)?.end ?? plan.brief.seconds, ...(plan.creative?.stages ? { order: plan.brief.instruction, site: { brand: plan.creative.brand, palette: plan.creative.palette, type: plan.creative.type, concept: plan.creative.concept, details: plan.brief.site } } : { canon: CANON }), ...(plan.brief.cover ? { cover: `${plan.brief.format === 'reel' ? 'The separate cover picture' : 'Slide 1'} follows the owner's thumbnail style ${plan.brief.cover}, ${COVERS.find((c) => c.code === plan.brief.cover)!.name}: warm white or orange ground, Inter Black and Instrument Serif. That look is correct there and wrong on every other slide or scene.` } : {}), ownerImages: ownFiles(s, plan.brief).filter((x) => x.use !== 'inspire') }
     case 'publisher': return { platforms: plan.brief.platforms, captions: plan.creative?.captions ?? {} }
   }
 }

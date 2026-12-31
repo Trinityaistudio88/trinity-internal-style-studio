@@ -1,6 +1,10 @@
 // Creative Gateway: REST for n8n and the dashboard, MCP for Claude. Every route except /health needs a bearer token.
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
-import { timingSafeEqual, createHash } from 'node:crypto'
+import { timingSafeEqual, createHash, createHmac, randomBytes } from 'node:crypto'
+import { execFile } from 'node:child_process'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { promisify } from 'node:util'
 import { readFileSync, existsSync, createReadStream, statSync } from 'node:fs'
 import { join, extname } from 'node:path'
 import { Store, type Row } from './db.ts'
@@ -25,6 +29,8 @@ import { route } from './governance.ts'
 import { managerView, setRules, startPaid } from './budget.ts'
 import { techniques } from './packs.ts'
 import { connectInstagram, instagram, type Meta, researchView, runResearch, setWatch, useIdea } from './research.ts'
+import { siteDir, siteReady } from './site.ts'
+import { readSite } from './site-rules.ts'
 import { askChange, currentBatch, pieces, planMonth } from './month.ts'
 // Small samples of the owner's thumbnail styles. They show the founder, so they are only given to a signed-in page.
 const covers = () => COVERS.map((c) => { const f = join(import.meta.dirname, `../library/brand/covers/${c.code}.webp`); return { code: c.code, name: c.name, needs: c.needs ?? null, image: existsSync(f) ? 'data:image/webp;base64,' + readFileSync(f).toString('base64') : null } })
@@ -36,7 +42,7 @@ export const TOOLS: Record<string, Tool> = {
   search_skills: { description: 'Find creative skills by plain words. Returns names and reasons only.', input: obj({ query: str, format: FORMAT, limit: { type: 'integer', minimum: 1, maximum: 20 } }, ['query']), run: (s, a) => search(s, a.query, { format: a.format, limit: a.limit ?? 5, packs: true }) },
   load_skill: { description: 'Load one skill. Level 1 card, 2 instructions, 3 full source, 4 references. Start with 2.', input: obj({ id: str, level: { type: 'integer', minimum: 1, maximum: 4 } }, ['id']), run: (s, a) => load(s, a.id, a.level ?? 2) },
   plan_request: { description: 'Show how a plain instruction would be understood, without starting work.', input: obj({ instruction: str }, ['instruction']), run: (_s, a) => interpret(a.instruction) },
-  create_production: { description: 'Start producing a deliverable from one plain instruction. Safe to repeat: the same request returns the same job.', input: obj({ instruction: str, format: FORMAT, platforms: { type: 'array', items: str }, mode: { type: 'string', enum: ['EFFICIENT', 'SMART', 'FLAGSHIP'] }, publishAt: str, seconds: { type: 'integer', minimum: 5, maximum: 60 }, slides: { type: 'integer', minimum: 2, maximum: 10 }, style: { type: 'string', description: 'Optional style code such as ST12 or P04, or a skill id' }, images: { type: 'array', description: 'Pictures already uploaded by the owner: { id, use: show | logo | inspire, note }', items: obj({ id: str, use: { type: 'string', enum: [...USES] }, note: str }, ['id', 'use']) } }, ['instruction']), run: (s, a) => { const f = interpret(a.instruction, a.format ? { format: a.format } : {}).format; resolveImages(s, a.images, f); if (a.style) chooseStyle(s, '', f, a.style); return enqueue(s, 'produce', a) } },
+  create_production: { description: 'Start producing a deliverable from one plain instruction. Safe to repeat: the same request returns the same job.', input: obj({ instruction: str, format: FORMAT, platforms: { type: 'array', items: str }, mode: { type: 'string', enum: ['EFFICIENT', 'SMART', 'FLAGSHIP'] }, publishAt: str, seconds: { type: 'integer', minimum: 5, maximum: 60 }, slides: { type: 'integer', minimum: 2, maximum: 10 }, style: { type: 'string', description: 'Optional style code such as ST12 or P04, or a skill id' }, images: { type: 'array', description: 'Pictures already uploaded by the owner: { id, use: show | logo | inspire, note }', items: obj({ id: str, use: { type: 'string', enum: [...USES] }, note: str }, ['id', 'use']) }, site: { ...obj({ business: str, whatsapp: str, booking: str, email: str, address: str, hours: str, colors: { type: 'array', items: str } }), description: 'Only for website3d, the cinematic scroll website: real contact details and colours like #1A2B3C. Without a business name it becomes a labelled concept.' } }, ['instruction']), run: (s, a) => { const f = interpret(a.instruction, a.format ? { format: a.format } : {}).format; resolveImages(s, a.images, f); if (a.site !== undefined) { if (f !== 'website3d') throw new Error('Website details belong to a cinematic website'); readSite(a.site) } if (a.style) chooseStyle(s, '', f, a.style); return enqueue(s, 'produce', a) } },
   list_images: { description: 'Pictures the owner has uploaded, newest first, with the id to use in create_production.', input: obj({}), run: (s) => listImages(s) },
   get_job: { description: 'Status, output and error of one job.', input: obj({ id: str }, ['id']), run: (s, a) => s.get('select id,type,status,attempts,error,output,campaign_id,updated_at from production_jobs where id=?', a.id) ?? { error: 'not found' } },
   list_calendar: { description: 'Planned publications in date order.', input: obj({ from: str, to: str }), run: (s, a) => s.all('select id,publish_at,topic,format,platforms,status,campaign_id from content_calendar where publish_at>=? and publish_at<=? order by publish_at limit 200', a.from ?? '', a.to ?? '9999') },
@@ -57,6 +63,22 @@ export function gateway(s: Store, o: Opt) {
   if (o.service.length < 24 || o.owner.length < 24 || o.service === o.owner) throw new Error('Set two different tokens of at least 24 characters')
   const fails = new Map<string, { n: number; t: number }>()
   const ghl = () => { if (!o.ghl) throw new Bad(409, 'GoHighLevel is not connected yet'); return new LiveGhl(...o.ghl) }
+  // A website opens in its own tab, where a key cannot be sent along, so the owner's page asks for an address that stops working after two hours.
+  const secret = randomBytes(32), data = o.data ?? 'data', stamp = (c: string, exp: string) => createHmac('sha256', secret).update(`site:${c}:${exp}`).digest('hex')
+  async function website(r: ServerResponse, c: string, exp: string, sig: string, path: string) {
+    if (!same(sig, stamp(c, exp)) || +exp * 1000 < Date.now() || !siteReady(data, c)) throw new Bad(404, 'This address has expired. Open the website again from the studio.')
+    const root = siteDir(data, c)
+    if (path === 'website.zip') {
+      const tmp = mkdtempSync(join(tmpdir(), 'tri-zip-')), f = join(tmp, 'website.zip'), clear = () => rmSync(tmp, { recursive: true, force: true })
+      try { await promisify(execFile)('python3', ['-m', 'zipfile', '-c', f, root + '/.']) } catch (e) { clear(); throw e }
+      r.on('close', clear); r.setHeader('content-disposition', 'attachment; filename="website.zip"'); return file(r, f)
+    }
+    if (!/^(index\.html|film\.js|logo\.png|(film\/[wp]|stills|photos)\/\d+\.webp)$/.test(path) || !existsSync(join(root, path))) throw new Bad(404, 'not found')
+    // Sandboxed: the previewed page runs apart from the studio and cannot reach its key or its data.
+    r.setHeader('content-security-policy', "sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox; default-src 'none'; img-src 'self' data:; font-src data:; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"); r.setHeader('cache-control', 'private, max-age=600')
+    if (/\.(html|js)$/.test(path)) { r.setHeader('cache-control', 'no-store'); r.writeHead(200, { 'content-type': path.endsWith('.js') ? 'text/javascript; charset=utf-8' : 'text/html; charset=utf-8' }).end(readFileSync(join(root, path))); return }
+    return file(r, join(root, path))
+  }
   const routes: Record<string, { owner?: boolean; run: (a: Row, u: URL) => unknown }> = {
     'GET /api/overview': { run: () => ({ manifest: manifest(s, Object.keys(TOOLS)), efficiency: efficiency(s), campaigns: s.all('select * from campaigns order by created_at desc limit 50'), alerts: s.all("select kind,detail,created_at from system_events where kind in ('dead_letter','publish_alert','provider_suspended') order by created_at desc limit 10") }) },
     'GET /api/manifest': { run: () => manifest(s, Object.keys(TOOLS)) },
@@ -84,6 +106,7 @@ export function gateway(s: Store, o: Opt) {
     'POST /api/month': { run: (a) => planMonth(s, a) },
     'GET /api/pieces': { run: () => pieces(s) },
     'GET /api/piece': { run: (_a, u) => pieces(s, u.searchParams.get('id') ?? '-')[0] ?? null },
+    'GET /api/site/link': { owner: true, run: (_a, u) => { const c = u.searchParams.get('campaign') ?? ''; if (!s.get('select id from campaigns where id=?', c) || !siteReady(data, c)) throw new Bad(404, 'This website is not made yet'); const exp = String(Math.floor(Date.now() / 1000) + 7200), at = `/preview/${c}/${exp}/${stamp(c, exp)}/`; return { preview: at + 'index.html', download: at + 'website.zip' } } },
     'POST /api/ingest': { run: () => ingestBundled(s, o.drop) },
     'GET /api/library': { run: () => library(s) },
     'GET /api/manager': { run: () => ({ ...managerView(s), eye: lessons(s), clipsRest: clipsRest(s) }) },
@@ -137,6 +160,7 @@ export function gateway(s: Store, o: Opt) {
       if (q.method === 'GET' && (u.pathname === '/' || u.pathname === '/style-studio')) { const f = join(o.web, u.pathname === '/' ? 'index.html' : 'style-studio.html'); if (!existsSync(f)) throw new Bad(404, 'The existing F1 to F23 studio is added here once the repository is connected'); r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(readFileSync(f)); return }
       const sg = u.pathname.match(/^\/signed\/([0-9a-f]{64})\/(\d{10})\/([0-9a-f]{64})$/)
       if (sg) { const a = o.mediaSecret && checkSigned(o.mediaSecret, sg[1], sg[2], sg[3]) ? s.get('select location from asset_versions where checksum=?', sg[1]) : null; if (!a || !existsSync(a.location)) throw new Bad(404, 'not found'); return file(r, a.location) }
+      const pv = q.method === 'GET' && u.pathname.match(/^\/preview\/([\w-]{1,80})\/(\d{10})\/([0-9a-f]{64})\/([\w./-]{1,60})$/); if (pv) return await website(r, pv[1], pv[2], pv[3], pv[4])
       const t = (q.headers.authorization ?? '').replace(/^Bearer /, ''), owner = same(t, o.owner)
       // Only wrong tokens are slowed down. Behind a proxy everyone shares one address, so a stranger must not be able to lock the owner out.
       if (!owner && !same(t, o.service)) { const f = fails.get(ip); if (f && f.n >= 10 && Date.now() - f.t < 60_000) throw new Bad(429, 'too many attempts'); fails.set(ip, { n: f && Date.now() - f.t < 60_000 ? f.n + 1 : 1, t: Date.now() }); throw new Bad(401, 'sign in') }
