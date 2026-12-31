@@ -1,13 +1,14 @@
 # BEAN & ROCCO — Episode 1: "The Hot Coffee" production package
 
-Status: production instructions only. No footage has been rendered or inspected yet.
+Status: a first cut is rendered by `omni/episodes/hot_coffee.py`. It has been checked on still frames only, not watched or heard by a person.
 
 ## Route chosen
 
-Hybrid, for the best quality for the least spend:
-- **Claude-built layered animation** (cut-outs of the canonical pictures, moved in the renderer) for the set-ups, the sock pile, the basket and the reactions. Costs nothing and keeps the characters exactly as drawn.
-- **One LTX action shot per episode** (the squeak-and-freeze beat in sequence 1, which needs real fur and body motion). About $1.80 at 30 seconds.
-- Remaining budget stays under the $25 monthly cap.
+- **Built (free):** `omni/episodes/hot_coffee.py` animates the three-panel storyboard: soft masks for ears, brows and bodies, painted eyelids, camera moves and synthesized sound.
+  `python3 omni/episodes/hot_coffee.py storyboard.jpg episode.mp4` (needs numpy, Pillow and ffmpeg).
+- **LTX decision:** worth it for sequence 2 only (Bean climbing and tipping the basket, which masks cannot do).
+  One 10-second clip is about $0.60 on ltx-2-3-fast or $1.30 on ltx-2-5-fast. (An earlier version of this file wrongly said $1.80, the price of 30 seconds.)
+- **Before publishing:** draw each sequence as its own 1080x1920 picture; the storyboard panels are upscaled about 2.3 times.
 
 ## Three comedy versions, then the choice
 
@@ -24,7 +25,7 @@ Hybrid, for the best quality for the least spend:
 **Sequence 1 (0–10 s): the freeze.** Rocco in the armchair, mug raised, Bean asleep on a knitted cushion. Bean's eye opens, her floppy ear lifts, she squeaks. Rocco freezes one inch from the cup. Eyebrows move first. Hold the realisation.
 - Start frame: Rocco reclined, mug at chest height, morning light from the left, Bean on the cushion at the lower right.
 - Motion: slow push-in, Bean's ear lift first, squeak, Rocco's brows then eyelids, 0.8 s hold.
-- Layer plan: Rocco body static, brows and eyelids separate layers; Bean ear separate layer. (LTX action shot is used here only for the squeak-freeze beat.)
+- Layer plan: Rocco body static, brows and eyelids separate layers; Bean ear separate layer. 
 
 **Sequence 2 (10–20 s): the escalation.** Bean presents a toy, Rocco picks up socks, Bean tips a laundry basket and climbs it holding the yellow duck. Rocco returns to the cup: the steam is gone. He stares, exhausted.
 - Rule of three: toy, socks, basket. Each is bigger than the last.
