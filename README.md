@@ -52,3 +52,17 @@ cd omni && npm ci && npm test && npm run typecheck
 ```
 
 `index.html` at the top links to the web pages. They open by double-clicking.
+
+## Internal use — public repository warning
+
+This repository is public only so GitHub Pages can serve the studio. It is
+internal Trinity material — not a product, template, or open-source release.
+No licence is granted to use, copy, change, share, publish, or sell any part
+of it (see [LICENSE](LICENSE)).
+
+Never commit secrets, credentials, client material, personal data, strategy,
+or analytics here: anything committed is visible to anyone, and deleting a
+file later does not remove it from history. Keep real values only in the
+server's private environment file; `omni/deploy/env.example` stays empty.
+If a secret is ever committed by mistake, rotate it immediately in the
+owning account first, then clean the repository.
