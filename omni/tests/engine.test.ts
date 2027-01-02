@@ -15,7 +15,7 @@ import { csv, importCalendar } from '../src/calendar.ts'
 import { claim, enqueue, runOne } from '../src/queue.ts'
 import { approve, batchHash, checkSigned, schedule, signature, toGhl, validate, verifyPublished, type Pub } from '../src/publishing.ts'
 import { certify, checkImage, nearDuplicates, saveReview } from '../src/sentinel.ts'
-import { askClaude, generateImage, geminiApiImage, openaiApiImage, type Exec } from '../src/adapters.ts'
+import { askClaude, generateImage, openaiApiImage, type Exec } from '../src/adapters.ts'
 import { saveToLibrary, verifyStorage } from '../src/operations.ts'
 import { efficiency, manifest } from '../src/manifest.ts'
 import { TOOLS } from '../src/gateway.ts'
@@ -85,7 +85,7 @@ test('EFF-E: one provider is chosen, never several, and never a paid one', () =>
   suspend(s, 'codex-image', 'allowance exhausted'); assert.equal(route(s, 'image')!.provider, 'human-gemini'); assert.equal(route(s, 'image', { unattended: true }), null); verify(s, 'openai-api', 't'); assert.notEqual(route(s, 'image')!.provider, 'openai-api')
 })
 test('DEPLOY-14, EFF-J, MP-10: every paid route is refused, logged and cannot be switched on', async () => {
-  const s = store(); await assert.rejects(openaiApiImage(s, 'c', 'x'), SpendBlocked); await assert.rejects(geminiApiImage(s, 'c', 'x'), SpendBlocked); assert.throws(() => authorize(s, 'generative-video', 'video', 'c'), SpendBlocked); assert.throws(() => resume(s, 'gemini-api'), SpendBlocked)
+  const s = store(); await assert.rejects(openaiApiImage(s, 'c', 'x'), SpendBlocked); assert.throws(() => authorize(s, 'gemini-api', 'image', 'c'), SpendBlocked); assert.throws(() => authorize(s, 'ltx-video', 'video', 'c'), SpendBlocked); assert.throws(() => resume(s, 'gemini-api'), SpendBlocked)
   verify(s, 'claude-code', 't'); assert.throws(() => authorize(s, 'claude-code', 'reason', 'c', 0, { ANTHROPIC_API_KEY: 'k' }), /ANTHROPIC_API_KEY/); assert.throws(() => authorize(s, 'renderer', 'x', 'c', 1), /exceeds/)
   assert.equal(efficiency(s).costUsd, 0); assert.equal(efficiency(s).spendDenied, 5)
 })

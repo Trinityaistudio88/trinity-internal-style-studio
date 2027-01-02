@@ -22,6 +22,23 @@ services:
       TRI_SERVICE_TOKEN: ${TRI_SERVICE_TOKEN:?set it in .env}
       TRI_MEDIA_SECRET: ${TRI_MEDIA_SECRET:?set it in .env}
       TRI_PUBLIC_URL: ${TRI_PUBLIC_URL:?set it in .env}
+      # Paid AI services, inside the monthly limit in src/budget.ts. They stay on the gateway, away from Claude.
+      LTX_API_KEY: ${LTX_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      RELAY_API_KEY: ${RELAY_API_KEY:-}
+      RELAY_BASE_URL: ${RELAY_BASE_URL:-}
+      RELAY_MODEL: ${RELAY_MODEL:-}
+      RELAY_MODELS: ${RELAY_MODELS:-}
+      RELAY_PRICE_IN: ${RELAY_PRICE_IN:-}
+      RELAY_PRICE_OUT: ${RELAY_PRICE_OUT:-}
+      NEOKENS_API_KEY: ${NEOKENS_API_KEY:-}
+      NEOKENS_BASE_URL: ${NEOKENS_BASE_URL:-}
+      NEOKENS_MODEL: ${NEOKENS_MODEL:-}
+      NEOKENS_MODELS: ${NEOKENS_MODELS:-}
+      NEOKENS_PRICE_IN: ${NEOKENS_PRICE_IN:-}
+      NEOKENS_PRICE_OUT: ${NEOKENS_PRICE_OUT:-}
+      META_TOKEN: ${META_TOKEN:-}
+      META_IG_USER: ${META_IG_USER:-}
       GHL_TOKEN: ${GHL_TOKEN:-}
       GHL_LOCATION_ID: ${GHL_LOCATION_ID:-}
     ports: ["127.0.0.1:${TRI_PORT:-8787}:8787"]

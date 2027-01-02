@@ -178,8 +178,8 @@ export function load(s: Store, skillId: string, level: 1 | 2 | 3 | 4, version?: 
   return { ...card, definition: d, sourceText: s.get('select body from skill_documents where id=?', v.document_id)?.body }
 }
 export type Hit = { id: string; name: string; score: number; why: string }
-export function search(s: Store, query: string, opt: { format?: Format; limit?: number } = {}): Hit[] {
-  const rows = s.all("select k.*, v.definition from skills k join skill_versions v on v.skill_id=k.id and v.version=k.current_version where k.enabled=1 and k.state not in ('DEPRECATED','BLOCKED')")
+export function search(s: Store, query: string, opt: { format?: Format; limit?: number; packs?: boolean } = {}): Hit[] {
+  const rows = s.all("select k.*, v.definition from skills k join skill_versions v on v.skill_id=k.id and v.version=k.current_version where k.enabled=1 and k.state not in ('DEPRECATED','BLOCKED')" + (opt.packs ? '' : " and k.kind<>'technique'"))
   const own = new Set(tokens(query).filter((t) => !/^\d+$/.test(t))), craft = new Set([...tokens(expand(query)), ...[...own].filter((t) => CRAFT.has(t))])
   const q = [...new Set([...own, ...craft])]
   const docs = rows.map((r) => { const d = JSON.parse(r.definition); return { r, name: tokens(r.name + ' ' + r.description), body: tokens(d.body) } })
@@ -251,7 +251,7 @@ export function atlas(s: Store) {
 
 // Everything the owner can pick from, with the complete prompt text exactly as it is in the source file.
 export function library(s: Store) {
-  return s.all("select k.id,k.name,k.description,k.category_id,k.formats,v.definition from skills k join skill_versions v on v.skill_id=k.id and v.version=k.current_version where k.enabled=1 order by k.name").map((r) => {
+  return s.all("select k.id,k.name,k.description,k.category_id,k.formats,v.definition from skills k join skill_versions v on v.skill_id=k.id and v.version=k.current_version where k.enabled=1 and k.kind<>'technique' order by k.name").map((r) => {
     const d = JSON.parse(r.definition), code = r.id.match(/^(st\d+(?:-st\d+)?|p\d+)-/)?.[1].toUpperCase() ?? null
     return { id: r.id, code, name: r.name.replace(/^(ST\d+(-ST\d+)?|P\d+)\s+/, ''), description: r.description, category: CATEGORIES[r.category_id], formats: JSON.parse(r.formats), kind: code ? 'style' : 'method', source: basename(d.source.document), needs: d.inputs.required, never: d.inappropriate, text: d.body, complete: !(d.inputs.required ?? []).includes('Full prompt file in Google Drive') }
   }).sort((a, b) => Number(!a.code) - Number(!b.code) || (a.code ?? '').localeCompare(b.code ?? '', 'en', { numeric: true }) || a.name.localeCompare(b.name))

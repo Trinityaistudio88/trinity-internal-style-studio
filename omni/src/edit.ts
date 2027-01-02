@@ -40,7 +40,7 @@ export function saveEdit(s: Store, a: Row) {
     let t = 0; c.scenes = sc.map((x, i) => {
       const secs = Math.round(Math.min(20, Math.max(1, Number(x.seconds) || 0)) * 10) / 10, text = txt(x.text, 160); if (!text) throw new Error(`Scene ${i + 1} has no words`)
       const old = (c.scenes as Row[])[x.from], images = pics(x.images), start = +t.toFixed(2); t = +(t + secs).toFixed(2)
-      return { start, end: t, layout: LAYOUTS.includes(x.layout) ? x.layout : 'statement', text, ...(txt(x.accent, 60) ? { accent: txt(x.accent, 60) } : {}), ...(x.items?.length ? { items: (x.items as string[]).map((y) => txt(y, 90)).filter(Boolean).slice(0, 6) } : {}), ...(images.length ? { images } : {}), show: x.show === 'full' ? 'full' : 'framed', ...(x.crop ? { crop: true } : {}), ...(old?.film && !images.length && x.film !== false ? { film: old.film } : {}) }
+      return { start, end: t, layout: LAYOUTS.includes(x.layout) ? x.layout : 'statement', text, ...(txt(x.accent, 60) ? { accent: txt(x.accent, 60) } : {}), ...(x.items?.length ? { items: (x.items as string[]).map((y) => txt(y, 90)).filter(Boolean).slice(0, 6) } : {}), ...(images.length ? { images } : {}), show: x.show === 'full' ? 'full' : 'framed', ...(x.crop ? { crop: true } : {}), ...(old?.film && !images.length && x.film !== false ? { film: old.film } : {}), ...(old?.motion && images.length === 1 && images[0] === old.images?.[0] ? { motion: old.motion } : {}) }
     }); if (t < 5 || t > 60) throw new Error(`The reel would be ${t} seconds. Keep it between 5 and 60.`); b.seconds = t
     if (a.look !== undefined && a.look !== null) { if (!lookById(a.look)) throw new Error('Unknown design'); b.look = a.look }
   } else {
