@@ -16,6 +16,7 @@ import { researchHandlers } from './research.ts'
 import { learn } from './learning.ts'
 import { BRAND_RULES } from './brand.ts'
 import { brainHandlers } from './brain.ts'
+import { SITE_REVIEW, renderSite, siteDir, siteHandlers } from './site.ts'
 import { register } from './assets.ts'
 import { placeImages, resolveImages } from './images.ts'
 import { checkImage, checkVideo, contactSheets, detUnit, nearDuplicates, saveReview, cachedReview, certify } from './sentinel.ts'
@@ -43,11 +44,11 @@ export const liveShots = (s: import('./db.ts').Store, campaign: string, scenes: 
   return pic && m?.quality_status === 'passed' && JSON.parse(m.reference_ids)[0] === pic.id ? { ...x, live: m.location } : x
 })
 export const handlers: Record<string, Handler> = {
-  ...brainHandlers, ...researchHandlers,
+  ...brainHandlers, ...researchHandlers, ...siteHandlers(DATA),
   async produce(i, { store: s }) {
-    const c = createCampaign(s, i.instruction, { format: i.format, platforms: i.platforms, mode: i.mode, publishAt: i.publishAt, seconds: i.seconds, slides: i.slides, style: i.style, images: i.images })
+    const c = createCampaign(s, i.instruction, { format: i.format, platforms: i.platforms, mode: i.mode, publishAt: i.publishAt, seconds: i.seconds, slides: i.slides, style: i.style, images: i.images, site: i.site })
     if (i.calendar) s.run("update content_calendar set status='PRODUCTION',campaign_id=? where id=?", c.campaign, i.calendar)
-    return { campaign: c.campaign, next: enqueue(s, 'direct', { campaign: c.campaign }, { campaign: c.campaign }).id }
+    return { campaign: c.campaign, next: enqueue(s, c.brief.format === 'website3d' ? 'siteplan' : 'direct', { campaign: c.campaign }, { campaign: c.campaign }).id }
   },
   async direct(i, { store: s }) {
     // eye carries what earlier checks taught, so the same defect is not paid for twice.
@@ -105,18 +106,18 @@ export const handlers: Record<string, Handler> = {
     const plan = JSON.parse(s.get('select plan from production_plans where campaign_id=? order by version desc', i.campaign)!.plan), f = plan.brief.format as Format, sp = SPECS[f], out = dir(i.campaign)
     const imgs = [...s.all("select asset_key,location from asset_versions a where campaign_id=? and kind='image' and invalidated=0 and version=(select max(version) from asset_versions b where b.asset_key=a.asset_key)", i.campaign), ...((plan.assets ?? []) as Row[]).filter((a) => a.assetId).map((a) => s.get('select asset_key,location from asset_versions where id=?', a.assetId)!)]
     const own = ((plan.brief.images ?? []) as Row[]).filter((x) => x.use !== 'inspire').map((x) => ({ ...x, location: s.get('select location from asset_versions where id=?', x.asset)!.location as string }))
-    const files = sp.kind === 'video' ? [await renderReel({ scenes: liveShots(s, i.campaign, plan.creative.scenes), images: imgs, own }, join(out, 'reel.mp4'), heartbeat, join(DATA, 'film'))] : sp.kind === 'images' ? await renderSlides(plan.creative.copy, imgs, sp, out, own, plan.brief.cover ? { code: plan.brief.cover, fields: plan.creative.cover } : null) : [await buildSite(plan.creative, out, own)]
+    const files = sp.kind === 'video' ? [await renderReel({ scenes: liveShots(s, i.campaign, plan.creative.scenes), images: imgs, own }, join(out, 'reel.mp4'), heartbeat, join(DATA, 'film'))] : sp.kind === 'images' ? await renderSlides(plan.creative.copy, imgs, sp, out, own, plan.brief.cover ? { code: plan.brief.cover, fields: plan.creative.cover } : null) : plan.creative.stages ? [await renderSite(s, i.campaign, DATA, heartbeat)] : [await buildSite(plan.creative, out, own)]
     const ids = files.map((file, n) => register(s, { key: `${i.campaign}/${f}/${n + 1}`, campaign: i.campaign, kind: sp.kind === 'video' ? 'video' : sp.kind === 'images' ? 'slide' : 'site', provider: 'renderer', file, width: sp.w, height: sp.h, rights: 'Rendered by TRINITY' }, MEDIA))
     if (sp.kind === 'video' && plan.brief.cover) ids.push(register(s, { key: `${i.campaign}/cover/1`, campaign: i.campaign, kind: 'cover', provider: 'renderer', file: await renderCover({ code: plan.brief.cover, fields: plan.creative.cover }, coverPhoto(own), out, 1920, own.find((x: Row) => x.use === 'logo')?.location), width: 1080, height: 1920, rights: 'Rendered by TRINITY' }, MEDIA))
     return { assets: ids.map((a) => a.id), review: enqueue(s, 'review', { campaign: i.campaign, assets: ids.map((a) => a.id) }, { campaign: i.campaign }).id }
   },
   async review(i, { store: s }) {
-    const x = contextFor(s, i.campaign, 'reviewer'), mode = s.get('select mode from campaigns where id=?', i.campaign)!.mode as Mode, made = JSON.parse(s.get('select plan from production_plans where campaign_id=? order by version desc', i.campaign)!.plan).creative ?? {}, photo = (l?: Row[]) => !!l?.some((x) => x.images?.length || x.film), sp = SPECS[x.format as Format], rows = (i.assets as string[]).map((a) => s.get('select * from asset_versions where id=?', a)!)
+    const x = contextFor(s, i.campaign, 'reviewer'), mode = s.get('select mode from campaigns where id=?', i.campaign)!.mode as Mode, made = JSON.parse(s.get('select plan from production_plans where campaign_id=? order by version desc', i.campaign)!.plan).creative ?? {}, film = !!made.stages, photo = (l?: Row[]) => !!l?.some((x) => x.images?.length || x.film), sp = SPECS[x.format as Format], rows = (i.assets as string[]).map((a) => s.get('select * from asset_versions where id=?', a)!)
     for (const [n, a] of rows.entries()) {
-      if (!cachedReview(s, a.checksum, 'deterministic').length) saveReview(s, a.checksum, 'deterministic', 'sentinel-measure', [detUnit(`unit ${n + 1}`, a.kind === 'video' ? await checkVideo(a.location, { w: sp.w, h: sp.h, fps: sp.fps!, seconds: x.seconds ?? 30, photo: photo(made.scenes) }) : a.kind === 'slide' || a.kind === 'cover' ? await checkImage(a.location, sp.w, sp.h, a.kind === 'cover' || (n === 0 && !!x.cover) || photo(made.copy?.slice(n, n + 1))) : await checkSite(dir(i.campaign), join(dir(i.campaign), 'shots')))])
+      if (!cachedReview(s, a.checksum, 'deterministic').length) saveReview(s, a.checksum, 'deterministic', 'sentinel-measure', [detUnit(`unit ${n + 1}`, a.kind === 'video' ? await checkVideo(a.location, { w: sp.w, h: sp.h, fps: sp.fps!, seconds: x.seconds ?? 30, photo: photo(made.scenes) }) : a.kind === 'slide' || a.kind === 'cover' ? await checkImage(a.location, sp.w, sp.h, a.kind === 'cover' || (n === 0 && !!x.cover) || photo(made.copy?.slice(n, n + 1))) : await checkSite(film ? siteDir(DATA, i.campaign) : dir(i.campaign), join(dir(i.campaign), 'shots')))])
       if (!cachedReview(s, a.checksum, 'creative').length) {
         const shots = join(dir(i.campaign), 'shots'), files = a.kind === 'video' ? contactSheets(a.location, join(dir(i.campaign), 'sheets')) : a.kind === 'site' ? readdirSync(shots).map((f) => join(shots, f)) : [a.location]
-        const r = await askClaude(s, i.campaign, 'You are SENTINEL, an independent critic. You did not make this work. Open every listed file with Read and inspect it. Video arrives as contact sheets in time order, two frames a second. Name the unit by slide number, by second, or by screen width. Score each slide or frame from 0 to 100 for hierarchy, legibility on a phone, accuracy, originality and canon. A generated or altered person, a redrawn logo, an invented figure or an invented product claim scores 0. Below 95 means it needs correction; 99 means it can publish. Do not round up. ownerImages lists pictures the owner supplied: each one with use show must appear in the set, whole and unaltered, and a missing, cropped or distorted one is a defect. List concrete defects.', JSON.stringify({ ...x, files }), REVIEW, undefined, { model: modelFor('review', mode), dirs: [DATA], task: 'final review' })
+        const r = await askClaude(s, i.campaign, 'You are SENTINEL, an independent critic. You did not make this work. Open every listed file with Read and inspect it. Video arrives as contact sheets in time order, two frames a second. Name the unit by slide number, by second, or by screen width. Score each slide or frame from 0 to 100 for hierarchy, legibility on a phone, accuracy, originality and canon. A generated or altered person, a redrawn logo, an invented figure or an invented product claim scores 0. Below 95 means it needs correction; 99 means it can publish. Do not round up. ownerImages lists pictures the owner supplied: each one with use show must appear in the set, whole and unaltered, and a missing, cropped or distorted one is a defect. List concrete defects.' + (film ? SITE_REVIEW : ''), JSON.stringify({ ...x, files }), REVIEW, undefined, { model: modelFor('review', mode), dirs: [DATA], task: 'final review' })
         if (!r.units?.length) throw new Error('The reviewer returned no units')
         saveReview(s, a.checksum, 'creative', 'sentinel-claude', r.units as any)
       }
@@ -127,6 +128,7 @@ export const handlers: Record<string, Handler> = {
     s.run('update campaigns set status=? where id=?', c.advance ? 'REVIEW' : 'PRODUCTION', i.campaign)
     if (c.publish && !x.format.startsWith('website') && s.get('select publish_at from campaigns where id=?', i.campaign)?.publish_at) enqueue(s, 'prepare', { campaign: i.campaign, files: rows.map((a) => a.checksum), round: s.get("select count(*) n from production_jobs where type='correct' and campaign_id=?", i.campaign)!.n }, { campaign: i.campaign })
     if (!c.publish && !x.format.startsWith('website')) { const n = s.get("select count(*) n from production_jobs where type='correct' and campaign_id=?", i.campaign)!.n; if (n < RETRY.corrections) enqueue(s, 'correct', { campaign: i.campaign, round: n + 1 }, { campaign: i.campaign }); else s.event('quality_blocked', { campaign: i.campaign, lowest: c.lowest, problems: c.problems.slice(0, 5) }) }
+    if (film && !c.advance) { const n = s.get("select count(*) n from production_jobs where type='sitefix' and campaign_id=?", i.campaign)!.n; if (n < RETRY.corrections) enqueue(s, 'sitefix', { campaign: i.campaign, round: n + 1 }, { campaign: i.campaign }); else s.event('quality_blocked', { campaign: i.campaign, lowest: c.lowest, problems: c.problems.slice(0, 5) }) }
     learn(s, i.campaign, c)
     return c
   },

@@ -1,0 +1,6 @@
+#!/usr/bin/env node
+// Stands in for ChatGPT's picture tool in tests: one plain picture in the current folder.
+const { execFileSync } = require('node:child_process'), { appendFileSync, readFileSync } = require('node:fs')
+const log = process.env.HOME + '/codex-calls.log'; appendFileSync(log, JSON.stringify(process.argv.filter((x, n, a) => a[n - 1] === '--image')) + '\n')
+const n = readFileSync(log, 'utf8').split('\n').length - 2; readFileSync(0)
+execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', `color=${['0x5a4030', '0xb0b8c0', '0x305070', '0x101418'][n % 4]}:s=1920x1080`, '-frames:v', '1', `made-${process.pid}.png`])

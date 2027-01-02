@@ -26,9 +26,15 @@ Pictures and clips are uploaded from the page and get one of three roles: shown 
 
 `src/brain.ts` holds the originality check, the ranking, the batches, the radar and the emergency stop. `library/program/plan-90.txt` is the written 90-day plan. Autopilot plans and makes, never posts: every batch still needs the owner's yes. Once approved, the gateway sends it by itself (`src/sender.ts`, every 2 minutes) and checks later what went live. n8n is not needed for that. The emergency stop also stops the sending. After pulling, run `deploy/supabase/0002_brain.sql` once if the Supabase copy is used.
 
+## Cinematic websites
+
+Order one on the Create page with the business, a few pictures and the contact details. Claude plans one transformation in four stages and writes every word. ChatGPT makes the four pictures, each checked by Claude. LTX films the three changes between them (about $2.34 a website, inside the monthly limit). The page plays that film while the visitor scrolls. A shot that is refused or does not fit the limit becomes a dissolve, so the website is always finished.
+
+`src/site.ts` holds the jobs `siteplan`, `siteclip` and `sitefix`, `src/site-rules.ts` the fixed rules, `src/scrollsite.ts` the page and `web/scrollsite/film.js` the player. Prices, figures, awards and contact details that the owner did not write are refused. Without a business name the footer says that the brand is an invented concept. Below 95 the words, colours and type are corrected, at most twice. The preview address works for two hours and runs apart from the studio. The download is a folder of plain files that any web host accepts. Nothing is put online by the studio.
+
 ## The page
 
-- **Create**: paste one or more prompts, choose Reel, Carousel, Post, Ad or Website, press Create.
+- **Create**: paste one or more prompts, choose Reel, Carousel, Post, Ad, Cinematic website or Simple website, press Create.
 - **Month**: choose what goes out on each weekday, give a theme and any own ideas, see the whole plan, change it, then start it. Pieces are made one at a time in date order and wait when a plan limit is reached.
 - **Pieces** and **Needs you**: progress, preview, change requests and the final yes.
 - **More**: all earlier pages, including the F1 to F23 style studio.

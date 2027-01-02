@@ -51,9 +51,17 @@ const MOTION_INSPECTOR = 'You are the MOTION INSPECTOR, an independent critic. Y
 // Checks a paid shot before it can enter a film. A refused one is kept for the record and never used.
 export async function inspectClip(s: Store, clip: Row, picture: Row, i: Row, dir: string, mode: Mode, run?: Exec): Promise<boolean> {
   const r = await askClaude(s, i.campaign, MOTION_INSPECTOR, JSON.stringify({ picture: picture.location, sheets: contactSheets(clip.location, join(dir, 'motion-' + clip.id), 3), asked: i.prompt, camera: i.camera }), VERDICT, run, { model: modelFor('review', mode), dirs: [dir, join(picture.location, '..', '..')], task: 'motion check' })
+  return judge(s, clip, r, { campaign: i.campaign, image: i.image })
+}
+const TRANSITION = 'You are the MOTION INSPECTOR, an independent critic. You did not make this shot. It must turn the first still picture into the last one while a visitor scrolls. Open both pictures, then every contact sheet, with Read. The sheets show the shot in time order, three frames a second, left to right and top to bottom. Score 0 to 100, and let the weakest moment decide: it begins on the first picture and ends on the last; the change has a visible physical cause and never melts, morphs or jumps; the parts that should not change keep their shape, place and number; liquid, steam, foam and light move as they do in life; the camera stays still; it passes for real footage forwards and backwards. A person, a logo or readable text scores 0. Below 90 a plain dissolve is used instead; do not round up. List concrete defects with their second.'
+export async function inspectTransition(s: Store, clip: Row, first: Row, last: Row, i: Row, dir: string, mode: Mode, run?: Exec): Promise<boolean> {
+  const r = await askClaude(s, i.campaign, TRANSITION, JSON.stringify({ first: first.location, last: last.location, sheets: contactSheets(clip.location, join(dir, 'motion-' + clip.id), 3), asked: i.prompt }), VERDICT, run, { model: modelFor('review', mode), dirs: [dir, join(first.location, '..', '..')], task: 'motion check' })
+  return judge(s, clip, r, { campaign: i.campaign, image: 'shot ' + i.n })
+}
+function judge(s: Store, clip: Row, r: Row, where: Row): boolean {
   if (!Number.isFinite(r.score)) throw new Error('The motion inspector returned no score')
   const ok = r.score >= MOTION_GATE; saveReview(s, clip.checksum, 'creative', 'motion-inspector', [{ unit: 'motion', score: r.score, findings: r.findings ?? [] }])
   s.run('update asset_versions set quality_status=?,invalidated=? where id=?', ok ? 'passed' : 'failed', ok ? 0 : 1, clip.id)
-  if (!ok) s.event('clip_rejected', { campaign: i.campaign, image: i.image, score: r.score, findings: (r.findings ?? []).slice(0, 5) })
+  if (!ok) s.event('clip_rejected', { ...where, score: r.score, findings: (r.findings ?? []).slice(0, 5) })
   return ok
 }

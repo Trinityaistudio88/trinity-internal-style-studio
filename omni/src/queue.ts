@@ -22,7 +22,7 @@ export function claim(s: Store, types: string[], leaseMs = 120_000, t = Date.now
     s.run("update production_jobs set status=case when attempts>=max_attempts then 'dead' else 'queued' end, error=coalesce(error,'worker lost') where status='running' and lease_until<?", t)
     const j = s.get(`select * from production_jobs j where status='queued' and run_after<=? and type in (${types.map(() => '?').join(',')})
       and not exists (select 1 from job_dependencies d join production_jobs p on p.id=d.depends_on where d.job_id=j.id and p.status<>'done')
-      order by case type when 'produce' then case when json_extract(input,'$.calendar') is null then 2 else 3 end when 'direct' then 1 else 0 end, created_at, rowid limit 1`, t, ...types)
+      order by case type when 'produce' then case when json_extract(input,'$.calendar') is null then 2 else 3 end when 'direct' then 1 when 'siteplan' then 1 else 0 end, created_at, rowid limit 1`, t, ...types)
     if (!j) return null
     s.run("update production_jobs set status='running',attempts=attempts+1,lease_until=?,updated_at=? where id=?", t + leaseMs, now(), j.id)
     return { ...j, attempts: j.attempts + 1, status: 'running' }

@@ -16,6 +16,9 @@ const INSPECTOR = 'You are the PICTURE INSPECTOR, an independent critic. You did
 export async function makePicture(s: Store, i: Row, o: { attempts: number; outDir: string; mediaDir: string; run?: Exec }): Promise<Row> {
   const key = `${i.campaign}/${i.key}`, mode = s.get('select mode from campaigns where id=?', i.campaign)!.mode as Mode
   const masters = ((i.from ?? []) as string[]).map((k) => s.get('select id,location from asset_versions where asset_key=? and invalidated=0 order by version desc', `${i.campaign}/${k}`)).filter((m): m is Row => !!m)
+  // The owner's own photos come first: the picture must show that same object.
+  for (const k of ((i.own ?? []) as string[]).toReversed()) { const m = s.get("select id,location from asset_versions where id=? and kind='upload' and invalidated=0", k); if (m) masters.unshift(m) }
+  const film = i.stage ? { film: i.stage === 1 ? 'This is the first picture of a film. Masters, if any, are real photos of the object: shape, colour and parts must match them; printed words must be missing.' : `This is stage ${i.stage} of one film. Masters are earlier stages. Camera, lens, light, place and object must match them exactly; the change that the brief asks for is right and not a defect.` , bar: 'This is the hero of a premium website. Flat or even light, a dull background, a small or centred-catalogue object, no depth, no texture or a stock-photo feeling each score below 95, even when nothing is broken.' } : {}
   const last = () => s.get('select * from asset_versions where asset_key=? order by version desc', key)
   // A retry after an interruption continues where it stopped: it keeps an unchecked picture and a correction already written.
   const old = o.attempts > 1 ? last() : undefined, reviewed = !!old && cachedReview(s, old.checksum, 'creative').length > 0
@@ -31,7 +34,7 @@ export async function makePicture(s: Store, i: Row, o: { attempts: number; outDi
       waiting = register(s, { key, campaign: i.campaign, kind: 'image', provider: g.provider, file: g.file, width: i.width, height: i.height, prompt, promptVersion: tried + 1, references: masters.map((m) => m.id), params: { tried }, rights: g.provider === 'gemini-api' ? 'Generated for TRINITY with Gemini' : 'Generated for TRINITY on its own subscription' }, o.mediaDir)
       rmSync(g.file, { force: true }) // the stored copy is kept; a remake may reuse this file name
     }
-    const pic = waiting, r = await askClaude(s, i.campaign, INSPECTOR, JSON.stringify({ picture: pic.location, masters: masters.map((m) => m.location), brief }), INSPECT, o.run, { model: modelFor('review', mode), dirs: [dirname(dirname(pic.location))], task: 'picture check' })
+    const pic = waiting, r = await askClaude(s, i.campaign, INSPECTOR, JSON.stringify({ picture: pic.location, masters: masters.map((m) => m.location), brief, ...film }), INSPECT, o.run, { model: modelFor('review', mode), dirs: [dirname(dirname(pic.location))], task: 'picture check' })
     if (!Number.isFinite(r.score)) throw new Error('The picture inspector returned no score')
     saveReview(s, pic.checksum, 'creative', 'picture-inspector', [{ unit: 'picture', score: r.score, findings: r.findings ?? [] }])
     waiting = undefined; tried++

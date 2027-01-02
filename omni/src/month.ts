@@ -28,11 +28,12 @@ export function planMonth(s: Store, a: Row) {
   if (!String(a.theme ?? '').trim()) throw new Error('Tell Claude what the month is about, so it can fill the empty days')
   return { slots: x, open, job: enqueue(s, 'plan', { theme: a.theme, audience: a.audience, slots: x, ask: a.ask ?? 0 }).id }
 }
-const STEP: Record<string, string> = { produce: 'waiting', direct: 'planning', image: 'images', clip: 'images', render: 'making', review: 'checking', correct: 'fixing', prepare: 'checking' }
+const STEP: Record<string, string> = { produce: 'waiting', direct: 'planning', image: 'images', clip: 'images', siteplan: 'planning', siteclip: 'images', sitefix: 'fixing', render: 'making', review: 'checking', correct: 'fixing', prepare: 'checking' }
 const latestPrepare = "select * from production_jobs p where type='prepare' and status='done' and campaign_id=? and not exists (select 1 from production_jobs l where l.campaign_id=p.campaign_id and l.rowid>p.rowid and l.type in ('correct','render','review','prepare'))"
 export const currentBatch = (s: Store, campaign: string) => { const p = s.get(latestPrepare, campaign); return p ? JSON.parse(p.output) as { publications: Row[]; batch: string; missing: string[] } : null }
 // The idea behind a piece, and the clips the owner can film or generate for it.
 const made = (s: Store, id: string) => { const p = s.get('select plan from production_plans where campaign_id=? order by version desc', id), c = p ? JSON.parse(p.plan).creative : null; return { concept: c?.concept ?? null, different: c?.whyDifferent ?? null, shots: Array.isArray(c?.shots) ? c.shots : [] } }
+const filmed = (s: Store, id: string) => !!JSON.parse(s.get('select plan from production_plans where campaign_id=? order by version desc', id)?.plan ?? '{}').creative?.stages
 export function pieces(s: Store, only?: string) {
   const out = s.all(`select c.*, b.inferred from campaigns c join creative_briefs b on b.id=c.brief_id ${only ? 'where c.id=?' : ''} order by coalesce(c.publish_at,c.created_at) limit 300`, ...(only ? [only] : [])).map((c) => {
     const jobs = s.all('select id,type,status,error,output from production_jobs where campaign_id=? order by rowid', c.id), last = jobs.at(-1), b = JSON.parse(c.inferred), site = b.format.startsWith('website')
@@ -44,7 +45,7 @@ export function pieces(s: Store, only?: string) {
     const refused = approved && !posts.length && s.get("select count(*) n from system_events where kind='publish_retry' and json_extract(detail,'$.batch')=?", batch.batch)!.n >= 3 ? s.get("select json_extract(detail,'$.error') e from system_events where kind='publish_alert' and json_extract(detail,'$.batch')=? order by created_at desc", batch.batch)?.e ?? 'It could not be sent' : null
     const state = refused || posts.some((p) => ['FAILED', 'UNCERTAIN'].includes(p.status)) ? 'send_problem' : posts.length && posts.every((p) => p.status === 'PUBLISHED') ? 'live' : posts.length ? 'scheduled' : approved ? 'approved' : batch ? 'approve'
       : stuck ? (stuck.status === 'paused' ? 'paused' : stuck.type === 'image' && stuck.status === 'waiting_owner' ? 'needs_image' : 'stopped') : open ? STEP[open.type] ?? 'waiting' : site && gate?.advance ? 'finished' : gate?.publish ? 'finished' : gate ? 'below_gate' : 'waiting'
-    return { id: c.id, title: c.name, format: b.format, platforms: b.platforms, publishAt: c.publish_at, createdAt: c.created_at, state, lowest: gate?.lowest ?? null, problems: gate?.problems ?? [], error: stuck?.error ?? posts.find((p) => p.error)?.error ?? refused, job: stuck?.id ?? null, files, last: last?.type ?? null, ...(only ? { ...made(s, c.id), batch: approved ? null : batch, posts, findings: files.flatMap((f) => s.all("select unit,stage,score,findings from quality_reviews where asset_checksum=? order by score", f.checksum).map((r) => ({ file: f.asset_key.split('/').at(-1), unit: r.unit, stage: r.stage, score: r.score, findings: JSON.parse(r.findings) }))) } : {}) }
+    return { id: c.id, title: c.name, format: b.format, platforms: b.platforms, publishAt: c.publish_at, createdAt: c.created_at, state, lowest: gate?.lowest ?? null, problems: gate?.problems ?? [], error: stuck?.error ?? posts.find((p) => p.error)?.error ?? refused, job: stuck?.id ?? null, files, last: last?.type ?? null, ...(only ? { ...made(s, c.id), site: b.format === 'website3d' && filmed(s, c.id) && files.some((f) => f.kind === 'site'), batch: approved ? null : batch, posts, findings: files.flatMap((f) => s.all("select unit,stage,score,findings from quality_reviews where asset_checksum=? order by score", f.checksum).map((r) => ({ file: f.asset_key.split('/').at(-1), unit: r.unit, stage: r.stage, score: r.score, findings: JSON.parse(r.findings) }))) } : {}) }
   })
   if (!only) for (const j of s.all("select id,input,status,error,created_at from production_jobs where type='produce' and status<>'done' order by rowid limit 300")) { const i = JSON.parse(j.input); out.push({ id: j.id, title: titleOf(i.instruction), format: i.format ?? 'reel', platforms: i.platforms ?? [], publishAt: i.publishAt ?? null, createdAt: j.created_at, state: ['queued', 'running'].includes(j.status) ? 'waiting' : 'stopped', lowest: null, problems: [], error: j.error, job: j.id, files: [], last: 'produce' }) }
   return out
@@ -54,9 +55,9 @@ export function askChange(s: Store, campaign: string, note: string, images?: Row
   const p = pieces(s, campaign)[0]; if (!p) throw new Error('Unknown piece')
   note = String(note ?? '').trim() || (images?.length ? 'Add the new images where they fit best.' : '')
   if (!note) throw new Error('Write what you want changed')
-  if (p.format.startsWith('website')) throw new Error('Changes to websites are not automatic yet')
+  const film = p.format === 'website3d' && filmed(s, campaign); if (p.format.startsWith('website') && !film) throw new Error('Changes to websites are not automatic yet')
   if (!['approve', 'below_gate', 'finished'].includes(p.state)) throw new Error(['approved', 'scheduled', 'live', 'send_problem'].includes(p.state) ? 'This piece is already approved' : 'This piece is still being made')
   if (images?.length) { const own = JSON.parse(s.get('select plan from production_plans where campaign_id=? order by version desc', campaign)!.plan).brief.images ?? []; resolveImages(s, [...own.map((x: Row) => ({ id: x.asset, use: x.use })).filter((x: Row) => x.use !== 'logo' || !images.some((i) => i.use === 'logo')), ...images], p.format) }
-  const n = s.get("select count(*) n from production_jobs where type='correct' and campaign_id=?", campaign)!.n
-  return enqueue(s, 'correct', { campaign, round: n + 1, note, ...(images?.length ? { images } : {}) }, { campaign })
+  const type = film ? 'sitefix' : 'correct', n = s.get('select count(*) n from production_jobs where type=? and campaign_id=?', type, campaign)!.n
+  return enqueue(s, type, { campaign, round: n + 1, note, ...(images?.length ? { images } : {}) }, { campaign })
 }

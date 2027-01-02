@@ -1,10 +1,10 @@
 // Deterministic rendering: Remotion for video, Chrome for slides and site checks. No model calls happen here.
 import { CLIP_SECONDS } from './budget.ts'
-import { mkdirSync, writeFileSync, existsSync, readFileSync, statSync } from 'node:fs'
+import { mkdirSync, writeFileSync, existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { createServer } from 'node:http'
 import { basename, dirname, join, extname, resolve, sep } from 'node:path'
-import { chromium, type Browser } from 'playwright-core'
+import { chromium, type Browser, type Page } from 'playwright-core'
 import { sha, type Row } from './db.ts'
 import { filmShot } from './cinema.ts'
 import type { Finding } from './sentinel.ts'
@@ -120,22 +120,48 @@ export function serve(root: string): Promise<{ url: string; close: () => void }>
   const s = createServer((q, r) => { const f = resolve(base, '.' + decodeURIComponent(new URL(q.url!, 'http://x').pathname).replace(/\/$/, '/index.html')); if (!f.startsWith(base + sep) || !existsSync(f)) { r.writeHead(404).end(); return } r.writeHead(200, { 'content-type': MIME[extname(f)] ?? 'application/octet-stream' }).end(readFileSync(f)) })
   return new Promise((ok) => s.listen(0, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${(s.address() as any).port}/`, close: () => s.close() })))
 }
+// Scrolls to a share of the film and waits until the picture has settled there.
+const toFilm = async (p: Page, k: number) => {
+  await p.evaluate(async (x) => { const t = document.querySelector('[data-film-track]') as HTMLElement; scrollTo({ top: t.offsetTop + (t.offsetHeight - innerHeight) * x, behavior: 'instant' }); for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r)) }, k)
+  await p.waitForFunction(() => document.documentElement.dataset.rest === 'yes', null, { timeout: 15_000 }).catch(() => {})
+}
 export async function checkSite(root: string, shots?: string): Promise<Finding[]> {
   const sv = await serve(root), out: Finding[] = []
   try { await withBrowser(async (b) => {
-    for (const [w, h] of [[390, 844], [820, 1180], [1440, 900]]) {
+    // Film sites draw flat pictures, so three screens at once are light. Live 3D stays one after another.
+    const sizes = [[390, 844], [820, 1180], [1440, 900]], found: Finding[][] = sizes.map(() => []), one = async ([w, h]: number[], out: Finding[]) => {
       const p = await b.newPage({ viewport: { width: w, height: h } }), err: string[] = []
       p.on('pageerror', (e) => err.push(e.message)); p.on('response', (r) => { if (r.status() >= 400 && !r.url().includes('favicon')) err.push(r.status() + ' ' + r.url()) })
       await p.goto(sv.url, { waitUntil: 'load' }); await p.waitForTimeout(1500)
       // A 3D page that quietly loses its scene still passes layout checks, so ask for the scene itself.
       const gl = await p.evaluate(() => document.documentElement.innerHTML.includes('WebGLRenderer')), drawn = !gl || await p.waitForFunction(() => !!document.querySelector('canvas') && document.body.classList.contains('ready'), null, { timeout: 15_000 }).then(() => true, () => false)
       out.push({ check: `${w}px 3D scene is drawn`, ok: drawn, value: gl ? drawn : 'no 3D' })
+      const film = await p.evaluate(() => !!document.querySelector('[data-film-track]'))
+      if (film) {
+        const ready = await p.waitForFunction(() => document.documentElement.dataset.film === 'ready', null, { timeout: 30_000 }).then(() => true, () => false), at = () => p.evaluate(() => +(document.documentElement.dataset.frame ?? -1)), first = await at()
+        await toFilm(p, 0.5); const mid = await at(); await toFilm(p, 1); const last = await at(), n = await p.evaluate(() => +(document.querySelector('[data-film-track]') as HTMLElement).dataset.frames!)
+        out.push({ check: `${w}px film plays with the scroll`, ok: ready && first === 0 && mid > n * 0.35 && mid < n * 0.65 && last >= n - 2, value: `${ready ? 'loaded' : 'not loaded'}, pictures ${first}, ${mid}, ${last} of ${n}` })
+        await toFilm(p, 0)
+      }
       const m = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, h1: document.querySelectorAll('h1').length, alt: [...document.images].filter((i) => !i.hasAttribute('alt')).length, dead: [...document.querySelectorAll('a')].filter((a) => { const h = a.getAttribute('href') ?? ''; return !h || h === '#' || (h.startsWith('#') && !document.querySelector(h)) }).length, name: [...document.querySelectorAll('button,a,input')].filter((x) => !(x.textContent?.trim() || x.getAttribute('aria-label') || (x as HTMLInputElement).labels?.length)).length, small: [...document.querySelectorAll('button,.btn')].filter((x) => { const r = x.getBoundingClientRect(); return r.width > 0 && r.height < 40 }).length, lang: document.documentElement.lang }))
       out.push({ check: `${w}px no sideways scroll`, ok: m.over <= 0, value: m.over }, { check: `${w}px no script or load errors`, ok: !err.length, value: err.join(' | ') || 0 }, { check: `${w}px one h1, language, alt text, labels`, ok: m.h1 === 1 && !!m.lang && !m.alt && !m.name, value: `${m.h1} h1, lang ${m.lang}, ${m.alt} missing alt, ${m.name} unnamed` }, { check: `${w}px links work`, ok: !m.dead, value: m.dead }, { check: `${w}px touch targets`, ok: !m.small, value: m.small })
-      if (shots) { mkdirSync(shots, { recursive: true }); await p.screenshot({ path: join(shots, `${w}-top.png`) }); for (const y of [0.33, 0.66, 1]) { await p.evaluate((k) => scrollTo({ top: (document.documentElement.scrollHeight - innerHeight) * k, behavior: 'instant' }), y); await p.waitForTimeout(1800); await p.screenshot({ path: join(shots, `${w}-${Math.round(y * 100)}.png`) }) } }
+      if (shots) { mkdirSync(shots, { recursive: true }); await p.screenshot({ path: join(shots, `${w}-top.png`) }); if (film) for (const y of w === 820 ? [0.5] : [0.17, 0.33, 0.5, 0.67, 1]) { await toFilm(p, y); await p.screenshot({ path: join(shots, `${w}-film-${Math.round(y * 100)}.png`) }) }
+        for (const y of film ? [0.72, 0.86, 1] : [0.33, 0.66, 1]) { await p.evaluate((k) => scrollTo({ top: (document.documentElement.scrollHeight - innerHeight) * k, behavior: 'instant' }), y); await p.waitForTimeout(film ? 700 : 1800); await p.screenshot({ path: join(shots, `${w}-${Math.round(y * 100)}.png`) }) } }
       await p.close()
+    }
+    if (existsSync(join(root, 'film'))) await Promise.all(sizes.map((x, k) => one(x, found[k]))); else for (const [k, x] of sizes.entries()) await one(x, found[k])
+    out.push(...found.flat())
+    // People who asked their device for less motion get every stage as a still picture with its words.
+    if (existsSync(join(root, 'film'))) {
+      const p = await b.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); await p.goto(sv.url, { waitUntil: 'load' })
+      const n = await p.evaluate(async () => { const l = [...document.querySelectorAll('.stage>img')] as HTMLImageElement[]; await Promise.all(l.map((i) => { i.loading = 'eager'; return i.decode().catch(() => {}) })); return l.filter((i) => i.naturalWidth && i.getBoundingClientRect().height > 80 && getComputedStyle(i.parentElement!).opacity === '1').length })
+      out.push({ check: 'less motion shows four stills', ok: n === 4, value: n }); await p.close()
     }
   }) } finally { sv.close() }
   const f = join(root, 'index.html'); out.push({ check: 'page weight', ok: statSync(f).size < 3e6, value: statSync(f).size, want: '< 3 MB' })
+  if (existsSync(join(root, 'film'))) {
+    const size = (d: string) => readdirSync(join(root, d)).reduce((a, x) => a + statSync(join(root, d, x)).size, 0), first = statSync(f).size + statSync(join(root, 'stills/1.webp')).size
+    for (const [check, v, max] of [['first load', first, 1.5e6], ['film for computers', size('film/w'), 16e6], ['film for phones', size('film/p'), 9e6]] as const) out.push({ check, ok: v < max, value: v, want: `< ${max / 1e6} MB` })
+  }
   return out
 }
