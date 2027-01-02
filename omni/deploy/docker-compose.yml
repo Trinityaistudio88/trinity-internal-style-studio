@@ -53,15 +53,19 @@ services:
   worker:
     <<: *base
     command: ["node", "--disable-warning=ExperimentalWarning", "src/worker.ts"]
-    # No publishing credentials here, and no API keys: those would turn subscription use into paid use.
+    # No publishing credentials here, and no API keys that would turn subscription use into paid use.
+    # LTX is the one paid tool. It needs its key and a monthly limit, both set by the owner.
     environment:
       CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN:-}
       CODEX_HOME: /home/node/.codex
+      LTX_API_KEY: ${LTX_API_KEY:-}
+      LTX_MONTHLY_USD: ${LTX_MONTHLY_USD:-0}
+      LTX_MODEL: ${LTX_MODEL:-ltx-2-5-fast}
       RENDER_CONCURRENCY: ${RENDER_CONCURRENCY:-2}
       # The worker writes the signed media links into each batch that waits for approval.
       TRI_PUBLIC_URL: ${TRI_PUBLIC_URL:?set it in .env}
       TRI_MEDIA_SECRET: ${TRI_MEDIA_SECRET:?set it in .env}
-    volumes: ["data:/data", "library:/library", "codex:/home/node/.codex"]
+    volumes: ["data:/data", "library:/library", "codex:/home/node/.codex", "gemini:/home/node/.gemini"]
     shm_size: 1g
     mem_limit: ${WORKER_MEMORY:-4g}
     cpus: ${WORKER_CPUS:-3}
@@ -73,5 +77,5 @@ services:
     command: ["node", "--disable-warning=ExperimentalWarning", "src/supabase.ts"]
     environment: { SUPABASE_URL: "${SUPABASE_URL:-}", SUPABASE_SECRET_KEY: "${SUPABASE_SECRET_KEY:-}", SUPABASE_OWNER_ID: "${SUPABASE_OWNER_ID:-}" }
     mem_limit: 256m
-volumes: { data: {}, library: {}, codex: {} }
+volumes: { data: {}, library: {}, codex: {}, gemini: {} }
 networks: { omni: {} }

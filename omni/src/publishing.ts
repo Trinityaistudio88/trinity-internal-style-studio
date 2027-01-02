@@ -4,11 +4,12 @@ import { Store, id, now, sha, stable, type Row } from './db.ts'
 import { BOGOTA_OFFSET, TIMEZONE } from './policy.ts'
 import { certify } from './sentinel.ts'
 export type Platform = 'instagram' | 'tiktok' | 'youtube' | 'facebook' | 'linkedin'
-export type Pub = { platform: Platform; accountId: string; contentType: 'reel' | 'carousel' | 'static'; caption: string; title?: string; hashtags?: string[]; media: { url: string; type: string; checksum: string; width: number; height: number; seconds?: number; altText?: string }[]; cover?: string; publishAt: string }
+export type Pub = { platform: Platform; accountId: string; contentType: 'reel' | 'carousel' | 'static' | 'story'; caption: string; title?: string; hashtags?: string[]; media: { url: string; type: string; checksum: string; width: number; height: number; seconds?: number; altText?: string }[]; cover?: string; publishAt: string }
 const LIMITS: Record<Platform, { caption: number; title?: number; tags: number; maxSeconds: number; maxImages: number }> = {
   instagram: { caption: 2200, tags: 30, maxSeconds: 90, maxImages: 10 }, tiktok: { caption: 2200, tags: 30, maxSeconds: 600, maxImages: 10 }, youtube: { caption: 5000, title: 100, tags: 15, maxSeconds: 60, maxImages: 0 },
   facebook: { caption: 2200, tags: 30, maxSeconds: 90, maxImages: 10 }, linkedin: { caption: 3000, tags: 30, maxSeconds: 600, maxImages: 9 },
 }
+const STORIES: Platform[] = ['instagram', 'facebook']
 // A bare local time such as "2027-01-05 09:00" means Bogotá time.
 export function bogota(t: string): string {
   const v = /[zZ]|[+-]\d\d:\d\d$/.test(t) ? t : `${t.trim().replace(' ', 'T')}${/T?\d\d:\d\d:\d\d$/.test(t) ? '' : ':00'}${BOGOTA_OFFSET}`
@@ -26,9 +27,11 @@ export function validate(p: Pub, at = Date.now()): string[] {
     if (!m.url.startsWith('https://')) e.push('media needs a public https address')
     const r = m.width / m.height
     if (p.contentType === 'reel' && Math.abs(r - 9 / 16) > 0.01) e.push('video must be 9:16')
-    if (p.contentType !== 'reel' && (r < 0.75 - 0.01 || r > 1.92)) e.push('image ratio not supported')
+    if (p.contentType === 'story' && Math.abs(r - 9 / 16) > 0.01) e.push('a story must be 9:16')
+    if (!['reel', 'story'].includes(p.contentType) && (r < 0.75 - 0.01 || r > 1.92)) e.push('image ratio not supported')
     if (p.contentType === 'reel' && (!m.seconds || m.seconds > l.maxSeconds)) e.push(`video longer than ${l.maxSeconds}s or unknown length`)
   }
+  if (p.contentType === 'story' && !STORIES.includes(p.platform)) e.push('stories exist only on Instagram and Facebook'); if (p.contentType === 'story' && p.media.length !== 1) e.push('a story holds one picture')
   if (p.contentType === 'carousel' && (p.media.length < 2 || p.media.length > l.maxImages)) e.push(`carousel needs 2 to ${l.maxImages} images here`)
   if (+new Date(bogota(p.publishAt)) < at + 60_000) e.push('publish time must be in the future')
   return e
@@ -43,13 +46,13 @@ export function approve(s: Store, pubs: Pub[], by: string) {
   return h
 }
 export function toGhl(p: Pub, status: 'draft' | 'scheduled', userId?: string): Row {
-  const video = p.contentType === 'reel', b: Row = { accountIds: [p.accountId], summary: compose(p), type: video ? 'reel' : 'post', status, media: p.media.map((m, i) => ({ url: m.url, type: m.type, ...(m.altText ? { altText: m.altText } : {}), ...(video && i === 0 && p.cover ? { thumbnail: p.cover } : {}) })) }
+  const video = p.contentType === 'reel', kind = video ? 'reel' : p.contentType === 'story' ? 'story' : 'post', b: Row = { accountIds: [p.accountId], ...(kind === 'story' ? {} : { summary: compose(p) }), type: kind, status, media: p.media.map((m, i) => ({ url: m.url, type: m.type, ...(m.altText ? { altText: m.altText } : {}), ...(video && i === 0 && p.cover ? { thumbnail: p.cover } : {}) })) }
   if (userId) b.userId = userId
   if (status === 'scheduled') b.scheduleDate = bogota(p.publishAt)
   if (p.platform === 'youtube') b.youtubePostDetails = { type: 'short', title: p.title, privacyLevel: 'public' }
-  if (p.platform === 'instagram') b.instagramPostDetails = { type: video ? 'reel' : 'post', ...(video ? { showOnFeed: true } : {}) }
+  if (p.platform === 'instagram') b.instagramPostDetails = { type: kind, ...(video ? { showOnFeed: true } : {}) }
   if (p.platform === 'tiktok') { b.type = 'post'; b.tiktokPostDetails = { privacyLevel: 'PUBLIC_TO_EVERYONE', enableComment: true, enableDuet: true, enableStitch: true } }
-  if (p.platform === 'facebook') b.facebookPostDetails = { type: video ? 'reel' : 'post' }
+  if (p.platform === 'facebook') b.facebookPostDetails = { type: kind }
   return b
 }
 export interface Ghl { accounts(): Promise<{ id: string; platform: string; name: string }[]>; create(body: Row): Promise<{ id: string }>; get(postId: string): Promise<Row> }
@@ -141,10 +144,11 @@ export function prepare(s: Store, campaign: string, o: { base: string; secret: s
   const front = f === 'reel' ? s.get("select checksum from asset_versions where campaign_id=? and kind='cover' and invalidated=0 order by version desc", campaign) : undefined, missing: string[] = [], publications: Pub[] = []
   const taken = toonAccounts(s)
   for (const platform of plan.brief.platforms as Platform[]) {
+    if (f === 'story' && !STORIES.includes(platform)) continue
     // The account the studio has known longest is used, so connecting another one never moves the posts.
     const d = s.all('select * from platform_destinations where platform=? and verified_at is not null order by rowid', platform).find((x) => !taken.includes(x.account_id)); if (!d) { missing.push(platform); continue }
     const cap = plan.creative?.captions?.[platform] ?? {}, text = typeof cap === 'string' ? { caption: cap } : cap
-    publications.push({ platform, accountId: d.account_id, contentType: f === 'reel' ? 'reel' : files.length > 1 ? 'carousel' : 'static', caption: text.caption ?? c.name, ...(text.title || platform === 'youtube' ? { title: String(text.title ?? c.name).slice(0, 100) } : {}), hashtags: text.hashtags ?? [], publishAt: c.publish_at, ...(front ? { cover: signedUrl(o.base, o.secret, front.checksum, c.publish_at) } : {}), media: files.map((a) => ({ url: signedUrl(o.base, o.secret, a.checksum, c.publish_at), type: kind === 'video' ? 'video/mp4' : 'image/png', checksum: a.checksum, width: a.width, height: a.height, ...(kind === 'video' ? { seconds: o.seconds ?? plan.creative?.scenes?.at(-1)?.end } : {}) })) })
+    publications.push({ platform, accountId: d.account_id, contentType: f === 'reel' ? 'reel' : f === 'story' ? 'story' : files.length > 1 ? 'carousel' : 'static', caption: text.caption ?? c.name, ...(text.title || platform === 'youtube' ? { title: String(text.title ?? c.name).slice(0, 100) } : {}), hashtags: text.hashtags ?? [], publishAt: c.publish_at, ...(front ? { cover: signedUrl(o.base, o.secret, front.checksum, c.publish_at) } : {}), media: files.map((a) => ({ url: signedUrl(o.base, o.secret, a.checksum, c.publish_at), type: kind === 'video' ? 'video/mp4' : 'image/png', checksum: a.checksum, width: a.width, height: a.height, ...(kind === 'video' ? { seconds: o.seconds ?? plan.creative?.scenes?.at(-1)?.end } : {}) })) })
   }
   return { publications, batch: batchHash(publications), missing }
 }

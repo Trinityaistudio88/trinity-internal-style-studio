@@ -1,8 +1,8 @@
-// Real provider calls. Each one goes through authorize() first and none of them can fall back to a paid route.
+// Real provider calls. Subscriptions go through authorize() first; a paid fallback runs only through budget.ts, inside the owner's monthly limit.
 import { start } from './run.ts'
 import { ask, helpers, takeFile, unusable, usable } from './budget.ts'
 import { mkdirSync, mkdtempSync, readdirSync, statSync, existsSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { Store, type Row } from './db.ts'
 import { authorize, record, route, suspend, AllowanceExhausted, SpendBlocked } from './governance.ts'
@@ -11,7 +11,7 @@ export type Exec = (cmd: string, args: string[], o: { cwd: string; input?: strin
 export const exec: Exec = start
 // Only what the child needs. API keys never reach a subscription tool.
 const childEnv = (extra: string[]) => Object.fromEntries(['PATH', 'HOME', 'LANG', 'HTTPS_PROXY', 'NODE_EXTRA_CA_CERTS', ...extra].map((k) => [k, process.env[k]]))
-const LIMIT = /usage limit|rate.?limit|limit reached|quota|too many requests/i
+const LIMIT = /RESOURCE_EXHAUSTED|\b429\b|usage limit|rate.?limit|limit reached|quota|too many requests/i
 export async function askClaude(s: Store, campaign: string | null, system: string, prompt: string, schema: Row, run: Exec = exec, opt: { model?: string; tools?: string; cwd?: string; dirs?: string[]; task?: string; backup?: boolean } = {}): Promise<Row> {
   try { return await claude(s, campaign, system, prompt, schema, run, opt) } catch (e) {
     if (!(e instanceof AllowanceExhausted) || !opt.backup || system.length + prompt.length > 24_000) throw e
@@ -54,10 +54,13 @@ export async function generateImage(s: Store, campaign: string, brief: { prompt:
   if (!r) throw new NeedsHuman(`No image provider is verified. Make this image in ChatGPT or Gemini and upload it:\n${brief.prompt}`)
   if (!r.unattended) throw new NeedsHuman(`Make this image with ${r.provider.replace('human-', '')} and upload it:\n${brief.prompt}`)
   authorize(s, r.provider, 'image', campaign)
+  const gemini = r.provider === 'gemini-image', refs = brief.references ?? [], promptText = `Create exactly one image, ${brief.width}x${brief.height} aspect ratio, and save it as a PNG in the current folder. ${RULE}\n\n${brief.prompt}`
   const before = new Set(existsSync(outDir) ? readdirSync(outDir) : [])
   const args = ['exec', '--json', '--sandbox', 'workspace-write', '--skip-git-repo-check', ...(brief.references ?? []).flatMap((f) => ['--image', f]), '-']
-  const x = await run('codex', args, { cwd: outDir, input: `$imagegen Create exactly one image, ${brief.width}x${brief.height} aspect ratio, and save it as a PNG in the current folder. ${RULE}\n\n${brief.prompt}`, env: childEnv(['CODEX_HOME']), timeoutMs: 900_000 })
-  if (LIMIT.test(x.stderr) || (x.code && LIMIT.test(x.stdout))) { suspend(s, r.provider, 'allowance exhausted'); const g = await backup(); if (g) return g; throw new AllowanceExhausted('ChatGPT Plus image allowance reached. The job is kept.') }
+  // Gemini's command line has no picture argument, so it is given the folders and the file names. It never skips its own permission checks.
+  const x = gemini ? await run('agy', ['--sandbox', '--print-timeout', '14m', ...[...new Set([outDir, ...refs.map((f) => dirname(f))])].flatMap((d) => ['--add-dir', d]), '-p', `Use your image generation tool. ${promptText}${refs.length ? `\n\nAttached reference pictures, in order. Open and use them:\n${refs.join('\n')}` : ''}`], { cwd: outDir, env: childEnv([]), timeoutMs: 900_000 })
+    : await run('codex', args, { cwd: outDir, input: `$imagegen ${promptText}`, env: childEnv(['CODEX_HOME']), timeoutMs: 900_000 })
+  if (LIMIT.test(x.stderr) || (x.code && LIMIT.test(x.stdout))) { suspend(s, r.provider, 'allowance exhausted'); const g = await backup(); if (g) return g; throw new AllowanceExhausted(`${gemini ? 'Google AI' : 'ChatGPT Plus'} image allowance reached. The job is kept.`) }
   const made = readdirSync(outDir).filter((f) => !before.has(f) && /\.(png|webp|jpe?g)$/i.test(f)).map((f) => join(outDir, f)).sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)
   if (x.code || !made.length) throw new Error('Image tool produced no file: ' + x.stderr.slice(0, 300))
   record(s, campaign, r.provider, 'image', 1, 'image', true)

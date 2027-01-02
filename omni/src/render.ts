@@ -6,11 +6,14 @@ import { capture, limited } from './run.ts'
 import { createServer } from 'node:http'
 import { basename, dirname, join, extname, resolve, sep } from 'node:path'
 import { chromium, type Browser, type Page } from 'playwright-core'
+import sharp from 'sharp'
 import { sha, type Row, type Store } from './db.ts'
 import { filmShot } from './cinema.ts'
 import { orangeShare, type Finding } from './sentinel.ts'
 import { CANON } from './policy.ts'
-import { dataUri, logoTone } from './images.ts'
+import { cutOut, dataUri, logoTone } from './images.ts'
+import { TEMPLATES } from './templates.ts'
+import { LAYOUT_CSS, carouselHtml, layoutHtml, type Fill } from './layouts.ts'
 import { accentHtml, fitSlides, slideCss, slideHtml, slideProblems, suits, type Pic, type Slide } from './slidekit.ts'
 import { COVER_CSS, COVERS, coverHtml } from './covers.ts'
 const ROOT = join(import.meta.dirname, '..'), W = join(ROOT, 'workers/remotion')
@@ -36,8 +39,23 @@ async function lookup(images: Row[], own: Row[]) {
 }
 const picked = (x: Row, at: Map<string, Row>) => ((x.images ?? []) as string[]).map((k) => at.get(k)).filter((v): v is Row => !!v)
 // Filling the frame crops, so it is only allowed when almost nothing of the picture is lost.
-const fills = (x: Row, p: Row[], w: number, h: number) => p.length === 1 && x.show === 'full' && (!!x.crop || suits(p[0] as any, w, h))
-export async function renderReel(i: { scenes: any[]; images: Row[]; own?: Row[]; look?: string }, out: string, beat?: () => void, films = join(ROOT, 'data/film')) {
+const fills = (x: Row, p: Row[], w: number, h: number) => x.show === 'full' && ((p.length === 1 && (!!x.crop || suits(p[0] as any, w, h))) || (p.length === 2 && !!x.move && p.every((y) => y.made)))
+// A finished design gets its pictures by key. Designs that show a loose object get it cut out of its plain background first.
+async function designFill(t: Row, images: Row[], own: Row[]) {
+  const files = new Map<string, string>([...own.filter((x) => x.use === 'show').map((x) => [x.key, x.location] as const), ...images.map((x) => [String(x.asset_key).split('/').at(-1)!, x.location as string] as const)]), cut = TEMPLATES[t.id]?.cutout, logo = own.find((x) => x.use === 'logo')
+  const src = async (k: string, i: number) => { const f = files.get(k); if (!f) throw new Error(`The template picture ${k} is missing`); return cut && i >= (TEMPLATES[t.id].plates ?? 0) ? 'data:image/png;base64,' + (await cutOut(f)).toString('base64') : await dataUri(f) }, pics: string[] = await Promise.all((t.pics ?? []).map(src)), m = t.id === 'anatomy' ? await sharp(Buffer.from(pics[0].split(',')[1], 'base64')).metadata() : null
+  return { id: t.id as string, words: t.words as string[], items: (t.items ?? []) as string[], pics, ...(t.tone ? { tone: t.tone as string } : {}), ...(m ? { ratio: m.width! / m.height! } : {}), ...(logo ? { logo: await dataUri(logo.location, 600) } : {}) }
+}
+async function templateProps(t: Row, seconds: number, images: Row[], own: Row[], audio: string) {
+  const x = await designFill(t, images, own), loose = ['type-stage', 'breakout'].includes(t.id)
+  return { ...x, seconds, pics: loose ? x.pics.slice(0, 1) : x.pics, bits: loose ? x.pics.slice(1) : [], audio }
+}
+export const designPage = (html: string, sp: { w: number; h: number }) => `<style>${fontCss()}*{box-sizing:border-box;margin:0}body{width:${sp.w}px;font-family:TriSans}[data-slide]{position:relative;width:${sp.w}px;height:${sp.h}px;overflow:hidden}${LAYOUT_CSS}</style>${html}`
+// The same finished design as a post, a story, a banner or a carousel.
+export async function renderDesign(t: Row, copy: { title: string; body: string }[], images: Row[], sp: { w: number; h: number }, out: string, own: Row[] = [], slides = false) {
+  const x: Fill = await designFill(t, images, own); return shootSlides(designPage(slides ? carouselHtml(x, copy, sp).join('') : layoutHtml(x, sp), sp), sp, out)
+}
+export async function renderReel(i: { scenes: any[]; images: Row[]; own?: Row[]; look?: string; template?: Row; moving?: Map<number, { location: string; seconds: number }> }, out: string, beat?: () => void, films = join(ROOT, 'data/film')) {
   const secs = i.scenes.at(-1).end, cuts = i.scenes.slice(1).map((x) => +(+x.start).toFixed(2)).join(','), name = `score-${secs}-${sha(cuts + readFileSync(join(ROOT, 'workers/score.py'))).slice(0, 8)}.wav`, raw = join(W, 'public', 'raw-' + name)
   if (!existsSync(join(W, 'public', name))) {
     capture('python3', [join(ROOT, 'workers/score.py'), '--generic', String(secs), '--cuts', cuts, raw], { timeout: 300_000 })
@@ -49,6 +67,8 @@ export async function renderReel(i: { scenes: any[]; images: Row[]; own?: Row[];
   try {
   // Product shots are filmed first, one after another, and handed over the same way.
   const film = new Map<Row, Row>(); for (const x of i.scenes.filter((x) => x.film)) { const m = await filmShot(x.film, +(x.end - x.start).toFixed(3), films, beat); fs ??= await serve(films); film.set(x, { src: fs.url + basename(m.location), seconds: m.seconds, w: 1080, h: 1920 }) }
+  for (const [n, m] of i.moving ?? []) { fs ??= await serve(films); film.set(i.scenes[n], { src: fs.url + basename(m.location), seconds: m.seconds, w: 1080, h: 1920 }) }
+  if (i.template) return await renderComposition('Template', await templateProps(i.template, secs, i.images, i.own ?? [], name), out, beat)
   for (const x of i.scenes.filter((x) => x.live && !x.film)) { ls ??= await serve(dirname(dirname(x.live))); film.set(x, { src: ls.url + x.live.split(sep).slice(-2).join('/'), seconds: CLIP_SECONDS, w: 1080, h: 1920 }) }
   const { at, logo } = await lookup(i.images, i.own ?? []), placed = new Set(i.scenes.flatMap((x) => x.images ?? []))
   const images = i.images.filter((x) => !placed.has(String(x.asset_key).split('/').at(-1))).map((x) => at.get(String(x.asset_key).split('/').at(-1)!)!)
@@ -70,7 +90,7 @@ export async function shootSlides(html: string, sp: { w: number; h: number }, ou
     await p.setContent(html, { waitUntil: 'load' }); await p.evaluate(async () => { await Promise.all(['800 40px TriHead', '40px TriSans', '40px TriSerif', 'italic 40px TriSerif'].map((f) => document.fonts.load(f))); await document.fonts.ready })
     // Text shrinks to its line and leaves the picture its room, then the limits are measured. The editor runs the same two functions.
     await p.evaluate(`window.__name=(f)=>f;(${fitSlides})(document)`)
-    const bad = await p.evaluate(`window.__name=(f)=>f;['800 40px TriHead','40px TriSans'].filter((f)=>!document.fonts.check(f)).map((f)=>'font missing: '+f).concat((${slideProblems})(document))`) as string[]
+    const bad = await p.evaluate(`window.__name=(f)=>f;(()=>{const all=[...document.querySelectorAll('[data-slide]')],ly=[...document.querySelectorAll('[data-slide].ly [data-t]')];ly.forEach(t=>{t.setAttribute('data-t-ly','');t.removeAttribute('data-t')});const e=['800 40px TriHead','40px TriSans'].filter(f=>!document.fonts.check(f)).map(f=>'font missing: '+f).concat((${slideProblems})(document));ly.forEach(t=>{t.setAttribute('data-t','');t.removeAttribute('data-t-ly')});document.querySelectorAll('[data-slide].ly').forEach(s=>{const r=s.getBoundingClientRect(),i=all.indexOf(s);s.querySelectorAll('[data-t]').forEach(t=>{const g=document.createRange();g.selectNodeContents(t);const q=g.getBoundingClientRect();if(q.left<r.left+56||q.right>r.right-56||q.top<r.top+56||q.bottom>r.bottom-56)e.push('slide '+(i+1)+': "'+(t.textContent??'').slice(0,30)+'" leaves the safe margin');if(t.scrollWidth>t.clientWidth+2)e.push('slide '+(i+1)+': "'+(t.textContent??'').slice(0,30)+'" overflows')})});return e})()`) as string[]
     if (bad.length) throw new Error('Layout: ' + bad.join('; '))
     const files: string[] = []
     for (const [i, el] of (await p.locator('[data-slide]').all()).entries()) { const f = join(out, `${prefix}-${String(i + 1).padStart(2, '0')}.png`); await el.screenshot({ path: f }); files.push(f) }
@@ -102,7 +122,7 @@ const slidePage = async (copy: Row[], images: Row[], sp: { w: number; h: number 
 export const renderSlides = async (copy: { title: string; body: string }[], images: Row[], sp: { w: number; h: number }, out: string, own: Row[] = [], cover?: { code: string; fields: Row } | null) => shootSlides(await slidePage(copy, images, sp, own, cover), sp, out)
 // The files a campaign's slides are drawn from.
 export function slideInput(s: Store, campaign: string, plan: Row) {
-  const images = [...s.all("select asset_key,location from asset_versions a where campaign_id=? and kind='image' and invalidated=0 and version=(select max(version) from asset_versions b where b.asset_key=a.asset_key)", campaign), ...((plan.assets ?? []) as Row[]).filter((a) => a.assetId).map((a) => s.get('select asset_key,location from asset_versions where id=?', a.assetId)!)]
+  const images = [...s.all("select asset_key,location,width,height from asset_versions a where campaign_id=? and kind='image' and invalidated=0 and version=(select max(version) from asset_versions b where b.asset_key=a.asset_key)", campaign), ...((plan.assets ?? []) as Row[]).filter((a) => a.assetId).map((a) => s.get('select asset_key,location,width,height from asset_versions where id=?', a.assetId)!)]
   const own = ((plan.brief.images ?? []) as Row[]).filter((x) => x.use !== 'inspire').map((x) => ({ ...x, location: s.get('select location from asset_versions where id=?', x.asset)!.location as string }))
   return { copy: (plan.creative?.copy ?? []) as Row[], images: images as Row[], own: own as Row[], cover: plan.brief.cover ? { code: plan.brief.cover as string, fields: plan.creative.cover as Row } : null }
 }
@@ -122,9 +142,10 @@ export async function measureSlides(i: ReturnType<typeof slideInput>, sp: { w: n
     return out
   })
 }
-export async function buildSite(c: Row, out: string, own: Row[] = []) {
+export async function buildSite(c: Row, out: string, own: Row[] = [], made: Row[] = []) {
   const logo = own.find((x) => x.use === 'logo'), tone = logo && await logoTone(logo.location), pics = new Map<string, string>()
   for (const x of own.filter((x) => x.use === 'show')) pics.set(x.key, `<figure><img src="${await dataUri(x.location, 1400)}" alt="${esc(x.note || x.name)}" width="${x.width}" height="${x.height}"></figure>`)
+  for (const x of made) pics.set(String(x.asset_key).split('/').at(-1)!, `<figure><img src="${await dataUri(x.location, 1600)}" alt="${esc(x.alt ?? '')}" width="${x.width}" height="${x.height}"></figure>`)
   mkdirSync(out, { recursive: true }); const f = join(out, 'index.html')
   writeFileSync(f, `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(c.concept)}</title><style>${fontCss()}*{box-sizing:border-box;margin:0}body{background:#000;color:#F4F3EF;font:18px/1.6 TriSans}section{min-height:80vh;padding:12vh 7vw;display:grid;align-content:center;gap:24px}section:nth-child(even){background:#161616}h1 em,h2 em{font-style:normal;color:#FF6A00}h1,h2{font:800 clamp(40px,8vw,116px)/1 TriHead;letter-spacing:-.035em;text-wrap:balance}p{max-width:60ch}figure{margin:0;display:flex;flex-wrap:wrap}img{max-width:100%;height:auto;max-height:78vh;width:auto;border-radius:14px}.logo{position:absolute;left:7vw;top:32px;z-index:2;max-height:none}.logo img{height:44px;border-radius:0;display:block}.logo.chip{background:#F4F3EF;padding:8px 14px;border-radius:10px}.figs{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start}</style>${logo ? `<div class="logo${tone === 'dark' ? ' chip' : ''}"><img src="${await dataUri(logo.location, 400)}" alt="${esc(logo.name)}"></div>` : ''}<main>${(c.copy ?? []).map((x: Row, i: number) => `<section><h${i ? 2 : 1}>${accent(x.title, x.accent)}</h${i ? 2 : 1}><p>${esc(x.body)}</p>${x.images?.length ? `<div class="figs">${x.images.map((k: string) => pics.get(k) ?? '').join('')}</div>` : ''}</section>`).join('')}</main></html>`)
   return f
