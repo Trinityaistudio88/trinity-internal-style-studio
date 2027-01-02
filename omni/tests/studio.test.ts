@@ -39,6 +39,7 @@ test('Studio: an uploaded picture and a chosen style travel with the production'
 })
 test('Studio: an idea is dragged to another day, and the emergency stop stops', async () => {
   const day = (n: number) => new Date(Date.now() + n * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/Bogota' }); loadProgram(s, day(2)); const { p, errors } = await open(1360, 900); await p.click('nav a:has-text("Autopilot")'); await p.waitForSelector('.ev[draggable]')
-  const id = await p.locator('.ev[draggable]').first().getAttribute('data-id'), was = s.get('select publish_at from content_calendar where id=?', id)!.publish_at; await p.locator('.ev[draggable]').first().dragTo(p.locator('.day:not(.out)').nth(9)); await p.waitForSelector('#msg:has-text("Moved")'); assert.notEqual(s.get('select publish_at from content_calendar where id=?', id)!.publish_at, was)
+  await p.setViewportSize({ width: 1360, height: 1600 }); const id = await p.locator('.ev[draggable]').first().getAttribute('data-id'), was = s.get('select publish_at from content_calendar where id=?', id)!.publish_at; await p.locator('.ev[draggable]').first().dragTo(p.locator('.day:not(.out)').nth(9)); await p.waitForSelector('#msg:has-text("Moved")'); assert.notEqual(s.get('select publish_at from content_calendar where id=?', id)!.publish_at, was)
+  assert.doesNotMatch(await p.locator('main, #app').first().innerText(), /\[object/)
   await p.click('button:has-text("Emergency stop")'); await p.click('dialog button:has-text("Stop everything")'); await p.waitForSelector('h1:has-text("Everything is stopped")'); assert.match(s.get("select value from studio_settings where id='control'")!.value, /stopped/); assert.deepEqual(errors, [])
 })
