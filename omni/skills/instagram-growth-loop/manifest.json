@@ -1,0 +1,59 @@
+{
+  "id": "instagram-growth-loop",
+  "name": "Instagram growth loop",
+  "description": "Find what already works, write new reels and carousels from it, test hooks on Instagram trial reels, and build the next round on the winners. Source: method studied from https://ootto.ai/blog/make-viral-instagram-reels-w",
+  "category": "B",
+  "subcategory": null,
+  "purpose": "Find what already works, write new reels and carousels from it, test hooks on Instagram trial reels, and build the next round on the winners. Source: method studied from https://ootto.ai/blog/make-viral-instagram-reels-w",
+  "formats": [
+    "reel",
+    "carousel"
+  ],
+  "recommended": "Find what already works, write new reels and carousels from it, test hooks on Instagram trial reels, and build the next round on the winners. Source: method studied from https://ootto.ai/blog/make-viral-instagram-reels-w",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel",
+    "carousel"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/Instagram growth loop.md",
+    "checksum": "0f1f885588669c91a20a06526ff431a3564bf63611472dbd0070012917d9b247",
+    "locator": "whole document"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using Instagram growth loop",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}
