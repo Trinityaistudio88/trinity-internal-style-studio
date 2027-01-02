@@ -2,7 +2,7 @@
 
 | Folder | What is in it |
 |---|---|
-| [`wow-sites/`](wow-sites/) | Six animated website templates and a [build guide](wow-sites/BUILD_GUIDE.md) |
+| [`wow-sites/`](wow-sites/) | Six animated website templates and a [build guide](wow-sites/BUILD_GUIDE.md); eight editable 3D templates in [`cinematic/`](wow-sites/cinematic/) |
 | [`studio/`](studio/) | Internal style studio for reels and carousels |
 | [`viral-reels/`](viral-reels/) | Viral reels system (planning demos only) |
 | [`research/`](research/) | Reference profile study notes |
