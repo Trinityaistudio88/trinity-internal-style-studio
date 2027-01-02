@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trinity reel: Competitor radar</title><style>body{margin:0;background:#000;color:#F4F3EF;font-family:system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:32px;justify-content:center;padding:24px}
+canvas{height:min(92vh,170vw);aspect-ratio:9/16;border-radius:18px;border:1px solid #ffffff22}
+aside{width:min(360px,100%)}h1{font-size:1.5rem}a{color:#FF6A00}label{display:block;margin:12px 0;text-transform:capitalize;color:#B3B3B3;font-size:.85rem}
+input,select{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px;background:#161616;color:#F4F3EF;border:1px solid #ffffff22;border-radius:8px;font:inherit}
+button{font:inherit;font-weight:700;padding:12px 18px;border-radius:99px;border:1px solid #F4F3EF55;background:none;color:inherit;cursor:pointer;margin-right:8px}
+#save{background:#FF6A00;border-color:#FF6A00;color:#000}#scrub{padding:0;accent-color:#FF6A00;margin:16px 0}</style></head><body>
+<canvas aria-label="Competitor radar reel preview"></canvas>
+<aside><p><a href="index.html">All reel templates</a></p><h1>Competitor radar</h1>
+<button id="play">Play</button><button id="save">Download video</button>
+<input id="scrub" type="range" min="0" step="0.01" aria-label="Timeline"><form onsubmit="return false"></form></aside>
+<script src="brand.js"></script><script src="engine.js"></script><script src="scenes/radar.js"></script></body></html>

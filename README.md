@@ -5,6 +5,7 @@
 | [`wow-sites/`](wow-sites/) | Six animated website templates and a [build guide](wow-sites/BUILD_GUIDE.md) |
 | [`studio/`](studio/) | Internal style studio for reels and carousels |
 | [`viral-reels/`](viral-reels/) | Viral reels system (planning demos only) |
+| [`reel-templates/`](reel-templates/) | Six cinematic 9:16 reel templates with editable text and MP4 previews |
 | [`research/`](research/) | Reference profile study notes |
 
 `index.html` at the top links to the three website folders. Everything opens by double-clicking, with no build step.

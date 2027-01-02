@@ -60,3 +60,6 @@ code with Claude Code. You can follow the same order.
 
 To use a video as a hero background:
 `<video src="loop.mp4" autoplay muted loop playsinline></video>`
+
+## Add-on 3D skills
+See [SKILLS.md](SKILLS.md) for ready-made effects you can add with a coding agent.
