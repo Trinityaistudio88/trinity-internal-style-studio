@@ -33,8 +33,31 @@ Every program the studio starts goes through `src/run.ts`, which stops it at a t
 
 A model never scores its own work. Each plan records every model that planned or corrected the piece, and the reviewer is a different one: Opus reviews what Sonnet and Haiku made, and Sonnet reviews FLAGSHIP pieces made by Opus. The reviewer opens only the finished files and the owner's pictures. Every second of a reel, every screen width of a website and every slide and cover needs its own score, and the lowest one decides: 95 to move on, 99 to publish. A missing score, two scores for one unit, or an unknown maker does not pass. `npm run test:coverage` also fails when less than 90% of the lines in `src/` are tested.
 
+## Plan first, then pictures
+
+Every piece is planned in full before anything is made: idea, shots, lens, light, start and end picture, and what each picture must show. `src/engine.ts` checks the plan in code and a separate model judges it (`src/critic.ts`). A weak plan goes back up to two times with the faults named. A product reinvention also needs a locked product design and one master picture that every later picture is made from.
+
+ChatGPT makes the pictures through its own sign-in, and Gemini is the backup through Google's `agy` program. Neither uses an API key. Every picture is judged before it is used: 95 is the target and 90 the lowest accepted. A weak one is made again, at most three tries in all, and after that the piece stops and says why. Nobody has to accept pictures by hand. Publishing still needs the owner's yes. Scores are a model's opinion, not proof of how a post will do.
+
+Claude writes and directs the reels, films products with the 3D camera, and moves between a start and an end picture. No AI video generator is connected, because those cost money.
+
+Skills packed from Claude (a `.skill` file) are added on the Library page. A plan uses at most two of them, beside the owner's own prompts.
+
+## Photo sets
+`src/looks.ts` holds fourteen studio sets, such as Dark Studio, Sunlit Stone, Clear Water and Colour Room. Each has its own place, light, colours and lens. Name one in the request ("in the Clear Water look"), or the plan chooses one and avoids those of the last few pieces.
+
+The studio adds the set, the frame for the format and one photographic finish to every picture request, so quality does not depend on what the plan remembered. A picture made to be cut out is asked for on flat grey and is cut out at once as a test. The critic checks a named list of faults that real attempts had, and whether the product is recognised at phone size.
+
 ## The 3D camera
 `workers/cinema/film.py` films product concepts with Blender (free software, runs on this server, no account and no credits). Claude gives a reel scene a `film` choice (form, material, set, move, frame); `src/cinema.ts` checks it, films it, develops it to 1080x1920 and keeps the shot for reuse in `data/film`. It films objects only: never people, logos or words, and the piece says it is a concept. Slow moves are filmed at 10 pictures a second and the lab fills in the rest, so a 3 second shot takes a few minutes on 4 processor cores and roughly three times that on a small server. Every reel also gets the same finish: rising words, the halo, light on the cuts, grain and a film score made by `workers/score.py`.
+
+## Finished reel designs
+
+Forty-nine designs come with what each one is for and needs in `src/templates.ts`. Every design works as a reel, a post, a story, a wide banner and a carousel: `workers/remotion/Templates.tsx`, `Cinema.tsx` and `Scenes.tsx` film them and `src/layouts.ts` draws the still ones. Ask for one by name ("Use the Big Offer template for a story about ..."), or let the plan choose one when it suits the idea and the length. A plan that gives a design the wrong number of words or pictures is sent back with the reason.
+
+## LTX video (optional, paid)
+
+Motion comes from the free studio camera. `src/ltx.ts` can film a scene with LTX from its first and last picture instead. It runs only when all three are true: `LTX_API_KEY` is on the server, `LTX_MONTHLY_USD` is above 0, and the request says "with LTX". The cost is recorded before a clip is ordered, and nothing is ordered past the monthly limit. A clip that fails leaves its scene to the free camera. `deploy/sign-in.sh` asks for the key and the limit.
 
 ## Series, plan and autopilot
 

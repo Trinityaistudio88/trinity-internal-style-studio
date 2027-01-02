@@ -64,7 +64,7 @@ export async function installPacks(s: Store, packs = PACKS, get: typeof fetch = 
 // Which advice fits which work. The names are fixed on purpose, so the same request always gets the same help and the owner can see why.
 const CORE: Record<Format, string[]> = {
   reel: ['social-hook-writer', 'social-scripting-and-storyboarding'], carousel: ['social-carousel-writer', 'social-hook-writer'], static: ['social-image-prompt', 'social-caption-writer'], ad: ['social-hook-writer', 'social-image-prompt'],
-  product: ['social-before-after-and-transformation', 'social-image-prompt'], branding: ['sites-brand-style', 'social-image-prompt'], website: ['sites-marketing-site-design', 'design-ux-copy'], website3d: ['sites-marketing-site-design', 'design-ux-copy'],
+  product: ['social-before-after-and-transformation', 'social-image-prompt'], branding: ['sites-brand-style', 'social-image-prompt'], website: ['sites-marketing-site-design', 'design-ux-copy'], website3d: ['sites-marketing-site-design', 'design-ux-copy'], story: ['social-hook-writer', 'social-image-prompt'], banner: ['social-image-prompt', 'sites-brand-style'],
 }
 const TOPIC: [RegExp, string][] = [
   [/\b(pricing|price list|plans and prices)\b/i, 'sites-pricing-page'], [/\b(reinvent\w*|before and after|transform\w*|makeover)\b/i, 'social-before-after-and-transformation'], [/\b(meme|joke|funny)\b/i, 'social-meme-and-culture'],

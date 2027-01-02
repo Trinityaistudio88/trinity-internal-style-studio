@@ -5,8 +5,8 @@ import { join } from 'node:path'
 import sharp from 'sharp'
 import { Store, id, now, sha, type Row } from './db.ts'
 import { CANON, GATES } from './policy.ts'
-// r2: the reviewer is never a model that made the piece. r3: every unit has its own score. Older scores are not reused.
-export const RUBRIC_VERSION = 'r3'
+// r2: the reviewer is never a model that made the piece. r3: every unit has its own score. r4: the owner's fourteen points. Older scores are not reused.
+export const RUBRIC_VERSION = 'r4'
 export type Finding = { check: string; ok: boolean; value: unknown; want?: string }
 // Share of pixels that read as the accent orange, by hue and saturation, so gold and skin tones do not count.
 export async function orangeShare(img: string | Buffer): Promise<number> {
