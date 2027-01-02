@@ -16,10 +16,10 @@ export const MODELS = { 'ltx-2-3-fast': 'Lower cost', 'ltx-2-5-fast': 'Higher co
 export type ToonModel = keyof typeof MODELS
 export const PLATFORMS = ['instagram', 'youtube'] as const
 export type Settings = { days: number[]; time: string; model: ToonModel | null; share: number; askMe: boolean; together: string | null }
-const START: Settings = { days: [2, 5], time: '17:00', model: null, share: 17, askMe: false, together: null }
+const START: Settings = { days: [2, 5], time: '17:00', model: null, share: 17, askMe: true, together: null }
 export const read = (s: Store, k: string) => JSON.parse(s.get('select value from studio_settings where id=?', k)?.value ?? 'null')
 export const write = (s: Store, k: string, v: unknown) => { s.run('insert into studio_settings (id,value,updated_at) values (?,?,?) on conflict(id) do update set value=excluded.value,updated_at=excluded.updated_at', k, JSON.stringify(v), now()) }
-export const settings = (t: Store): Settings => ({ ...START, ...read(t, 'toon') })
+export const settings = (t: Store): Settings => ({ ...START, ...read(t, 'toon'), ...(read(t, 'toon-auto-opt-in-v1') === true ? {} : { askMe: true }) })
 export function setSettings(t: Store, a: Row): Settings {
   const c = { ...settings(t) } as Row
   for (const [k, v] of Object.entries(a)) {
@@ -27,7 +27,7 @@ export function setSettings(t: Store, a: Row): Settings {
     if (!ok) throw new Error('Invalid setting ' + k)
     c[k] = k === 'days' ? [...new Set(v as number[])].sort() : v
   }
-  write(t, 'toon', c); return c as Settings
+  t.tx(() => { write(t, 'toon', c); if (Object.hasOwn(a, 'askMe')) write(t, 'toon-auto-opt-in-v1', a.askMe === false) }); return settings(t)
 }
 
 // ---- Characters ----

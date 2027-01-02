@@ -47,3 +47,19 @@ test('Verification: one post GoHighLevel cannot find does not hide the others', 
   const out = await verifyPublished(s, g); assert.deepEqual(out.map((x) => x.status), ['PUBLISHED', 'SCHEDULED']); assert.match(out[1].error, /404/)
   assert.deepEqual(s.all('select status from publication_jobs order by rowid').map((r) => r.status), ['SCHEDULED', 'PUBLISHED']); assert.equal(s.get("select count(*) n from system_events where kind='publish_alert'")!.n, 1)
 })
+
+
+test('Approval: a rejected digest never creates approval or permits a subsequent send', async () => {
+  const s = store(), a = piece(s, 'candidate'), SV = 's'.repeat(32), OW = 'o'.repeat(32)
+  const g = gateway(s, { service: SV, owner: OW, web: join(import.meta.dirname, '../web') }); await new Promise<void>((resolve) => g.listen(0, '127.0.0.1', () => resolve()))
+  const post = (body: Row) => fetch(`http://127.0.0.1:${(g.address() as { port: number }).port}/api/approvals`, { method: 'POST', headers: { authorization: 'Bearer ' + OW, 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.status)
+  try {
+    const modified = a.pubs.map(p => ({ ...p, caption: 'changed' }))
+    assert.equal(await post({ batch: batchHash(a.pubs), publications: modified }), 409)
+    assert.equal(await post({ batch: 'wrong', publications: a.pubs }), 409)
+    assert.equal(s.get('select count(*) n from owner_approvals')!.n, 0)
+    const h = ghl(); await runApproved(s, h); assert.equal(h.sent.length, 0)
+    assert.equal(await post({ batch: batchHash(a.pubs), publications: a.pubs }), 200)
+    assert.equal(s.get('select count(*) n from owner_approvals')!.n, 1)
+  } finally { g.close() }
+})

@@ -30,7 +30,7 @@ flowchart LR
     style F fill:#FF6A00,stroke:#FF6A00,color:#0A0A0A
 ```
 
-Paid AI services share one monthly limit. The cartoon studio can post by itself after five approvals; everything else waits for your yes.
+Paid AI services share one monthly limit. Everything waits for your exact-batch approval by default. The isolated animation studio can post automatically only after five approvals AND a fresh explicit owner opt-in; prior default settings do not count as consent.
 
 ## Where everything lives
 
