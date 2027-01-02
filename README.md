@@ -1,15 +1,27 @@
-# Trinity Internal Style Studio — static build
+# Trinity
 
-**Internal only. Not for selling.** A single self-contained `index.html` (no external dependencies, works offline) rebuilt from the Trinity style system so it can live in any GitHub repo. Nothing in this file generates media, posts, sends messages, or charges anything.
+| Folder | What is in it |
+|---|---|
+| [`wow-sites/`](wow-sites/) | Six animated website templates and a [build guide](wow-sites/BUILD_GUIDE.md) |
+| [`studio/`](studio/) | Internal style studio for reels and carousels |
+| [`viral-reels/`](viral-reels/) | Viral reels system (planning demos only) |
+| [`research/`](research/) | Reference profile study notes |
+
+`index.html` at the top links to the three website folders. Everything opens by double-clicking, with no build step.
+The templates and viral reels page load fonts from Google Fonts.
+
+## Style studio (static build)
+
+**Internal only. Not for selling.** A single self-contained `studio/index.html` (no external dependencies, works offline) rebuilt from the Trinity style system so it can live in any GitHub repo. Nothing in this file generates media, posts, sends messages, or charges anything.
 
 ## Open / deploy
-- **Locally:** open `index.html` in any browser (double-click works; no server needed).
-- **GitHub Pages:** put `index.html` (and this README) in a repo, then Settings → Pages → deploy from branch. Any static host works the same way.
+- **Locally:** open `studio/index.html` in any browser (double-click works; no server needed).
+- **GitHub Pages:** put this repo on a static host, then Settings → Pages → deploy from branch. Any static host works the same way.
 - No build step, no API keys, no accounts.
 
 ## Features
 - Reel (9:16) / Carousel (4:5) fork with duration/slides and MAP-or-ICON keyword only.
-- 23 animated style templates **F1–F23** covering Dani's 8 reels (S1–S8) and the sent reference profiles, with search, format/keyword filters, preview, and compare (up to 3).
+- 27 animated style templates **F1–F27** covering Dani's 8 reels (S1–S8) and the sent reference profiles (F24–F27 from the [@nick_saraev study](research/nick-saraev/README.md)), with search, format/keyword filters, preview, and compare (up to 3).
 - Inputs: product/subject, niche, hook, claim, content — with a live cover mock (cover = hook frame = thumbnail).
 - Full production packet export (copy or download `.md`): storyboard beats, start/end frame prompts (end = edit of start), motion prompt, negative prompt, edit/sound spec, sacred counts, fail modes, caption, and QA gates.
 - Project save / load / delete.
@@ -30,10 +42,7 @@
 
 ## Source-of-truth & honest gaps
 Rebuilt 2026-12-29 from `MASTER_IG_STYLE_BIBLE_20261229.md`, `FULL_IG_VIDEO_ANALYSIS_V2_20261229.md`, and `REFERENCE_IG_DESIGN_SYSTEM_20261228.md` (technique/structure only — never IP, assets, text, faces, brands, or metrics).
+- F24–F27 were added 2027-01-02 from the @nick_saraev format study; they are not in the live Space.
 - Docs define **F1–F20** fully. **F21–F23** are the documented older-profile variants (World Proof Journey, Quiet Stage, Numbered Franchise Breakout) promoted to templates to match the live studio's 23 — their packets follow the same canon but were not separate numbered formats in the docs.
 - `@viashaan` appears in the live-studio spec but not in the source docs; it is listed as **provisional** with no invented style claims, pending audit/screenshots.
 - `@bitbyybit.ai` and `@eightsenses.realestate` remain **blocked** (no indexed evidence); F14 stays provisional.
-
-## Website templates
-[`wow-sites/`](wow-sites/) holds six animated landing page templates and a [build guide](wow-sites/BUILD_GUIDE.md).
-Open `wow-sites/index.html`. Unlike the studio file, these load fonts from Google Fonts (system fonts are used offline).
