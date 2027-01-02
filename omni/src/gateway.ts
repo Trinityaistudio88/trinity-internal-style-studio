@@ -180,9 +180,6 @@ export function gateway(s: Store, o: Opt) {
       const lk = u.pathname.match(/^\/looks\/([a-z]+)\.(mp4|jpg)$/), open = /^\/hero\.(mp4|jpg)$/.test(u.pathname) ? join(o.web, u.pathname.slice(1)) : lk ? previewFile(lk[1], lk[2]) : undefined
       if (q.method === 'GET' && open !== undefined) { if (!open || !existsSync(open)) throw new Bad(404, 'not found'); r.setHeader('cache-control', 'private, max-age=86400'); return ranged(q, r, open) }
       if (q.method === 'GET' && (u.pathname === '/' || u.pathname === '/style-studio' || (o.toon && u.pathname === '/animation'))) { const f = join(o.web, u.pathname === '/' ? 'index.html' : u.pathname === '/animation' ? 'animation.html' : 'style-studio.html'); if (!existsSync(f)) throw new Bad(404, 'The existing F1 to F23 studio is added here once the repository is connected'); r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(readFileSync(f)); return }
-      // The two scripts of the F1 to F23 page. They hold no data and no keys.
-      const js = q.method === 'GET' && u.pathname.match(/^\/omni\/(engine|ui)\.js$/)
-      if (js) { r.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' }).end(readFileSync(join(o.web, '..', js[1] + '.js'))); return }
       // The only media the internet can reach. Any wrong link looks the same as one that never existed.
       const sg = ['GET', 'HEAD'].includes(q.method!) && u.pathname.match(/^\/signed\/([0-9a-f]{64})\/(\d{10})\/([0-9a-f]{64})$/)
       if (sg) { const a = o.mediaSecret && checkSigned(o.mediaSecret, sg[1], sg[2], sg[3]) && (isPublic(s, u.pathname) || (!!o.toon && isPublic(o.toon, u.pathname))) ? stored(sg[1]) : null; if (!a || !existsSync(a.location)) throw new Bad(404, 'not found'); return file(r, a.location) }

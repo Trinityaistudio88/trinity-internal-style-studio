@@ -24,17 +24,17 @@ test('DEPLOY-07, MP-03, EFF-F: a reel is rendered to MP4 and passes the measured
   enqueue(s, 'produce', { instruction: '12 second reel on how to use Claude Skills', platforms: ['instagram'] }); const jobs = await drain(); assert.deepEqual(jobs.map((j) => `${j.type} ${j.status}`), ['produce done', 'direct done', 'render done', 'review done'], jobs.map((j) => j.error).join()); assert.equal(JSON.parse(jobs[3].output).problems.length, 0, jobs[3].output)
 })
 test('DEPLOY-15, MP-13: F1 to F23 still work, unchanged, inside the new studio', { timeout: 120_000 }, async () => {
-  const { chromium } = await import('playwright-core'), { gateway } = await import('../src/gateway.ts'), web = join(import.meta.dirname, '../web'), root = join(import.meta.dirname, '../../index.html')
+  const { chromium } = await import('playwright-core'), { gateway } = await import('../src/gateway.ts'), web = join(import.meta.dirname, '../web'), root = join(import.meta.dirname, '../../studio/index.html')
   if (existsSync(root) && readFileSync(root, 'utf8').includes('Trinity Internal Style Studio')) assert.equal(readFileSync(join(web, 'style-studio.html'), 'utf8'), readFileSync(root, 'utf8'))
   const g = gateway(s, { service: 's'.repeat(32), owner: 'o'.repeat(32), web }); await new Promise<void>((r) => g.listen(0, '127.0.0.1', () => r()))
   const b = await chromium.launch({ executablePath: process.env.CHROME_HEADLESS_SHELL ?? '/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell' })
   try {
     const p = await b.newPage(), errors: string[] = []; p.on('pageerror', (e) => errors.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.location().url)) errors.push(m.text()) })
     await p.goto(`http://127.0.0.1:${(g.address() as any).port}/style-studio`)
-    const ids = await p.$$eval('[data-pick]', (x) => x.map((e) => (e as HTMLElement).dataset.pick)); assert.deepEqual(ids, Array.from({ length: 23 }, (_, i) => `F${i + 1}`))
+    const ids = await p.$$eval('[data-pick]', (x) => x.map((e) => (e as HTMLElement).dataset.pick)); assert.deepEqual(ids, Array.from({ length: 27 }, (_, i) => `F${i + 1}`))
     assert.match(await p.textContent('#profCount') ?? '', /37 of 37/)
     for (const f of ids) { await p.click(`[data-pick="${f}"]`); await p.click('#btnPacket'); const t = await p.textContent('#packet') ?? ''; assert.ok(t.startsWith(`# TRINITY PRODUCTION PACKET \u2014 ${f} `), f); assert.ok(t.includes('## QA gates') && !t.includes('undefined'), f) }
-    await p.fill('#search', 'pedestal'); assert.ok((await p.$$('[data-pick]')).length < 23); await p.fill('#search', '')
+    await p.fill('#search', 'pedestal'); assert.ok((await p.$$('[data-pick]')).length < 27); await p.fill('#search', '')
     await p.check('[data-compare="F1"]'); await p.check('[data-compare="F2"]'); assert.match(await p.textContent('#compareBox') ?? '', /Compare \(2\)/)
     await p.fill('#projName', 'kept'); await p.click('#btnSave'); await p.reload(); assert.match(await p.textContent('#projList') ?? '', /kept/)
     const [d] = await Promise.all([p.waitForEvent('download'), p.click('#btnDownload')]); assert.match(d.suggestedFilename(), /^TRINITY_F1_.*\.md$/); assert.deepEqual(errors, [])
