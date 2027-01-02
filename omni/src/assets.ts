@@ -10,7 +10,7 @@ export function register(s: Store, a: AssetIn, mediaDir: string): Row {
   if (!existsSync(dest)) copyFileSync(a.file, dest)
   if (sha(readFileSync(dest)) !== sum) throw new Error('stored file does not match its checksum')
   const last = s.get('select * from asset_versions where asset_key=? order by version desc', a.key)
-  if (last?.checksum === sum) return last
+  if (last?.checksum === sum) { if (last.invalidated) s.run('update asset_versions set invalidated=0 where id=?', last.id); return last }
   const v = (s.get('select max(version) v from asset_versions where asset_key=?', a.key)?.v ?? 0) + 1
   return s.insert('asset_versions', { id: id('ast'), asset_key: a.key, version: v, campaign_id: a.campaign ?? null, kind: a.kind, prompt: a.prompt, prompt_version: a.promptVersion, provider: a.provider, reference_ids: a.references ?? [], style: a.style, params: a.params ?? {}, width: a.width, height: a.height, quality_status: 'unreviewed', approval_status: 'pending', usage_rights: a.rights, checksum: sum, location: dest, usage_count: 0, tags: a.tags ?? '', invalidated: false, created_at: now() })
 }

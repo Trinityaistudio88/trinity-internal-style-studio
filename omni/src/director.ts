@@ -6,9 +6,11 @@ import { select, load, library, matchReferences } from './skills.ts'
 import { route } from './governance.ts'
 import { findReusable } from './assets.ts'
 import { resolveImages, type OwnImage } from './images.ts'
+import { chooseLook, lookById } from './looks.ts'
+import { gains, learned } from './learning.ts'
 import { PERSON } from './brand.ts'
 import { chooseCover, COVERS, coverProblems } from './covers.ts'
-export type Brief = { instruction: string; format: Format; platforms: string[]; seconds?: number; slides?: number; method?: 'A' | 'B' | 'C' | 'D'; audience: string; objective: string; mode: Mode; inferred: string[]; style?: string; images?: OwnImage[]; cover?: string }
+export type Brief = { instruction: string; format: Format; platforms: string[]; seconds?: number; slides?: number; method?: 'A' | 'B' | 'C' | 'D'; audience: string; objective: string; mode: Mode; inferred: string[]; style?: string; images?: OwnImage[]; cover?: string; look?: string; lookWhy?: string }
 export function interpret(instruction: string, o: Partial<Brief> = {}): Brief {
   const t = instruction.toLowerCase(), inferred: string[] = [], has = (rx: RegExp) => rx.test(t)
   const pick = <T>(k: string, given: T | undefined, v: T): T => { if (given !== undefined) return given; inferred.push(k); return v }
@@ -91,13 +93,14 @@ export function chooseStyle(s: Store, instruction: string, format: Format, asked
 }
 const recentReferences = (s: Store) => new Set(s.all("select plan from production_plans where version=1 and created_at>?", new Date(Date.now() - 30 * 864e5).toISOString()).flatMap((r) => (JSON.parse(r.plan).references ?? []).map((x: Row) => x.id as string)))
 export function createCampaign(s: Store, instruction: string, o: Omit<Partial<Brief>, 'images'> & { authorized?: boolean; publishAt?: string; images?: unknown } = {}) {
-  const { images, style, ...rest } = o, b = interpret(instruction, rest), own = resolveImages(s, images, b.format); if (own.length) b.images = own
+  const { images, style, look, ...rest } = o, b = interpret(instruction, rest), own = resolveImages(s, images, b.format); if (own.length) b.images = own
   if (MODES[b.mode].needsAuthorization && !o.authorized) throw new Error('EXPERIMENTAL mode needs explicit authorization')
   // Carousels, posts and reels get one of the owner's thumbnail styles. Choosing ST26 to ST33 as the style means that cover.
   const wanted = style?.match(/^st(2[6-9]|3[0-3])\b/i)?.[0] ?? instruction.match(/\bST(2[6-9]|3[0-3])\b/)?.[0], coverCode = wanted?.toUpperCase(), blocked = COVERS.find((c) => c.code === coverCode && c.needs); if (blocked) throw new Error(`${blocked.name} needs ${blocked.needs}. Add one, or choose another cover.`)
   // A picture the owner wants whole on the first slide wins over an automatic cover.
   const firstSlide = b.format === 'carousel' && b.images?.some((x) => x.use === 'show' && /first|slide 1\b/i.test(x.note) && !/cover|thumbnail/i.test(x.note))
   if (wanted || (b.format === 'carousel' && !firstSlide) || b.format === 'reel') b.cover = chooseCover(instruction, s.all("select json_extract(plan,'$.brief.cover') c from production_plans where version=1 and json_extract(plan,'$.brief.cover') is not null order by created_at desc, rowid desc limit 8").map((r) => r.c), coverCode)?.code
+  if (b.format === 'reel') { const l = chooseLook(instruction, s.all("select json_extract(plan,'$.brief.look') c from production_plans where version=1 and json_extract(plan,'$.brief.look') is not null order by created_at desc, rowid desc limit 12").map((r) => r.c), look, gains(s, 'look')); b.look = l.id; b.lookWhy = l.why }
   const max = MODES[b.mode].maxSkills, chosen = chooseStyle(s, instruction.replace(/\bST(2[6-9]|3[0-3])\b/g, ''), b.format, wanted && style ? undefined : style), found = select(s, instruction, b.format, max), named = chosen && { id: chosen.id, name: chosen.name, why: chosen.why }
   if (chosen) b.style = chosen.code ?? chosen.id
   const skills = [...(named ? [named] : []), ...found.filter((k) => k.id !== chosen?.id && !COVERS.some((c) => k.id.startsWith(c.code.toLowerCase() + '-')) && (!chosen?.code || !/^(st|p)\d+/.test(k.id)))].slice(0, max), references = matchReferences(s, instruction, b.format, 2, recentReferences(s)), brief = id('brf'), cmp = id('cmp')
@@ -109,6 +112,7 @@ export function createCampaign(s: Store, instruction: string, o: Omit<Partial<Br
     return { campaign: cmp, brief: b, skills }
   })
 }
+const lookNote = (id: string) => { const l = lookById(id)!; return `The reel is drawn in the ${l.name} design: ${l.feel}. Write scenes that suit it. This look is intended${l.dark ? '' : ', including its light ground'}.` }
 export const ownFiles = (s: Store, b: Brief) => (b.images ?? []).map((x) => ({ key: x.key, use: x.use, note: x.note, name: x.name, width: x.width, height: x.height, ...(x.seconds ? { clip: true, seconds: x.seconds } : {}), file: x.sheet ?? (s.get('select location from asset_versions where id=?', x.asset)!.location as string) }))
 // Each worker gets only what its task needs.
 export function contextFor(s: Store, campaign: string, role: 'director' | 'image' | 'renderer' | 'reviewer' | 'publisher'): Row {
@@ -117,10 +121,10 @@ export function contextFor(s: Store, campaign: string, role: 'director' | 'image
   const plan = JSON.parse(p.plan)
   switch (role) {
     // The lead style and every numbered style arrive complete. Long manuals are shortened and say so.
-    case 'director': return { brief: { ...plan.brief, images: undefined }, canon: CANON, skills: plan.skills.map((k: Row, i: number) => load(s, k.id, 2, undefined, i === 0 || /^(st|p)\d+/.test(k.id))), references: (plan.references ?? []).map(({ id, type, what, use, prompt }: Row) => ({ id, type, what, use, prompt })), images: ownFiles(s, plan.brief), ...(plan.brief.cover ? { cover: { ...COVERS.find((c) => c.code === plan.brief.cover)!, topic: undefined } } : {}) }
+    case 'director': return { brief: { ...plan.brief, images: undefined }, ...(plan.brief.look ? { design: lookNote(plan.brief.look) } : {}), ...((l) => (l.length ? { whatWorked: l } : {}))(learned(s)), canon: CANON, skills: plan.skills.map((k: Row, i: number) => load(s, k.id, 2, undefined, i === 0 || /^(st|p)\d+/.test(k.id))), references: (plan.references ?? []).map(({ id, type, what, use, prompt }: Row) => ({ id, type, what, use, prompt })), images: ownFiles(s, plan.brief), ...(plan.brief.cover ? { cover: { ...COVERS.find((c) => c.code === plan.brief.cover)!, topic: undefined } } : {}) }
     case 'image': return { palette: CANON.colors, images: plan.creative?.images ?? {}, spec: SPECS[plan.brief.format as Format] }
     case 'renderer': return { spec: SPECS[plan.brief.format as Format], canon: CANON, scenes: plan.creative?.scenes, copy: plan.creative?.copy }
-    case 'reviewer': return { objective: plan.brief.objective, audience: plan.brief.audience, format: plan.brief.format, seconds: plan.creative?.scenes?.at(-1)?.end ?? plan.brief.seconds, canon: CANON, ...(plan.brief.cover ? { cover: `${plan.brief.format === 'reel' ? 'The separate cover picture' : 'Slide 1'} follows the owner's thumbnail style ${plan.brief.cover}, ${COVERS.find((c) => c.code === plan.brief.cover)!.name}: warm white or orange ground, Inter Black and Instrument Serif. That look is correct there and wrong on every other slide or scene.` } : {}), ownerImages: ownFiles(s, plan.brief).filter((x) => x.use !== 'inspire') }
+    case 'reviewer': return { objective: plan.brief.objective, ...(plan.brief.look ? { design: lookNote(plan.brief.look) } : {}), audience: plan.brief.audience, format: plan.brief.format, seconds: plan.creative?.scenes?.at(-1)?.end ?? plan.brief.seconds, canon: CANON, ...(plan.brief.cover ? { cover: `${plan.brief.format === 'reel' ? 'The separate cover picture' : 'Slide 1'} follows the owner's thumbnail style ${plan.brief.cover}, ${COVERS.find((c) => c.code === plan.brief.cover)!.name}: warm white or orange ground, Inter Black and Instrument Serif. That look is correct there and wrong on every other slide or scene.` } : {}), ownerImages: ownFiles(s, plan.brief).filter((x) => x.use !== 'inspire') }
     case 'publisher': return { platforms: plan.brief.platforms, captions: plan.creative?.captions ?? {} }
   }
 }
