@@ -1,0 +1,1 @@
+{ "private": true, "type": "module", "scripts": { "build": "node build.mjs" }, "devDependencies": { "three": "^0.188.0", "esbuild": "^0.28.2", "@fontsource/cormorant-garamond": "^6", "@fontsource/fraunces": "^6", "@fontsource/syne": "^6", "@fontsource/bebas-neue": "^6", "@fontsource/manrope": "^6" } }
