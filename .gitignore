@@ -1,0 +1,7 @@
+# This repository is public. Strategy, analytics and client material stay out of it.
+private/
+*.docx
+*.xlsx
+*top30*
+*masterbook*
+node_modules/
