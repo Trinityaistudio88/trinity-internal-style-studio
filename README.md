@@ -33,3 +33,7 @@ Rebuilt 2026-12-29 from `MASTER_IG_STYLE_BIBLE_20261229.md`, `FULL_IG_VIDEO_ANAL
 - Docs define **F1–F20** fully. **F21–F23** are the documented older-profile variants (World Proof Journey, Quiet Stage, Numbered Franchise Breakout) promoted to templates to match the live studio's 23 — their packets follow the same canon but were not separate numbered formats in the docs.
 - `@viashaan` appears in the live-studio spec but not in the source docs; it is listed as **provisional** with no invented style claims, pending audit/screenshots.
 - `@bitbyybit.ai` and `@eightsenses.realestate` remain **blocked** (no indexed evidence); F14 stays provisional.
+
+## Website templates
+[`wow-sites/`](wow-sites/) holds six animated landing page templates and a [build guide](wow-sites/BUILD_GUIDE.md).
+Open `wow-sites/index.html`. Unlike the studio file, these load fonts from Google Fonts (system fonts are used offline).
