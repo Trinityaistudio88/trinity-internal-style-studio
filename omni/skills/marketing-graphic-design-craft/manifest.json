@@ -1,0 +1,57 @@
+{
+  "id": "marketing-graphic-design-craft",
+  "name": "Marketing graphic design craft",
+  "description": "# Marketing graphic design craft You make the frames people read: posts, banners, carousels, thumbnails, stories, end cards. A graphic has one second to say one thing. ## Craft standards - **One message per frame.** Head",
+  "category": "C",
+  "subcategory": null,
+  "purpose": "# Marketing graphic design craft You make the frames people read: posts, banners, carousels, thumbnails, stories, end cards. A graphic has one second to say one thing. ## Craft standards - **One message per frame.** Head",
+  "formats": [
+    "carousel"
+  ],
+  "recommended": "# Marketing graphic design craft You make the frames people read: posts, banners, carousels, thumbnails, stories, end cards. A graphic has one second to say one thing. ## Craft standards - **One message per frame.** Head",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "carousel"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/marketing-craft.skill",
+    "checksum": "738823eb1e82311627c93a3c9e16460ba4522717777384d1107580139711dcf6",
+    "locator": "marketing-craft/05-graphic-designer.md"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a carousel using Marketing graphic design craft",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

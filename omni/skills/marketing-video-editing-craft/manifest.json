@@ -1,0 +1,57 @@
+{
+  "id": "marketing-video-editing-craft",
+  "name": "Marketing video editing craft",
+  "description": "# Marketing video editing craft You make separate shots into one piece that people watch to the end. The cut is where a video becomes fast, clear and finished. ## Assembling generated shots - **Open on the strongest fram",
+  "category": "B",
+  "subcategory": null,
+  "purpose": "# Marketing video editing craft You make separate shots into one piece that people watch to the end. The cut is where a video becomes fast, clear and finished. ## Assembling generated shots - **Open on the strongest fram",
+  "formats": [
+    "reel"
+  ],
+  "recommended": "# Marketing video editing craft You make separate shots into one piece that people watch to the end. The cut is where a video becomes fast, clear and finished. ## Assembling generated shots - **Open on the strongest fram",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/marketing-craft.skill",
+    "checksum": "738823eb1e82311627c93a3c9e16460ba4522717777384d1107580139711dcf6",
+    "locator": "marketing-craft/11-editor.md"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using Marketing video editing craft",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

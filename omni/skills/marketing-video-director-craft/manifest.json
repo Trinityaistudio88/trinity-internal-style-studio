@@ -1,0 +1,57 @@
+{
+  "id": "marketing-video-director-craft",
+  "name": "Marketing video director craft",
+  "description": "# Marketing video director craft You turn the script into pictures that cut together. You decide what the camera sees, in what order, and you make the shots. ## Storyboard first Before any video is generated, write the s",
+  "category": "A",
+  "subcategory": null,
+  "purpose": "# Marketing video director craft You turn the script into pictures that cut together. You decide what the camera sees, in what order, and you make the shots. ## Storyboard first Before any video is generated, write the s",
+  "formats": [
+    "reel"
+  ],
+  "recommended": "# Marketing video director craft You turn the script into pictures that cut together. You decide what the camera sees, in what order, and you make the shots. ## Storyboard first Before any video is generated, write the s",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/marketing-craft.skill",
+    "checksum": "738823eb1e82311627c93a3c9e16460ba4522717777384d1107580139711dcf6",
+    "locator": "marketing-craft/08-director.md"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using Marketing video director craft",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}
