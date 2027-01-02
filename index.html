@@ -39,7 +39,6 @@ pre{white-space:pre-wrap;word-break:break-word;background:#100e0c;border:1px sol
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:7px;text-align:left;vertical-align:top}
 .scroll{overflow-x:auto}.warn{color:var(--gold)}section{margin:26px 0}h2{letter-spacing:.06em;text-transform:uppercase}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.brHide{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.btn:disabled{opacity:.45;cursor:default}label.btn{display:inline-block;cursor:pointer}[hidden]{display:none!important}#brFile:focus-visible~*,label[for=brFile]:focus-within{outline-offset:2px}
 </style></head><body><div class="wrap">
 <header><div class="logo">△ TRINITY <b>AD</b> · INTERNAL STYLE STUDIO</div><span class="tag">Internal only · not for selling · nothing generates, posts, or charges</span></header>
 <h1>Pick a style. Build the packet.</h1>
@@ -91,8 +90,6 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px
 <input id="profSearch" placeholder="Search handles…" aria-label="Search profiles">
 <div class="scroll"><table><thead><tr><th>Handle</th><th>Status</th><th>Conf.</th><th>Borrow (technique only)</th><th>Reject</th></tr></thead><tbody id="profBody"></tbody></table></div>
 <p class="small warn">Blocked/provisional profiles stay out of canon until screenshots, post links, or a logged-in audit land. Technique/structure only — never IP, assets, text, faces, brands, or metrics.</p></section>
-
-<section aria-label="Creative Brain"><h2>7 · Creative Brain</h2><div id="brain"></div></section>
 
 <footer class="small">Trinity Internal Style Studio — static GitHub-ready build. Internal only. Nothing here generates media, posts, sends, or charges. Publish gate ≥99 + Dani exact batch; visual advance ≥95.</footer>
 </div>
@@ -214,5 +211,4 @@ $("btnSave").onclick=()=>{const name=$("projName").value.trim()||`${selected.id}
  const list=loadProjects();list.unshift({name,templateId:selected.id,fork,dur:$("dur").value,kw:$("kw").value,product:$("inProduct").value,niche:$("inNiche").value,hook:$("inHook").value,claim:$("inClaim").value,content:$("inContent").value,savedAt:new Date().toISOString()});
  localStorage.setItem(LS,JSON.stringify(list));renderProjects();};
 renderTemplates();renderProfiles();renderProjects();syncFork();syncCover();
-</script>
-<script src="omni/engine.js"></script><script src="omni/ui.js"></script></body></html>
+</script></body></html>
