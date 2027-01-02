@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solvent Parfums</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter+Tight:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+:root{--bg:#d9dbe0;--ink:#101116;--accent:#2436d9;--on-accent:#fff;--display:Syne,sans-serif;--body:'Inter Tight',sans-serif}
+.hero{position:relative;height:100vh;height:100svh;display:flex;align-items:flex-end;padding:0 5vw 6vh}
+canvas{position:absolute;inset:0;width:100%;height:100%;background:radial-gradient(circle at 50% 40%,#fff,#9a9da8)}
+.hero div{position:relative}
+.shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:2px;background:var(--ink);color:#eef0f5;padding:2px}
+.shelf article{background:#17181f;padding:3rem 2rem;text-align:center}.shelf p{margin:.5rem auto 1.5rem}
+.bottle{width:110px;height:190px;margin:0 auto 2rem;position:relative;border-radius:18px;background:linear-gradient(100deg,#fff6,transparent 30%,#0007),var(--juice);box-shadow:0 40px 50px -20px var(--juice);transition:translate .3s,rotate .3s}
+.bottle::before{content:'';position:absolute;bottom:100%;left:32px;width:46px;height:42px;border-radius:6px 6px 0 0;background:linear-gradient(90deg,#555,#fff 35%,#666 70%,#ddd)}
+article:hover .bottle,article:focus-within .bottle{translate:0 -12px;rotate:-4deg}
+</style></head><body>
+<nav><strong>Solvent</strong><button id="cart">Order (0)</button></nav>
+<header class="hero"><canvas role="img" aria-label="A blob of liquid metal that follows your pointer"></canvas><div><h1>Skin, but louder</h1><p>Three scents that change as they warm. Move across the metal to stir it.</p></div></header>
+<section class="shelf">
+ <article><div class="bottle" style="--juice:#c2410c"></div><h3>Struck Match</h3><p>Smoke, pink pepper, cedar. $110</p><button class="solid" onclick="addToOrder('Struck Match')">Add</button></article>
+ <article><div class="bottle" style="--juice:#0f766e"></div><h3>Wet Stone</h3><p>Rain, vetiver, sea salt. $110</p><button class="solid" onclick="addToOrder('Wet Stone')">Add</button></article>
+ <article><div class="bottle" style="--juice:#6d28d9"></div><h3>Night Fig</h3><p>Fig leaf, iris, warm milk. $125</p><button class="solid" onclick="addToOrder('Night Fig')">Add</button></article>
+</section>
+<footer>Solvent is a made-up brand. This is a template and takes no real orders.</footer>
+<div class="toast" role="status"></div>
+<script src="shared.js"></script><script>
+const c=document.querySelector('canvas'),gl=c.getContext('webgl');
+if(gl){
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};
+const pr=gl.createProgram();
+gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision highp float;uniform vec2 r,m;uniform float t;
+float sm(float a,float b){float h=clamp(.5+.5*(b-a)/.35,0.,1.);return mix(b,a,h)-.35*h*(1.-h);}
+float map(vec3 p){float d=length(p)-.72;
+ for(int i=0;i<4;i++){float f=float(i);vec3 o=vec3(sin(t*.7+f*1.7),cos(t*.5+f*2.3),sin(t*.4+f))*.75;d=sm(d,length(p-o)-.28);}
+ return sm(d,length(p-vec3(m,.35))-.25);}
+void main(){vec2 u=(2.*gl_FragCoord.xy-r)/min(r.x,r.y)-vec2(0.,.22);vec3 ro=vec3(0,0,3.),rd=normalize(vec3(u,-2.8));float s=0.,d=1.;
+ for(int i=0;i<64;i++){d=map(ro+rd*s);if(d<.002||s>6.)break;s+=d;}
+ if(d>.01){gl_FragColor=vec4(0.);return;}
+ vec3 p=ro+rd*s;vec2 e=vec2(.002,0);vec3 n=normalize(vec3(map(p+e.xyy)-map(p-e.xyy),map(p+e.yxy)-map(p-e.yxy),map(p+e.yyx)-map(p-e.yyx)));
+ vec3 f=reflect(rd,n);float band=.5+.5*sin(f.y*7.+f.x*3.);
+ vec3 col=mix(vec3(.05,.06,.1),vec3(.95),smoothstep(.25,.85,band));col=mix(col,vec3(.14,.21,.85),smoothstep(.2,1.,f.x)*.6);
+ col+=pow(max(dot(f,normalize(vec3(-.5,.8,.6))),0.),24.);gl_FragColor=vec4(col,1.);}`));
+gl.linkProgram(pr);gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+const U=n=>gl.getUniformLocation(pr,n),ur=U('r'),um=U('m'),ut=U('t');let mx=.9,my=.3,seen=true;
+new IntersectionObserver(([e])=>seen=e.isIntersecting).observe(c);
+const draw=ms=>{if(seen){const w=c.clientWidth*.75|0,h=c.clientHeight*.75|0;if(c.width!==w||c.height!==h){c.width=w;c.height=h;gl.viewport(0,0,w,h)}
+ gl.uniform2f(ur,w,h);gl.uniform2f(um,mx,my);gl.uniform1f(ut,calm?2:ms/1000);gl.drawArrays(gl.TRIANGLES,0,3)}if(!calm)requestAnimationFrame(draw)};
+c.onpointermove=e=>{const b=c.getBoundingClientRect(),k=Math.min(b.width,b.height);mx=(2*(e.clientX-b.left)-b.width)/k*.95;my=((b.height-2*(e.clientY-b.top))/k-.22)*1.07;if(calm)requestAnimationFrame(draw)};
+requestAnimationFrame(draw);
+}
+</script></body></html>

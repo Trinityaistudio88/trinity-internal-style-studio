@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nightjar Roasters</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Figtree:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+:root{--bg:#0e3434;--ink:#f1eadb;--accent:#f0a94e;--on-accent:#20140b;--display:Fraunces,serif;--body:Figtree,sans-serif}
+.pour{height:320vh;padding:0}
+.stage{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:4rem 6vw 0}
+.words{display:grid}.words>div{grid-area:1/1;opacity:0;translate:0 24px;transition:.45s}.words>div.on{opacity:1;translate:0}
+.words p{margin-top:1.2rem;font-size:1.15rem}
+svg.glass{height:min(78vh,130vw);width:100%}
+@media(max-width:700px){.stage{grid-template-columns:1fr;grid-template-rows:55% 45%;padding:4rem 6vw 1rem}svg.glass{height:100%;min-height:0;order:-1}.words{align-self:start}}
+.beans{background:var(--ink);color:#20140b}
+</style></head><body>
+<nav><strong>Nightjar</strong><button id="cart">Order (0)</button></nav>
+<section class="pour"><div class="stage">
+ <div class="words">
+  <div class="on"><h1>Pour slow.</h1><p>Scroll to fill the glass. Every layer is made when you order it.</p></div>
+  <div><h2>The shot</h2><p>18 grams in, 36 grams out. Dark and syrupy.</p></div>
+  <div><h2>The milk</h2><p>Cold, whole or oat, folded in so the layers stay.</p></div>
+  <div><h2>The crown</h2><p>A thick cap of foam. Pick your flavour below.</p><div class="row"><button class="solid" onclick="location.hash='menu'">Choose a flavour</button></div></div>
+ </div>
+ <svg class="glass" viewBox="0 0 300 460" role="img" aria-label="A glass filling with coffee, milk and foam">
+  <defs><clipPath id="c"><path d="M50 90H250L222 430Q220 445 205 445H95Q80 445 78 430Z"/></clipPath>
+  <linearGradient id="shine" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".25" stop-color="#fff" stop-opacity=".25"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient></defs>
+  <rect id="stream" x="143" y="0" width="14" height="0" rx="7" fill="#5a2d12"/>
+  <g clip-path="url(#c)"><rect id="l1" width="300" fill="#3b1c0c"/><rect id="l2" width="300" fill="#c99a6b"/><rect id="l3" width="300" fill="#fff4df"/>
+  <g fill="#fff" opacity=".35"><rect x="90" y="330" width="46" height="46" rx="10" transform="rotate(14 113 353)"/><rect x="158" y="372" width="40" height="40" rx="9" transform="rotate(-20 178 392)"/></g>
+  <rect width="300" height="460" fill="url(#shine)"/></g>
+  <path d="M50 90H250L222 430Q220 445 205 445H95Q80 445 78 430Z" fill="none" stroke="#f1eadb" stroke-width="4"/>
+ </svg>
+</div></section>
+<section class="beans" id="menu"><h2>Three ways to finish it</h2>
+ <ul class="list">
+  <li><div><h3>Burnt honey</h3><p>Toffee edges, soft finish. $5.50</p></div><div class="row"><button onclick="flavour('#b8742a','#ffe2a8')">Preview</button><button class="solid" onclick="addToOrder('Burnt honey latte')">Add</button></div></li>
+  <li><div><h3>Black sesame</h3><p>Nutty and deep, lightly sweet. $6.00</p></div><div class="row"><button onclick="flavour('#6d625c','#cfc6bd')">Preview</button><button class="solid" onclick="addToOrder('Black sesame latte')">Add</button></div></li>
+  <li><div><h3>Cardamom cream</h3><p>Warm spice under cold foam. $5.75</p></div><div class="row"><button onclick="flavour('#c99a6b','#e9f0c9')">Preview</button><button class="solid" onclick="addToOrder('Cardamom cream latte')">Add</button></div></li>
+ </ul></section>
+<footer>Nightjar Roasters is a made-up brand. This is a template and takes no real orders.</footer>
+<div class="toast" role="status"></div>
+<script src="shared.js"></script><script>
+const pour=document.querySelector('.pour'),words=[...document.querySelectorAll('.words>div')],$=id=>document.getElementById(id);
+function draw(){
+  const p=Math.min(1,Math.max(0,scrollY/(pour.offsetHeight-innerHeight)));
+  const seg=(a,b)=>Math.min(1,Math.max(0,(p-a)/(b-a)));
+  const h1=140*seg(.05,.35), h2=140*seg(.35,.65), h3=55*seg(.65,.9);
+  let y=445; for(const [id,h] of [['l1',h1],['l2',h2],['l3',h3]]){y-=h;$(id).setAttribute('y',y);$(id).setAttribute('height',h+1)}
+  $('stream').setAttribute('height', p>.05&&p<.88 ? y : 0);
+  $('stream').setAttribute('fill', p<.35?'#5a2d12':p<.65?'#e8cba5':'#fff4df');
+  const i=Math.min(3,Math.floor(p*3.6)); words.forEach((w,n)=>{w.classList.toggle('on',n===i);w.inert=n!==i});
+}
+function flavour(milk,foam){$('l2').setAttribute('fill',milk);$('l3').setAttribute('fill',foam);scrollTo({top:pour.offsetHeight-innerHeight,behavior:calm?'auto':'smooth'})}
+addEventListener('scroll',draw,{passive:true});addEventListener('resize',draw);draw();
+</script></body></html>
