@@ -1,4 +1,6 @@
-const test = require("node:test"), assert = require("node:assert"), zlib = require("node:zlib"), E = require("../omni/engine.js");
+const test = require("node:test"), assert = require("node:assert"), zlib = require("node:zlib"), E = load();
+// engine.js is a plain page script, and the folder around it is an ES module package, so it is run directly.
+function load() { const module = { exports: {} }; new Function("module", require("node:fs").readFileSync(require("node:path").join(__dirname, "../omni/engine.js"), "utf8"))(module); return module.exports; }
 // Smallest zip that a .docx reader accepts. All content here is made up for the tests.
 function docx(paras) {
   const xml = Buffer.from("<w:document><w:body>" + paras.map(p => `<w:p><w:r><w:t xml:space="preserve">${p}</w:t></w:r></w:p>`).join("") + "</w:body></w:document>"), z = zlib.deflateRawSync(xml), name = Buffer.from("word/document.xml");

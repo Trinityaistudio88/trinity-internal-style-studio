@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { execFileSync } from 'node:child_process'
+import { capture } from './run.ts'
 import { join } from 'node:path'
 import { Store, id, type Row } from './db.ts'
 import { chooseStyle, interpret } from './director.ts'
@@ -50,6 +50,6 @@ export function sharedGroups(e: Row[]) {
 }
 export function loadCalendar(path: string): Row[] {
   if (path.endsWith('.csv')) return csv(readFileSync(path, 'utf8'))
-  if (path.endsWith('.xlsx')) return execFileSync('python3', ['-I', join(import.meta.dirname, 'extract.py'), path], { encoding: 'utf8' }).split('\n').filter((l) => l.startsWith('{')).map((l) => { const c = JSON.parse(l).cells; for (const k in c) if (F.date.test(k) && /^\d{5}(\.\d+)?$/.test(c[k])) c[k] = new Date((+c[k] - 25569) * 864e5).toISOString().slice(0, 10); return c })
+  if (path.endsWith('.xlsx')) return capture('python3', ['-I', join(import.meta.dirname, 'extract.py'), path]).split('\n').filter((l) => l.startsWith('{')).map((l) => { const c = JSON.parse(l).cells; for (const k in c) if (F.date.test(k) && /^\d{5}(\.\d+)?$/.test(c[k])) c[k] = new Date((+c[k] - 25569) * 864e5).toISOString().slice(0, 10); return c })
   throw new Error('Use CSV or XLSX. Export a Google Sheet as either.')
 }

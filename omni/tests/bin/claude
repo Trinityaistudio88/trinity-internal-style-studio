@@ -2,14 +2,18 @@
 // Stands in for the Claude command line in tests. It returns fixed plans and fixed scores, so tests use no allowance.
 const { readFileSync, appendFileSync } = require('node:fs')
 const args = process.argv.slice(2), sys = args[args.indexOf('--append-system-prompt') + 1], x = JSON.parse(readFileSync(0, 'utf8'))
-appendFileSync(process.env.HOME + '/claude-calls.log', (sys.match(/SENTINEL|scroll websites for|finished scroll|director|correct finished/) ?? ['?'])[0] + '\n')
+const who = (sys.match(/SENTINEL|scroll websites for|finished scroll|director|correct finished/) ?? ['?'])[0]
+appendFileSync(process.env.HOME + '/claude-calls.log', who + '\n'); appendFileSync(process.env.HOME + '/claude-args.log', JSON.stringify({ who, args, input: JSON.stringify(x) }) + '\n')
 const say = (structured_output) => process.stdout.write(JSON.stringify({ is_error: false, usage: { input_tokens: 10, output_tokens: 5 }, structured_output }))
 if (/usage-limit/.test(JSON.stringify(x))) { process.stdout.write(JSON.stringify({ is_error: true, result: 'Claude usage limit reached' })); process.exit(1) }
 if (sys.includes('SENTINEL')) {
   // The first version of slide 3 has a known flaw: its body still says WEAK in the plan, so its file name is unknown here. Score by call count instead.
   const n = readFileSync(process.env.HOME + '/claude-calls.log', 'utf8').split('\n').filter((l) => l === 'SENTINEL').length
-  if (x.site && /low-score/.test(x.order)) say({ units: [{ unit: 'phone', score: 80, findings: ['The last title is weak'] }] })
-  else say({ units: [{ unit: 'whole', score: process.env.HOME.includes('weak3') && n === 3 ? 90 : 99, findings: process.env.HOME.includes('weak3') && n === 3 ? ['Body text is vague'] : [] }] })
+  if (x.site && /low-score/.test(x.order)) say({ units: x.units.map((unit) => ({ unit, score: 80, findings: ['The last title is weak'] })) })
+  else {
+  const weak = process.env.HOME.includes('weak3') && n === 3
+  say({ units: x.units.map((unit) => ({ unit, score: weak ? 90 : 99, findings: weak ? ['Body text is vague'] : [] })) })
+  }
 } else if (sys.includes('makes cinematic scroll websites')) {
   const p = require('./site-plan.json'); if (!x.problems && /bad-first-plan/.test(x.order)) p.stages.pop(); say(p)
 } else if (sys.includes('correct a finished scroll website')) say({ closing: { title: x.findings.some((f) => f.unit === 'The owner asked') ? 'Your way, for $300' : 'Corrected ' + (x.page.closing.title.match(/\d/) ? 'twice' : 'v2'), body: 'We like a challenge.' } })

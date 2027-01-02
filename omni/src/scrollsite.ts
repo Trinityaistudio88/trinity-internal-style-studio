@@ -1,16 +1,15 @@
 // Turns four pictures and up to three shots into a static scroll-film website. No model calls happen here.
-import { execFile } from 'node:child_process'
+import { program } from './run.ts'
 import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { promisify } from 'node:util'
 import sharp from 'sharp'
 import { sha, type Row } from './db.ts'
 import { logoTone } from './images.ts'
 import { fontCss } from './render.ts'
 import { contrast, isConcept, type SiteInfo } from './site-rules.ts'
 export const STAGES = 4, SHOTS = 3, FRAMES = 48 // pictures kept from each shot
-const run = promisify(execFile), W = 1920, H = 1080
+const run = (cmd: string, args: string[]) => program(cmd, args, { timeoutMs: 600_000 }), W = 1920, H = 1080
 const esc = (x: unknown) => String(x ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 const pad = (n: number) => String(n).padStart(3, '0')
 // A few encoders at a time, so a small server is not overloaded.

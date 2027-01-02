@@ -110,7 +110,7 @@ export function approveEpisode(t: Store, c: string, seen: string, anyway = false
   if (publishingStopped(t)) throw new Error('Posting is stopped. Start the studio first.')
   if (s === 'HELD') {
     if (!anyway) throw new Error('This video did not pass a check')
-    const v = videoOf(t, c)!; saveReview(t, v.checksum, 'creative', 'owner', [{ unit: 'whole', score: 100, findings: ['The owner chose to post it'] }])
+    const v = videoOf(t, c)!; saveReview(t, v.checksum, 'creative', 'owner', [{ unit: 'whole', score: 100, findings: ['The owner chose to post it'] }], true)
   }
   return release(t, c, 'owner', at)
 }

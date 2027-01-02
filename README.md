@@ -15,7 +15,7 @@
 - Project save / load / delete.
 - Profile library: 37 entries with borrow/reject technique notes and blocked/provisional flags.
 - **Creative Brain (section 7)**: opens a masterbook `.docx` or an idea list `.json` in the browser, then sorts ideas by an editable score, flags near-repeats, marks what needs proof or an AI label, builds a calendar (Bogotá time) that avoids the same type twice in a row, and approves one exact batch. Any change to a hook, caption, date, time or platform cancels the approval. Exports CSV in the Trinity Content Calendar columns. Approval never publishes.
-- Canonical palette only: obsidian `#0A0A0A`, charcoal `#1A1714`, ivory `#F5EFE3`, burnt orange `#E86A17` ≤5%, champagne gold `#C9A24B` micro-accent. English UI.
+- Canonical palette only: obsidian `#0A0A0A`, charcoal `#1A1714`, ivory `#F5EFE3`, burnt orange `#FF6A00` ≤10%, champagne gold `#C9A24B` micro-accent. English UI.
 
 ## Differences from the live Space
 | Live Space (`trinity-internal-style-studio`, fullstack) | This static build |
@@ -36,7 +36,7 @@ GitHub shows it as public, although this tool is internal. Masterbooks, idea lis
 
 ## QA gates (unchanged)
 - Visual advance **≥95**; publish **≥99** independent min-frame/slide (98 fails, no rounding/averaging) + Dani exact batch.
-- Text-free plates, real triquetra/type composited in edit, orange ≤5% histogram, sacred counts exact, AI label, keyword DM test before any batch.
+- Text-free plates, real triquetra/type composited in edit, orange ≤10% histogram, sacred counts exact, AI label, keyword DM test before any batch.
 - No asset is claimed ≥95/≥99 here; Dani's verdict pending.
 
 ## Source-of-truth & honest gaps

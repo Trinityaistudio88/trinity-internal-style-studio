@@ -1,5 +1,5 @@
 import { fontCss, shootSlides } from '../src/render.ts'
-const O = '#0A0A0A', K = '#1A1714', I = '#F5EFE3', R = '#E86A17', G = '#C9A24B'
+const O = '#0A0A0A', K = '#1A1714', I = '#F5EFE3', R = '#FF6A00', G = '#C9A24B'
 const l = (d: string, c = 'currentColor', w = 5, x = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`
 const tx = (x: number, y: number, t: string, s = 32, a = '') => `<text x="${x}" y="${y}" font-family="TriSans" font-size="${s}" font-weight="520" fill="currentColor" ${a}>${t}</text>`
 const inbox = `<svg viewBox="0 0 912 500">${['New order', 'Invoice due', 'Newsletter', 'Receipt', 'Team update', 'Promotion'].map((t, i) => `<rect x="3" y="${22 + i * 78}" width="292" height="62" rx="10" fill="none" stroke="currentColor" stroke-width="4"/>` + tx(28, 64 + i * 78, t, 34)).join('')}

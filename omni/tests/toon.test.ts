@@ -71,7 +71,7 @@ test('Animation: the page is open, its data needs the key, and only the owner ca
     const u = `http://127.0.0.1:${(g.address() as any).port}`, call = (m: string, p: string, k?: string, b?: unknown) => fetch(u + p, { method: m, headers: { ...(k ? { authorization: 'Bearer ' + k } : {}) }, body: b ? JSON.stringify(b) : undefined })
     assert.equal((await call('GET', '/animation')).status, 200); assert.equal((await call('GET', '/api/toon')).status, 401); const v = await (await call('GET', '/api/toon', OW)).json() as Row; assert.equal(v.cast[0].name, 'Bean'); assert.equal((await call('GET', '/media/' + v.cast[0].pictures[0], OW)).status, 200)
     for (const p of ['approve', 'test', 'choose', 'cast', 'start', 'settings', 'accounts', 'autopilot']) assert.equal((await call('POST', '/api/toon/' + p, SV, {})).status, 403)
-    assert.equal((await call('POST', '/api/toon/stop', SV, {})).status, 200); assert.equal(control(t).publishing, 'stopped'); assert.equal(control(main).publishing, 'on')
+    assert.equal((await call('POST', '/api/toon/stop', SV, {})).status, 403); assert.equal((await call('POST', '/api/toon/stop', OW, {})).status, 200); assert.equal(control(t).publishing, 'stopped'); assert.equal(control(main).publishing, 'on')
   } finally { g.close() }
 })
 

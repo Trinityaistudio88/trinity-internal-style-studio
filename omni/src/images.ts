@@ -1,5 +1,5 @@
 // The owner's own pictures. "show" appears exactly as supplied, "logo" sits on every slide or scene, "inspire" is only looked at and never shown.
-import { execFileSync } from 'node:child_process'
+import { capture } from './run.ts'
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import sharp from 'sharp'
@@ -33,11 +33,11 @@ export async function uploadClip(s: Store, data: string, name: string, base64: s
   if (had) return { id: had.id, checksum: had.checksum, name: had.tags, width: had.width, height: had.height, seconds: JSON.parse(had.params).seconds }
   writeFileSync(raw, b)
   try {
-    const p = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-protocol_whitelist', 'file', '-f', 'mov', '-show_streams', '-show_format', '-of', 'json', raw], { encoding: 'utf8' })), secs = +p.format.duration; if (!p.streams.some((x: Row) => x.codec_type === 'video') || !(secs > 0.5)) throw new Error('no video')
+    const p = JSON.parse(capture('ffprobe', ['-v', 'error', '-protocol_whitelist', 'file', '-f', 'mov', '-show_streams', '-show_format', '-of', 'json', raw])), secs = +p.format.duration; if (!p.streams.some((x: Row) => x.codec_type === 'video') || !(secs > 0.5)) throw new Error('no video')
     if (secs > 60) throw new Error('Use clips of up to 60 seconds')
-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-protocol_whitelist', 'file', '-f', 'mov', '-i', raw, '-an', '-map_metadata', '-1', '-vf', "scale='min(1080,iw)':-2,fps=30", '-c:v', 'libx264', '-crf', '17', '-pix_fmt', 'yuv420p', '-g', '15', '-movflags', '+faststart', f])
-    mkdirSync(join(data, 'media', 'sheets'), { recursive: true }); execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', f, '-vf', `fps=${8 / secs},scale=360:-2,tile=4x2`, '-frames:v', '1', sheet])
-    const v = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=width,height', '-of', 'json', f], { encoding: 'utf8' })).streams[0]
+    capture('ffmpeg', ['-v', 'error', '-y', '-protocol_whitelist', 'file', '-f', 'mov', '-i', raw, '-an', '-map_metadata', '-1', '-vf', "scale='min(1080,iw)':-2,fps=30", '-c:v', 'libx264', '-crf', '17', '-pix_fmt', 'yuv420p', '-g', '15', '-movflags', '+faststart', f], { timeout: 300_000 })
+    mkdirSync(join(data, 'media', 'sheets'), { recursive: true }); capture('ffmpeg', ['-v', 'error', '-y', '-i', f, '-vf', `fps=${8 / secs},scale=360:-2,tile=4x2`, '-frames:v', '1', sheet])
+    const v = JSON.parse(capture('ffprobe', ['-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=width,height', '-of', 'json', f])).streams[0]
     const a = register(s, { key: 'upload/' + key, kind: 'upload', provider: 'owner', file: f, width: v.width, height: v.height, rights: 'Supplied by the owner', tags: clean(name) || 'Clip', params: { seconds: +secs.toFixed(2), sheet } }, join(data, 'media'))
     return { id: a.id, checksum: a.checksum, name: a.tags, width: a.width, height: a.height, seconds: +secs.toFixed(2) }
   } catch (e: any) { throw new Error(/up to 60/.test(e.message) ? e.message : 'This clip could not be read. Use an MP4 or MOV file.') } finally { rmSync(raw, { force: true }) }

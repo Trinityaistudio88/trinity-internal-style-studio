@@ -2,11 +2,11 @@
 import { FILM_RULES, FILM_SCHEMA, cinemaReady } from './cinema.ts'
 import { coverHtml, coverProblems } from './covers.ts'
 import { mkdirSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { id, now, type Row } from './db.ts'
-import { createCampaign, contextFor, ownFiles, planAssets, preflight, type Brief } from './director.ts'
-import { RETRY, SPECS, modelFor, type Format, type Mode } from './policy.ts'
-import { askClaude } from './adapters.ts'
+import { createCampaign, contextFor, ownFiles, optimizePrompt, planAssets, preflight, type Brief } from './director.ts'
+import { RETRY, SPECS, agent, modelFor, type Format, type Mode } from './policy.ts'
+import { askClaude, generateImage } from './adapters.ts'
 import { PHOTO_RULES, makePicture } from './photo.ts'
 import { CRAFT, EYE_RULE, PLAN_GATE, clipsRest, criticise, eyeFor, inspectClip, makers, shareLook } from './eye.ts'
 import { AllowanceExhausted } from './governance.ts'
@@ -19,7 +19,7 @@ import { brainHandlers } from './brain.ts'
 import { SITE_REVIEW, renderSite, siteDir, siteHandlers } from './site.ts'
 import { register } from './assets.ts'
 import { placeImages, resolveImages } from './images.ts'
-import { checkImage, checkVideo, contactSheets, detUnit, nearDuplicates, saveReview, cachedReview, certify } from './sentinel.ts'
+import { checkImage, checkVideo, contactSheets, detUnit, makersOf, nearDuplicates, saveReview, unitsFor, cachedReview, certify, RUBRIC_VERSION } from './sentinel.ts'
 import { inspectFile, saveSeen } from './inspect.ts'
 import { prepare } from './publishing.ts'
 import { enqueue, type Handler } from './queue.ts'
@@ -70,7 +70,7 @@ export const handlers: Record<string, Handler> = {
     if (problems.length) { const again = trial(await ask1({ previous: first, problems })); if (again.pf.ok || !best.pf.ok) best = again }
     const { out, assets, pf } = best
     if (!pf.ok) throw new Error('Preflight: ' + pf.problems.join('; '))
-    s.insert('production_plans', { id: id('pln'), campaign_id: i.campaign, version: p.version + 1, plan: { ...kept, creative: out, assets }, preflight: pf, created_at: now() })
+    s.insert('production_plans', { id: id('pln'), campaign_id: i.campaign, version: p.version + 1, plan: { ...kept, creative: out, assets, makers: [agent(modelFor('direct', b.mode))] }, preflight: pf, created_at: now() })
     // Masters first. Anything derived from a master waits for it and receives it as a reference image.
     const jobs = new Map<string, string>(), left = assets.filter((a) => a.how === 'generate')
     while (left.length) {
@@ -113,10 +113,12 @@ export const handlers: Record<string, Handler> = {
     if (sp.kind === 'video' && plan.brief.cover) ids.push(register(s, { key: `${i.campaign}/cover/1`, campaign: i.campaign, kind: 'cover', provider: 'renderer', file: await renderCover({ code: plan.brief.cover, fields: plan.creative.cover }, coverPhoto(own), out, 1920, own.find((x: Row) => x.use === 'logo')?.location), width: 1080, height: 1920, rights: 'Rendered by TRINITY' }, MEDIA))
     // Slides and covers that the new version no longer has must never travel with it.
     for (const a of s.all("select id,asset_key from asset_versions where campaign_id=? and kind in ('slide','cover') and invalidated=0", i.campaign)) if (!ids.some((x) => x.asset_key === a.asset_key)) s.run('update asset_versions set invalidated=1 where id=?', a.id)
-    return { assets: ids.map((a) => a.id), review: enqueue(s, 'review', { campaign: i.campaign, assets: ids.map((a) => a.id) }, { campaign: i.campaign }).id }
+    // A correction can render to the same files. The plan version keeps its review from being taken for the earlier one, which would leave the piece stuck.
+    return { assets: ids.map((a) => a.id), review: enqueue(s, 'review', { campaign: i.campaign, assets: ids.map((a) => a.id), ...(i.plan ? { plan: i.plan } : {}) }, { campaign: i.campaign }).id }
   },
   async review(i, { store: s }) {
-    const x = contextFor(s, i.campaign, 'reviewer'), mode = s.get('select mode from campaigns where id=?', i.campaign)!.mode as Mode, plan = JSON.parse(s.get('select plan from production_plans where campaign_id=? order by version desc', i.campaign)!.plan), made = plan.creative ?? {}, film = !!made.stages, edited = !!plan.edited, photo = (l?: Row[]) => !!l?.some((x) => x.images?.length || x.film), sp = SPECS[x.format as Format], rows = (i.assets as string[]).map((a) => s.get('select * from asset_versions where id=?', a)!)
+    const x = contextFor(s, i.campaign, 'reviewer'), mode = s.get('select mode from campaigns where id=?', i.campaign)!.mode as Mode, plan = JSON.parse(s.get('select plan from production_plans where campaign_id=? order by version desc', i.campaign)!.plan), made = plan.creative ?? {}, film = !!made.stages, edited = !!plan.edited, sp = SPECS[x.format as Format], rows = (i.assets as string[]).map((a) => s.get('select * from asset_versions where id=?', a)!), reviewer = modelFor('review', mode)
+    if (makersOf(s, i.campaign).includes(agent(reviewer))) throw new Error('The reviewer also made this piece. Nothing was scored.')
     for (const [n, a] of rows.entries()) {
       // The finished file is opened and read back before anyone gives an opinion about it.
       if (['video', 'slide', 'cover'].includes(a.kind) && !cachedReview(s, a.checksum, 'deterministic').some((r) => r.reviewer === 'sentinel-eyes')) {
@@ -124,12 +126,11 @@ export const handlers: Record<string, Handler> = {
         const seen = await inspectFile(a, { copy: made.copy?.[n], scenes: made.scenes, words, styled: drawn, unit: a.kind === 'cover' ? 'cover' : `slide ${n + 1}` }); saveSeen(s, a, seen)
         saveReview(s, a.checksum, 'deterministic', 'sentinel-eyes', seen.map((u) => detUnit(u.unit + ' as seen', u.findings)))
       }
-      if (!cachedReview(s, a.checksum, 'deterministic').some((r) => r.reviewer === 'sentinel-measure')) saveReview(s, a.checksum, 'deterministic', 'sentinel-measure', [detUnit(`unit ${n + 1}`, a.kind === 'video' ? await checkVideo(a.location, { w: sp.w, h: sp.h, fps: sp.fps!, seconds: x.seconds ?? 30, photo: photo(made.scenes) }) : a.kind === 'slide' || a.kind === 'cover' ? await checkImage(a.location, sp.w, sp.h, a.kind === 'cover' || (n === 0 && !!x.cover) || photo(made.copy?.slice(n, n + 1))) : await checkSite(film ? siteDir(DATA, i.campaign) : dir(i.campaign), join(dir(i.campaign), 'shots')))])
+      if (!cachedReview(s, a.checksum, 'deterministic').some((r) => r.reviewer === 'sentinel-measure')) saveReview(s, a.checksum, 'deterministic', 'sentinel-measure', [detUnit(`unit ${n + 1}`, a.kind === 'video' ? await checkVideo(a.location, { w: sp.w, h: sp.h, fps: sp.fps!, seconds: x.seconds ?? 30 }) : a.kind === 'slide' || a.kind === 'cover' ? await checkImage(a.location, sp.w, sp.h) : await checkSite(film ? siteDir(DATA, i.campaign) : dir(i.campaign), join(dir(i.campaign), 'shots')))])
       if (!cachedReview(s, a.checksum, 'creative').length) {
-        const shots = join(dir(i.campaign), 'shots'), files = a.kind === 'video' ? contactSheets(a.location, join(dir(i.campaign), 'sheets')) : a.kind === 'site' ? readdirSync(shots).map((f) => join(shots, f)) : [a.location]
-        const r = await askClaude(s, i.campaign, 'You are SENTINEL, an independent critic. You did not make this work. Open every listed file with Read and inspect it. Video arrives as contact sheets in time order, two frames a second. Name the unit by slide number, by second, or by screen width. Score each slide or frame from 0 to 100 for hierarchy, legibility on a phone, accuracy, originality and canon. A generated or altered person, a redrawn logo, an invented figure or an invented product claim scores 0. Below 95 means it needs correction; 99 means it can publish. Do not round up. ownerImages lists pictures the owner supplied: each one with use show must appear in the set, whole and unaltered, and a missing, cropped or distorted one is a defect. List concrete defects.' + (film ? SITE_REVIEW : ''), JSON.stringify({ ...x, files }), REVIEW, undefined, { model: modelFor('review', mode), dirs: [DATA], task: 'final review' })
-        if (!r.units?.length) throw new Error('The reviewer returned no units')
-        saveReview(s, a.checksum, 'creative', 'sentinel-claude', r.units as any)
+        const shots = join(dir(i.campaign), 'shots'), files = a.kind === 'video' ? contactSheets(a.location, join(dir(i.campaign), 'sheets')) : a.kind === 'site' ? readdirSync(shots).map((f) => join(shots, f)) : [a.location], open = [...new Set([...files, ...x.ownerImages.map((o: Row) => o.file)].map((f) => dirname(f)))] // only these folders: not the database, the plan or earlier scores
+        const r = await askClaude(s, i.campaign, 'You are SENTINEL, an independent critic. You did not make this work. Open every listed file with Read and inspect it. Video arrives as contact sheets in time order, two frames a second and six to a sheet, so frames 1 and 2 are second 1, frames 3 and 4 are second 2. Return exactly one entry for every name in units, with that exact name: a second of video, a screen width, or the whole picture. Never leave one out, join two or add one. The score of a second is that of its weaker frame. Score each unit from 0 to 100 for hierarchy, legibility on a phone, accuracy, originality and canon. A generated or altered person, a redrawn logo, an invented figure or an invented product claim scores 0. Below 95 means it needs correction; 99 means it can publish. Do not round up. ownerImages lists pictures the owner supplied: each one with use show must appear in the set, whole and unaltered, and a missing, cropped or distorted one is a defect. List concrete defects.' + (film ? SITE_REVIEW : ''), JSON.stringify({ ...x, files, units: unitsFor(s, a.checksum) }), REVIEW, undefined, { model: reviewer, dirs: open, tools: open.map((d) => `Read(/${d}/**)`).join(','), task: 'final review' })
+        saveReview(s, a.checksum, 'creative', agent(reviewer), (r.units ?? []) as any)
       }
     }
     const c = certify(s, rows.map((a) => a.checksum)), twins = rows[0]?.kind === 'slide' ? await nearDuplicates(rows.map((a) => a.location)) : []
@@ -146,9 +147,10 @@ export const handlers: Record<string, Handler> = {
   async correct(i, { store: s }) {
     const row = s.get('select * from production_plans where campaign_id=? order by version desc', i.campaign)!, plan = JSON.parse(row.plan), video = plan.brief.format === 'reel', list = (video ? plan.creative.scenes : plan.creative.copy) as Row[]
     const latest = s.all("select id,checksum,asset_key,kind from asset_versions a where campaign_id=? and kind in ('slide','video','cover') and version=(select max(version) from asset_versions b where b.asset_key=a.asset_key) and invalidated=0 order by length(asset_key),asset_key", i.campaign)
-    const weak = latest.flatMap((a) => s.all('select unit,score,findings from quality_reviews where asset_checksum=? and score<?', a.checksum, 99).map((r) => ({ unit: `${a.kind === 'cover' ? 'cover' : a.asset_key.split('/').at(-1)} ${r.unit}`, score: r.score, findings: JSON.parse(r.findings) })))
+    const weak = latest.flatMap((a) => s.all('select unit,score,findings from quality_reviews where asset_checksum=? and score<? and rubric_version=?', a.checksum, 99, RUBRIC_VERSION).map((r) => ({ unit: `${a.kind === 'cover' ? 'cover' : a.asset_key.split('/').at(-1)} ${r.unit}`, score: r.score, findings: JSON.parse(r.findings) })))
     if (i.images?.length) plan.brief.images = [...(plan.brief.images ?? []).filter((x: Row) => x.use !== 'logo' || !i.images.some((n: Row) => n.use === 'logo')), ...resolveImages(s, i.images, plan.brief.format, Math.max(0, ...(plan.brief.images ?? []).map((x: Row) => +x.key.slice(4))))]
     delete plan.edited
+    plan.makers = [...new Set([...(plan.makers ?? []), agent(modelFor('correct', plan.brief.mode))])]
     if (i.note) weak.push({ unit: 'The owner asked', score: 0, findings: [i.note] })
     if (!weak.length) throw new Error('Nothing below the gate has a written finding')
     const r = await askClaude(s, i.campaign, 'You correct finished creative work. Change only the listed items that caused a finding and keep everything else. Return each changed item by its zero-based index. Never change scene timing or invent facts. Keep the images of an item unless a finding is about them. When a finding is about unnatural movement in a scene with motion, return that scene with still true, and its still picture is used. ' + IMAGES, JSON.stringify({ findings: weak, items: list, kind: video ? 'scenes' : 'slides', ...(plan.brief.cover ? { cover: plan.creative.cover, coverRule: video ? 'The cover is a separate picture. To change it, return the whole cover object.' : 'Slide index 0 is drawn from the cover object. To change that slide, return the whole cover object.' } : {}), images: ownFiles(s, plan.brief) }), FIX, undefined, { model: modelFor('correct', plan.brief.mode), dirs: plan.brief.images?.length ? [MEDIA] : [], task: 'corrections', backup: !plan.brief.images?.length && !i.note })

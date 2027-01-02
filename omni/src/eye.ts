@@ -60,7 +60,7 @@ export async function inspectTransition(s: Store, clip: Row, first: Row, last: R
 }
 function judge(s: Store, clip: Row, r: Row, where: Row): boolean {
   if (!Number.isFinite(r.score)) throw new Error('The motion inspector returned no score')
-  const ok = r.score >= MOTION_GATE; saveReview(s, clip.checksum, 'creative', 'motion-inspector', [{ unit: 'motion', score: r.score, findings: r.findings ?? [] }])
+  const ok = r.score >= MOTION_GATE; saveReview(s, clip.checksum, 'creative', 'motion-inspector', [{ unit: 'motion', score: r.score, findings: r.findings ?? [] }], true)
   s.run('update asset_versions set quality_status=?,invalidated=? where id=?', ok ? 'passed' : 'failed', ok ? 0 : 1, clip.id)
   if (!ok) s.event('clip_rejected', { ...where, score: r.score, findings: (r.findings ?? []).slice(0, 5) })
   return ok

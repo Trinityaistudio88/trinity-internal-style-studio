@@ -36,7 +36,7 @@ export async function makePicture(s: Store, i: Row, o: { attempts: number; outDi
     }
     const pic = waiting, r = await askClaude(s, i.campaign, INSPECTOR, JSON.stringify({ picture: pic.location, masters: masters.map((m) => m.location), brief, ...film }), INSPECT, o.run, { model: modelFor('review', mode), dirs: [dirname(dirname(pic.location))], task: 'picture check' })
     if (!Number.isFinite(r.score)) throw new Error('The picture inspector returned no score')
-    saveReview(s, pic.checksum, 'creative', 'picture-inspector', [{ unit: 'picture', score: r.score, findings: r.findings ?? [] }])
+    saveReview(s, pic.checksum, 'creative', 'picture-inspector', [{ unit: 'picture', score: r.score, findings: r.findings ?? [] }], true)
     waiting = undefined; tried++
     if (r.score >= GATES.advance) { s.run("update asset_versions set quality_status='passed' where id=?", pic.id); return pic }
     findings = r.findings ?? []

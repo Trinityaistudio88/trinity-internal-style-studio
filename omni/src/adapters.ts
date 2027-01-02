@@ -1,20 +1,14 @@
 // Real provider calls. Each one goes through authorize() first and none of them can fall back to a paid route.
-import { spawn } from 'node:child_process'
+import { start } from './run.ts'
+import { ask, helpers, takeFile, unusable, usable } from './budget.ts'
 import { mkdirSync, mkdtempSync, readdirSync, statSync, existsSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { Store, type Row } from './db.ts'
 import { authorize, record, route, suspend, AllowanceExhausted, SpendBlocked } from './governance.ts'
 import { NeedsHuman } from './queue.ts'
-import { ask, helpers, takeFile, unusable, usable } from './budget.ts'
-export type Exec = (cmd: string, args: string[], o: { cwd: string; input?: string; env: Record<string, string | undefined>; timeoutMs: number }) => Promise<{ code: number; stdout: string; stderr: string }>
-export const exec: Exec = (cmd, args, o) => new Promise((res, rej) => {
-  const c = spawn(cmd, args, { cwd: o.cwd, env: o.env as NodeJS.ProcessEnv, stdio: ['pipe', 'pipe', 'pipe'] }); let stdout = '', stderr = ''
-  const t = setTimeout(() => c.kill('SIGTERM'), o.timeoutMs)
-  c.stdout.on('data', (d) => (stdout += d)); c.stderr.on('data', (d) => (stderr += d))
-  c.on('error', (e) => { clearTimeout(t); rej(e) }); c.on('close', (code) => { clearTimeout(t); res({ code: code ?? 1, stdout, stderr }) })
-  c.stdin.end(o.input ?? '')
-})
+export type Exec = (cmd: string, args: string[], o: { cwd: string; input?: string; env: Record<string, string | undefined>; timeoutMs: number; graceMs?: number }) => Promise<{ code: number; stdout: string; stderr: string }>
+export const exec: Exec = start
 // Only what the child needs. API keys never reach a subscription tool.
 const childEnv = (extra: string[]) => Object.fromEntries(['PATH', 'HOME', 'LANG', 'HTTPS_PROXY', 'NODE_EXTRA_CA_CERTS', ...extra].map((k) => [k, process.env[k]]))
 const LIMIT = /usage limit|rate.?limit|limit reached|quota|too many requests/i

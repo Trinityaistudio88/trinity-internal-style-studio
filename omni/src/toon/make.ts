@@ -9,6 +9,7 @@ import { Store, id, now, type Row } from '../db.ts'
 import { AllowanceExhausted } from '../governance.ts'
 import { NeedsHuman, enqueue, type Handler } from '../queue.ts'
 import { cachedReview, certify, checkVideo, contactSheets, detUnit, saveReview } from '../sentinel.ts'
+import { agent } from '../policy.ts'
 import { tokens } from '../skills.ts'
 import { CRITIC, FINAL, IDEAS, JUDGE, LABEL, MOTION, PICTURE, SHEET, STORY, captions, failedChecks, storyProblems } from './story.ts'
 import { SECONDS, SHOT, SHOTS, cast, finish, hold, moneyReason, newEpisode, nextSlots, planOf, results, sameWords, savePlan, settings, shotUsd, status, toonDir, write, type Character } from './studio.ts'
@@ -45,7 +46,7 @@ export function toonHandlers(main: Store, data: string, o: { run?: Exec; every?:
   const latest = (t: Store, key: string) => t.get('select * from asset_versions where asset_key=? order by version desc', key)
   const good = (t: Store, key: string) => t.get("select * from asset_versions where asset_key=? and quality_status='passed' and invalidated=0 order by version desc", key)
   const judged = (t: Store, a: Row, by: string, unit: string, r: Row, checks: string[]) => {
-    const bad = failedChecks(r, checks), kept = JSON.parse(t.get('select params from asset_versions where id=?', a.id)!.params ?? '{}'); saveReview(t, a.checksum, 'creative', by, [{ unit, score: Math.round(100 * (1 - bad.length / checks.length)), findings: r.findings ?? [] }])
+    const bad = failedChecks(r, checks), kept = JSON.parse(t.get('select params from asset_versions where id=?', a.id)!.params ?? '{}'); saveReview(t, a.checksum, 'creative', by, [{ unit, score: Math.round(100 * (1 - bad.length / checks.length)), findings: r.findings ?? [] }], true)
     t.run('update asset_versions set quality_status=?,invalidated=?,params=? where id=?', bad.length ? 'failed' : 'passed', bad.length ? 1 : 0, { ...kept, fix: String(r.fix ?? '').slice(0, 600), why: words(bad, r) }, a.id)
     if (bad.length) t.event('toon_rejected', { key: a.asset_key, why: words(bad, r) }); return bad
   }
@@ -75,7 +76,7 @@ export function toonHandlers(main: Store, data: string, o: { run?: Exec; every?:
         if (!findings.length) { const r = await claude(i.campaign, CRITIC, { idea: p.idea, characters: brief(t), plan: story }, 'story check'); score = Number(r.score) || 0; findings = (r.findings ?? []).slice(0, 6); if (score >= STORY_GATE) break }
       }
       if (score < STORY_GATE - 10) return hold(t, i.campaign, `The story was not good enough: ${findings.slice(0, 3).join('; ')}`)
-      savePlan(t, i.campaign, { ...p, story, creative: { captions: captions(story) } }); next(t, 'toon_picture', i.campaign, { n: 1 }); return { score }
+      savePlan(t, i.campaign, { ...p, story, creative: { captions: captions(story) }, makers: [agent('sonnet')] }); next(t, 'toon_picture', i.campaign, { n: 1 }); return { score }
     },
     // ChatGPT draws from the owner's pictures. Claude compares the drawing with them.
     async toon_picture(i, { store: t }) {
@@ -146,8 +147,8 @@ export function toonHandlers(main: Store, data: string, o: { run?: Exec; every?:
     async toon_review(i, { store: t }) {
       if (!live(t, i.campaign)) return STOPPED
       const v = t.get('select * from asset_versions where id=?', i.video)!, p = planOf(t, i.campaign), l = who(t, [...new Set((p.story.shots as Row[]).flatMap((x) => x.characters))])
-      if (!cachedReview(t, v.checksum, 'deterministic').length) saveReview(t, v.checksum, 'deterministic', 'measured', [detUnit('whole', await checkVideo(v.location, { w: W, h: H, fps: FPS, seconds: SECONDS, samples: 3, photo: true }))])
-      if (!cachedReview(t, v.checksum, 'creative').length) judged(t, v, 'toon-last-viewer', 'whole', await claude(i.campaign, FINAL, { originals: originals(t, l), sheets: contactSheets(v.location, join(dir(i.campaign), 'final')), idea: p.idea }, 'last check'), FINAL.checks)
+      if (!cachedReview(t, v.checksum, 'deterministic').length) saveReview(t, v.checksum, 'deterministic', 'measured', [detUnit('whole', await checkVideo(v.location, { w: W, h: H, fps: FPS, seconds: SECONDS, samples: 3 }))])
+      if (!cachedReview(t, v.checksum, 'creative').length) judged(t, v, agent('opus'), 'whole', await claude(i.campaign, FINAL, { originals: originals(t, l), sheets: contactSheets(v.location, join(dir(i.campaign), 'final')), idea: p.idea }, 'last check', 'opus'), FINAL.checks) // a different model from the one that wrote the story
       // The video stays visible even when a check failed, so the owner can look at it.
       t.run('update asset_versions set invalidated=0 where id=?', v.id)
       const g = certify(t, [v.checksum]), why = g.publish ? null : JSON.parse(t.get('select params from asset_versions where id=?', v.id)!.params).why || g.problems.map((x) => x.replace(/^\w{8} /, '')).join('; ')

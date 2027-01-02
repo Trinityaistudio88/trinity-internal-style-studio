@@ -22,6 +22,11 @@ import { TOOLS } from '../src/gateway.ts'
 const dir = () => mkdtempSync(join(tmpdir(), 'tri-t-')), store = () => { const s = new Store(); seedProviders(s); return s }
 const png = async (f: string, c: string, w = 1080, h = 1350, t = '') => { await sharp(Buffer.from(`<svg width="${w}" height="${h}"><rect width="100%" height="100%" fill="${c}"/><circle cx="${w / 2}" cy="${h / 3}" r="200" fill="#C9A24B"/><text x="90" y="${h - 200}" font-size="90" fill="#F5EFE3">${t}</text></svg>`)).png().toFile(f); return f }
 const LIB = join(import.meta.dirname, '../library/drive')
+// A finished file whose piece was planned by one model, so another one may score it.
+const owned = (s: Store, sum: string, maker = 'claude-code/sonnet') => {
+  const c = createCampaign(s, 'a post').campaign; s.run('update production_plans set plan=? where campaign_id=?', { ...JSON.parse(s.get('select plan from production_plans where campaign_id=?', c)!.plan), makers: [maker] }, c)
+  s.insert('asset_versions', { id: 'ast_' + sum, asset_key: `${c}/static/1`, version: 1, campaign_id: c, kind: 'slide', provider: 'renderer', quality_status: 'unreviewed', approval_status: 'pending', usage_rights: 'own', checksum: sum, location: '/none', usage_count: 0, invalidated: false, created_at: new Date().toISOString() }); return c
+}
 const future = new Date(Date.now() + 5 * 864e5).toISOString()
 const pub = (sum: string, o: Partial<Pub> = {}): Pub => ({ platform: 'instagram', accountId: 'acc1', contentType: 'static', caption: 'Hello', publishAt: future, media: [{ url: 'https://x.test/a.png', type: 'image/png', checksum: sum, width: 1080, height: 1350 }], ...o })
 const ghl = (o: { fail?: number; state?: any } = {}) => { const sent: any[] = []; return { sent, accounts: async () => [{ id: 'acc1', platform: 'instagram', name: 'IG' }], create: async (b: any) => { sent.push(b); if (o.fail) throw Object.assign(new Error('answered ' + o.fail), { status: o.fail, ambiguous: o.fail >= 500 }); return { id: 'post' + sent.length } }, get: async () => o.state ?? { status: 'scheduled' } } }
@@ -114,15 +119,15 @@ test('DEPLOY-11: stored media is found by checksum and damage is reported', asyn
 })
 test('MP-12, DEPLOY-10: a deficient file fails, one weak slide blocks the set and nothing is averaged', async () => {
   const s = store(), d = dir(); assert.ok((await checkImage(await png(join(d, 'o.png'), '#E86A17'), 1080, 1350)).some((x) => x.check === 'orange share' && !x.ok)); assert.ok((await checkImage(await png(join(d, 'w.png'), '#0A0A0A', 1000, 1000), 1080, 1350)).some((x) => x.check === 'dimensions' && !x.ok))
-  const ok = (c: string, score: number) => { saveReview(s, c, 'deterministic', 'm', [{ unit: 'u', score: 100, findings: [] }]); saveReview(s, c, 'creative', 'sentinel', [{ unit: 'u', score, findings: [] }]) }
+  const ok = (c: string, score: number) => { owned(s, c); saveReview(s, c, 'deterministic', 'm', [{ unit: 'u', score: 100, findings: [] }]); saveReview(s, c, 'creative', 'claude-code/opus', [{ unit: 'whole', score, findings: [] }]) }
   ok('a', 100); ok('b', 98.9); assert.deepEqual([certify(s, ['a', 'b']).publish, certify(s, ['a', 'b']).advance, certify(s, ['a', 'b']).lowest], [false, true, 98.9]); ok('c', 94.9); assert.equal(certify(s, ['a', 'c']).advance, false); assert.equal(certify(s, ['zz']).advance, false)
-  saveReview(s, 'd', 'deterministic', 'm', [{ unit: 'u', score: 100, findings: [] }]); saveReview(s, 'd', 'creative', 'director', [{ unit: 'u', score: 100, findings: [] }]); assert.equal(certify(s, ['d']).publish, false)
+  owned(s, 'd'); saveReview(s, 'd', 'deterministic', 'm', [{ unit: 'u', score: 100, findings: [] }]); saveReview(s, 'd', 'creative', 'claude-code/sonnet', [{ unit: 'whole', score: 100, findings: [] }]); assert.equal(certify(s, ['d']).publish, false)
   const x = await png(join(d, '1.png'), '#0A0A0A', 1080, 1350, 'One'), y = await png(join(d, '2.png'), '#0A0A0A', 1080, 1350, 'One'); assert.deepEqual(await nearDuplicates([x, y]), [[0, 1]])
 })
 test('DEPLOY-12, MP-08 (simulated GoHighLevel): drafts, exact approval, no duplicates, honest status', async () => {
-  const s = store(), c = createCampaign(s, 'a post').campaign, p = pub('sum1'), g = ghl(); assert.equal((await schedule(s, g, c, [p], { draft: true }))[0].status, 'DRAFT'); assert.equal(g.sent[0].status, 'draft'); assert.ok(!('scheduleDate' in g.sent[0]))
+  const s = store(), c = owned(s, 'sum1'), p = pub('sum1'), g = ghl(); assert.equal((await schedule(s, g, c, [p], { draft: true }))[0].status, 'DRAFT'); assert.equal(g.sent[0].status, 'draft'); assert.ok(!('scheduleDate' in g.sent[0]))
   await assert.rejects(schedule(s, g, c, [p]), /no owner approval/); approve(s, [p], 'owner'); await assert.rejects(schedule(s, g, c, [p]), /Quality gate/)
-  saveReview(s, 'sum1', 'deterministic', 'm', [{ unit: 'u', score: 100, findings: [] }]); saveReview(s, 'sum1', 'creative', 'sentinel', [{ unit: 'u', score: 99, findings: [] }])
+  saveReview(s, 'sum1', 'deterministic', 'm', [{ unit: 'u', score: 100, findings: [] }]); saveReview(s, 'sum1', 'creative', 'claude-code/opus', [{ unit: 'whole', score: 99, findings: [] }])
   assert.equal((await schedule(s, g, c, [p]))[0].status, 'SCHEDULED'); assert.equal((await schedule(s, g, c, [p]))[0].duplicate, true); assert.equal(g.sent.length, 2)
   await assert.rejects(schedule(s, g, c, [{ ...p, caption: 'Changed' }]), /no owner approval/); assert.notEqual(batchHash([p]), batchHash([{ ...p, publishAt: new Date(+new Date(future) + 6e4).toISOString() }]))
   assert.equal((await verifyPublished(s, ghl()))[0].status, 'SCHEDULED'); assert.equal((await verifyPublished(s, ghl({ state: { status: 'published', publishedAt: 'x' } })))[0].status, 'PUBLISHED')

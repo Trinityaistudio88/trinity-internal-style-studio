@@ -10,7 +10,7 @@ import { CRAFT, EYE_RULE, clipsRest, eyeFor, inspectTransition, shareLook } from
 import { AllowanceExhausted } from './governance.ts'
 import { resolveImages } from './images.ts'
 import { PHOTO_RULES } from './photo.ts'
-import { modelFor, type Mode } from './policy.ts'
+import { agent, modelFor, type Mode } from './policy.ts'
 import { enqueue, type Handler } from './queue.ts'
 import { SHOTS, STAGES, buildScrollSite, mainAction } from './scrollsite.ts'
 import { siteProblems, type SiteInfo } from './site-rules.ts'
@@ -56,7 +56,7 @@ export const siteHandlers = (data: string, run?: Exec): Record<string, Handler> 
     let bad = problemsOf(c, b); if (bad.length) { c = await once({ previous: c, problems: bad }); bad = problemsOf(c, b) }
     if (bad.length) { s.run('update production_plans set plan=? where id=?', JSON.stringify(kept), row.id); throw new Error('The website plan broke the rules: ' + bad.join('; ')) }
     c.images = Object.fromEntries((c.stages as Row[]).map((v, n) => [`k${n + 1}`, v.brief])); shareLook(c)
-    s.insert('production_plans', { id: id('pln'), campaign_id: i.campaign, version: row.version + 1, plan: { ...kept, creative: c, assets: Object.keys(c.images).map((key) => ({ key, how: 'generate' })) }, preflight: { ok: true, problems: [] }, created_at: now() })
+    s.insert('production_plans', { id: id('pln'), campaign_id: i.campaign, version: row.version + 1, plan: { ...kept, creative: c, assets: Object.keys(c.images).map((key) => ({ key, how: 'generate' })), makers: [agent(modelFor('direct', kept.brief.mode))] }, preflight: { ok: true, problems: [] }, created_at: now() })
     // Every picture looks at the first one and at the one before it, so the object and the camera stay the same.
     const job: string[] = [], show = (b.images ?? []).filter((v) => v.use === 'show').map((v) => v.asset).slice(0, 3)
     for (let n = 1; n <= STAGES; n++) { const from = [...new Set([1, n - 1])].filter((k) => k >= 1 && k < n).map((k) => 'k' + k); job.push(enqueue(s, 'image', { campaign: i.campaign, key: 'k' + n, brief: c.images['k' + n], from, ...(n === 1 && show.length ? { own: show } : {}), stage: n, width: 1920, height: 1080 }, { campaign: i.campaign, after: from.map((k) => job[+k.slice(1) - 1]) }).id) }
@@ -94,7 +94,7 @@ export const siteHandlers = (data: string, run?: Exec): Record<string, Handler> 
     if (bad.length) throw new Error('The correction broke the rules: ' + bad.join('; '))
     // What the owner wrote in a change request is a fact from the owner, so later checks accept it too.
     if (i.note) b.instruction = known
-    s.insert('production_plans', { id: id('pln'), campaign_id: i.campaign, version: row.version + 1, plan: { ...plan, brief: b, creative: next }, preflight: row.preflight, created_at: now() })
+    s.insert('production_plans', { id: id('pln'), campaign_id: i.campaign, version: row.version + 1, plan: { ...plan, brief: b, creative: next, makers: [...new Set([...(plan.makers ?? []), agent(modelFor('correct', b.mode))])] }, preflight: row.preflight, created_at: now() })
     return { render: enqueue(s, 'render', { campaign: i.campaign, plan: row.version + 1 }, { campaign: i.campaign }).id }
   },
 })

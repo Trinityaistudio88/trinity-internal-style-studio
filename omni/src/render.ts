@@ -1,13 +1,15 @@
 // Deterministic rendering: Remotion for video, Chrome for slides and site checks. No model calls happen here.
 import { CLIP_SECONDS } from './budget.ts'
-import { mkdirSync, writeFileSync, existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
-import { execFileSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, writeFileSync, existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { capture, limited } from './run.ts'
 import { createServer } from 'node:http'
 import { basename, dirname, join, extname, resolve, sep } from 'node:path'
 import { chromium, type Browser, type Page } from 'playwright-core'
 import { sha, type Row, type Store } from './db.ts'
 import { filmShot } from './cinema.ts'
-import type { Finding } from './sentinel.ts'
+import { orangeShare, type Finding } from './sentinel.ts'
+import { CANON } from './policy.ts'
 import { dataUri, logoTone } from './images.ts'
 import { accentHtml, fitSlides, slideCss, slideHtml, slideProblems, suits, type Pic, type Slide } from './slidekit.ts'
 import { COVER_CSS, COVERS, coverHtml } from './covers.ts'
@@ -15,12 +17,15 @@ const ROOT = join(import.meta.dirname, '..'), W = join(ROOT, 'workers/remotion')
 const CHROME = process.env.CHROME_HEADLESS_SHELL ?? '/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell'
 let bundled: Promise<string> | null = null
 export async function renderComposition(id: string, props: Row, out: string, onBeat: () => void = () => {}, scale = 1) {
-  const [{ bundle }, { renderMedia, selectComposition }] = await Promise.all([import('@remotion/bundler'), import('@remotion/renderer')])
-  bundled ??= bundle({ entryPoint: join(W, 'index.tsx'), publicDir: join(W, 'public') })
-  const serveUrl = await bundled, browserExecutable = CHROME, composition = await selectComposition({ serveUrl, id, inputProps: props, browserExecutable, logLevel: 'error' })
-  let last = 0
-  await renderMedia({ composition, serveUrl, codec: 'h264', outputLocation: out, inputProps: props, browserExecutable, concurrency: Number(process.env.RENDER_CONCURRENCY ?? 4), crf: 17, scale, pixelFormat: 'yuv420p', colorSpace: 'bt709', audioCodec: 'aac', audioBitrate: '192k', logLevel: 'error', onProgress: ({ progress }) => { if (progress - last > 0.05) { last = progress; onBeat() } } })
-  return out
+  const [{ bundle }, { makeCancelSignal, renderMedia, selectComposition }] = await Promise.all([import('@remotion/bundler'), import('@remotion/renderer')])
+  const { cancelSignal, cancel } = makeCancelSignal()
+  return limited('The render', 15 * 60_000, async (alive) => {
+    bundled ??= bundle({ entryPoint: join(W, 'index.tsx'), publicDir: join(W, 'public') }).catch((e) => { bundled = null; throw e })
+    const serveUrl = await bundled, browserExecutable = CHROME, composition = await selectComposition({ serveUrl, id, inputProps: props, browserExecutable, logLevel: 'error' })
+    let last = 0; alive()
+    await renderMedia({ composition, serveUrl, codec: 'h264', outputLocation: out, inputProps: props, browserExecutable, cancelSignal, concurrency: Number(process.env.RENDER_CONCURRENCY ?? 4), crf: 17, scale, pixelFormat: 'yuv420p', colorSpace: 'bt709', audioCodec: 'aac', audioBitrate: '192k', logLevel: 'error', onProgress: ({ progress }) => { alive(); if (progress - last > 0.05) { last = progress; onBeat() } } })
+    return out
+  }, () => { bundled = null; cancel() })
 }
 // Own pictures and generated ones share one lookup. Generated pictures nobody placed keep their old role as backgrounds.
 async function lookup(images: Row[], own: Row[]) {
@@ -35,8 +40,8 @@ const fills = (x: Row, p: Row[], w: number, h: number) => p.length === 1 && x.sh
 export async function renderReel(i: { scenes: any[]; images: Row[]; own?: Row[]; look?: string }, out: string, beat?: () => void, films = join(ROOT, 'data/film')) {
   const secs = i.scenes.at(-1).end, cuts = i.scenes.slice(1).map((x) => +(+x.start).toFixed(2)).join(','), name = `score-${secs}-${sha(cuts + readFileSync(join(ROOT, 'workers/score.py'))).slice(0, 8)}.wav`, raw = join(W, 'public', 'raw-' + name)
   if (!existsSync(join(W, 'public', name))) {
-    execFileSync('python3', [join(ROOT, 'workers/score.py'), '--generic', String(secs), '--cuts', cuts, raw])
-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000', join(W, 'public', name)]); bundled = null
+    capture('python3', [join(ROOT, 'workers/score.py'), '--generic', String(secs), '--cuts', cuts, raw], { timeout: 300_000 })
+    capture('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000', join(W, 'public', name)], { timeout: 300_000 }); bundled = null
   }
   // Clips are handed to the renderer over a private local address that closes when the render ends.
   const clips = (i.own ?? []).filter((x) => x.seconds), sv = clips.length ? await serve(dirname(dirname(clips[0].location))) : null; for (const x of clips) x.url = sv!.url + x.location.split(sep).slice(-2).join('/')
@@ -52,7 +57,8 @@ export async function renderReel(i: { scenes: any[]; images: Row[]; own?: Row[];
 }
 export async function withBrowser<T>(f: (b: Browser) => Promise<T>): Promise<T> {
   const b = await chromium.launch({ executablePath: CHROME, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
-  try { return await f(b) } finally { await b.close() }
+  const close = () => limited('Closing the browser', 15_000, () => b.close()).catch((e) => console.error(e.message))
+  try { return await limited('The browser', 10 * 60_000, () => f(b)) } finally { await close() }
 }
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
 export const fontCss = () => ['normal', 'italic'].map((s) => `@font-face{font-family:TriSerif;font-style:${s};src:url(data:font/woff2;base64,${readFileSync(join(W, `fonts/instrument-serif-latin-400-${s}.woff2`)).toString('base64')})}`).join('') + `@font-face{font-family:TriHead;font-weight:800;src:url(data:font/woff2;base64,${readFileSync(join(W, 'fonts/archivo-latin-800-normal.woff2')).toString('base64')})}` + `@font-face{font-family:TriSans;font-weight:100 900;src:url(data:font/woff2;base64,${readFileSync(join(W, 'fonts/inter-latin-wght-normal.woff2')).toString('base64')})}`
@@ -72,7 +78,8 @@ export async function shootSlides(html: string, sp: { w: number; h: number }, ou
   })
 }
 // The cover uses the owner's picture when one was placed on the first slide, or the approved portrait. Pixels are cropped, never redrawn.
-export const PORTRAIT = join(ROOT, 'library/brand/01-founder-hero.webp')
+// The black and white portrait: the one with the orange halo takes a cover over the orange limit.
+export const PORTRAIT = join(ROOT, 'library/brand/founder-portrait-bw.jpeg')
 // A picture goes on the cover, cropped to its shape, only when the owner's note says cover or thumbnail.
 export const coverPhoto = (own: Row[]) => own.find((x) => x.use === 'show' && !x.seconds && /cover|thumbnail|portada|miniatura/i.test(x.note ?? ''))?.location as string | undefined
 async function coverSection(c: { code: string; fields: Row }, photo?: string, logo?: string) {
@@ -134,7 +141,7 @@ const toFilm = async (p: Page, k: number) => {
   await p.waitForFunction(() => document.documentElement.dataset.rest === 'yes', null, { timeout: 15_000 }).catch(() => {})
 }
 export async function checkSite(root: string, shots?: string): Promise<Finding[]> {
-  const sv = await serve(root), out: Finding[] = []
+  const sv = await serve(root), out: Finding[] = []; shots ??= mkdtempSync(join(tmpdir(), 'site-'))
   try { await withBrowser(async (b) => {
     // Film sites draw flat pictures, so three screens at once are light. Live 3D stays one after another.
     const sizes = [[390, 844], [820, 1180], [1440, 900]], found: Finding[][] = sizes.map(() => []), one = async ([w, h]: number[], out: Finding[]) => {
@@ -153,8 +160,10 @@ export async function checkSite(root: string, shots?: string): Promise<Finding[]
       }
       const m = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, h1: document.querySelectorAll('h1').length, alt: [...document.images].filter((i) => !i.hasAttribute('alt')).length, dead: [...document.querySelectorAll('a')].filter((a) => { const h = a.getAttribute('href') ?? ''; return !h || h === '#' || (h.startsWith('#') && !document.querySelector(h)) }).length, name: [...document.querySelectorAll('button,a,input')].filter((x) => !(x.textContent?.trim() || x.getAttribute('aria-label') || (x as HTMLInputElement).labels?.length)).length, small: [...document.querySelectorAll('button,.btn')].filter((x) => { const r = x.getBoundingClientRect(); return r.width > 0 && r.height < 40 }).length, lang: document.documentElement.lang }))
       out.push({ check: `${w}px no sideways scroll`, ok: m.over <= 0, value: m.over }, { check: `${w}px no script or load errors`, ok: !err.length, value: err.join(' | ') || 0 }, { check: `${w}px one h1, language, alt text, labels`, ok: m.h1 === 1 && !!m.lang && !m.alt && !m.name, value: `${m.h1} h1, lang ${m.lang}, ${m.alt} missing alt, ${m.name} unnamed` }, { check: `${w}px links work`, ok: !m.dead, value: m.dead }, { check: `${w}px touch targets`, ok: !m.small, value: m.small })
-      if (shots) { mkdirSync(shots, { recursive: true }); await p.screenshot({ path: join(shots, `${w}-top.png`) }); if (film) for (const y of w === 820 ? [0.5] : [0.17, 0.33, 0.5, 0.67, 1]) { await toFilm(p, y); await p.screenshot({ path: join(shots, `${w}-film-${Math.round(y * 100)}.png`) }) }
-        for (const y of film ? [0.72, 0.86, 1] : [0.33, 0.66, 1]) { await p.evaluate((k) => scrollTo({ top: (document.documentElement.scrollHeight - innerHeight) * k, behavior: 'instant' }), y); await p.waitForTimeout(film ? 700 : 1800); await p.screenshot({ path: join(shots, `${w}-${Math.round(y * 100)}.png`) }) } }
+      if (shots) { const seen: number[] = [], look = async (n: string) => { const f = join(shots, `${w}-${n}.png`); await p.screenshot({ path: f }); seen.push(await orangeShare(f)) }; mkdirSync(shots, { recursive: true }); await look('top'); if (film) for (const y of w === 820 ? [0.5] : [0.17, 0.33, 0.5, 0.67, 1]) { await toFilm(p, y); await look(`film-${Math.round(y * 100)}`) }
+        for (const y of film ? [0.72, 0.86, 1] : [0.33, 0.66, 1]) { await p.evaluate((k) => scrollTo({ top: (document.documentElement.scrollHeight - innerHeight) * k, behavior: 'instant' }), y); await p.waitForTimeout(film ? 700 : 1800); await look(String(Math.round(y * 100))) }
+        // A client's cinematic website has its own colours; the orange limit is the Trinity canon.
+        if (!film) { const o = Math.max(...seen); out.push({ check: `${w}px orange share, worst view`, ok: o <= CANON.orangeMaxShare, value: (o * 100).toFixed(2) + '%', want: '<= 10%' }) } }
       await p.close()
     }
     if (existsSync(join(root, 'film'))) await Promise.all(sizes.map((x, k) => one(x, found[k]))); else for (const [k, x] of sizes.entries()) await one(x, found[k])

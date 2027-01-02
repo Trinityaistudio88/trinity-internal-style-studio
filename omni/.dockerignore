@@ -1,6 +1,30 @@
-node_modules
-data
-**/.env
-.git
-out
-tests
+# Nothing enters the image unless it is named here, so a new secret or database file cannot slip in.
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!LICENSE
+!PROVENANCE.md
+!src
+!web
+!workers
+!projects
+!library
+!skills
+# Never, wherever they are.
+**/.env*
+**/private.json
+**/credentials*.json
+**/*.db*
+**/*.sqlite*
+**/*.pem
+**/*.key
+**/id_rsa*
+**/id_ed25519*
+**/.npmrc
+**/.git
+**/.claude
+**/node_modules
+**/__pycache__
+workers/remotion/public/raw-*.wav
+workers/remotion/public/score-*.wav

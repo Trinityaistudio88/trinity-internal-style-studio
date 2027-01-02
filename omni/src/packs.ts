@@ -1,5 +1,5 @@
 // The owner's Claude skill packs, brought in from their public, openly licensed sources. They are craft advice beside the owner's own styles and never replace them.
-import { execFileSync } from 'node:child_process'
+import { capture } from './run.ts'
 import { existsSync, lstatSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
@@ -54,7 +54,7 @@ export async function installPacks(s: Store, packs = PACKS, get: typeof fetch = 
       if (!dir) {
         const r = await get(`https://codeload.github.com/${p.repo}/tar.gz/${p.commit}`, { signal: AbortSignal.timeout(120_000) }); if (!r.ok) throw new Error(`${p.name}: GitHub answered ${r.status}`)
         dir = mkdtempSync(join(tmp, 'p-')); const f = dir + '.tgz'; writeFileSync(f, Buffer.from(await r.arrayBuffer()))
-        execFileSync('tar', ['-xzf', f, '-C', dir, '--strip-components=1', '--no-same-owner', '--wildcards', '*.md']); got.set(src, dir)
+        capture('tar', ['-xzf', f, '-C', dir, '--strip-components=1', '--no-same-owner', '--wildcards', '*.md']); got.set(src, dir)
       }
       out.push({ pack: p.name, ...importPack(s, p, readPack(join(dir, p.root))) })
     }

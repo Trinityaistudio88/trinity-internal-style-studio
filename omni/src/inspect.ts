@@ -1,7 +1,7 @@
 // SENTINEL's eyes: it opens the finished picture or video and reads it back, the way a person would. No AI service is called and nothing leaves the server.
 // The owner's own cover styles use torn paper, fur and orange on white, so they get a wider allowance.
 // It answers four questions: are the planned words really there, are they big enough, do they stand out, and are they clear of the edges and app buttons.
-import { execFileSync } from 'node:child_process'
+import { capture } from './run.ts'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import sharp from 'sharp'
@@ -51,7 +51,7 @@ export async function inspectPicture(r: Reader, imgs: Buffer[], planned: string,
     { check: 'sharp picture', ok: s >= LIMIT.sharp, value: s, want: `${LIMIT.sharp} or more` },
   ]
 }
-export const frameAt = (file: string, t: number) => execFileSync('ffmpeg', ['-v', 'error', '-ss', t.toFixed(3), '-i', file, '-frames:v', '1', '-f', 'image2pipe', '-vcodec', 'png', '-'], { maxBuffer: 5e7 })
+export const frameAt = (file: string, t: number) => capture('ffmpeg', ['-v', 'error', '-ss', t.toFixed(3), '-i', file, '-frames:v', '1', '-f', 'image2pipe', '-vcodec', 'png', '-'], { raw: true })
 export type Seen = { unit: string; at?: number; findings: Finding[] }
 // Every slide, and every scene of a reel at three moments while its words are up.
 export async function inspectFile(a: Row, o: { copy?: Row; scenes?: Row[]; words?: string; styled?: boolean; unit: string }): Promise<Seen[]> {
