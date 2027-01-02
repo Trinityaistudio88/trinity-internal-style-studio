@@ -9,7 +9,7 @@ One instruction becomes a plan, a render, measured checks, an independent review
 - `n8n/` the 24 workflows as importable files, with placeholders for private ids
 - `deploy/` Docker files for the server, the Supabase migration, backup script
 
-Run: `npm ci`, then `npm test` and `npm run typecheck`. Server setup: copy `deploy/env.example` to `deploy/.env`, fill it in, then `docker compose --env-file .env up -d --build` inside `deploy/`. Then `./tailscale.sh` gives it a private https address, plus a public one for signed media links only. Add `-f docker-compose.yml -f docker-compose.n8n.yml` to let n8n on the same server reach it.
+Run: `npm ci`, then `npm test` and `npm run typecheck`. Server setup: copy `deploy/env.example` to `deploy/.env`, fill it in, then `docker compose --env-file .env up -d --build` inside `deploy/`. Then `./tailscale.sh` gives it a private https address, plus a public one for signed media links only. Add `-f docker-compose.yml -f docker-compose.n8n.yml` to let n8n on the same server reach it. Then `./n8n-install.sh` copies the 24 workflows and their shared connection into that n8n with every schedule off.
 
 On start the original files in `library/` are loaded into the vault. The saved skills in `skills/` are the fallback.
 

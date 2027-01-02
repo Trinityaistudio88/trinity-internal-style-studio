@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lowtide Dive School</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Manrope:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+:root{--bg:#04222c;--ink:#e8f7f5;--accent:#ff8a65;--on-accent:#1d0b05;--display:'Cormorant Garamond',serif;--body:Manrope,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+body{background:transparent}html{background:var(--bg)}
+section{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;text-shadow:0 2px 20px #000c}
+section:nth-of-type(even){align-items:flex-end;text-align:right}
+section p{margin-top:1rem;font-size:1.15rem}section .solid{margin-top:1.5rem;text-shadow:none;width:max-content}
+.depth{position:fixed;right:1rem;bottom:1rem;font-weight:700;font-variant-numeric:tabular-nums;z-index:5}
+</style></head><body>
+<canvas aria-hidden="true"></canvas>
+<nav><strong>Lowtide</strong><button id="cart">Order (0)</button></nav>
+<section><h1>Go further down</h1><p>Scroll to dive. Move your pointer and the fish get out of the way.</p></section>
+<section><h2>Reef, 12 metres</h2><p>Your first open water dive. Bright, calm and full of fish. $95</p><button class="solid" onclick="addToOrder('Reef dive')">Book the reef</button></section>
+<section><h2>Wall, 30 metres</h2><p>For certified deep divers. The reef drops away and the colours fade to blue. $140</p><button class="solid" onclick="addToOrder('Wall dive')">Book the wall</button></section>
+<section><h2>Night dive</h2><p>Torches on. The water lights up when you move. $160</p><button class="solid" onclick="addToOrder('Night dive')">Book the night dive</button></section>
+<footer>Lowtide is a made-up brand. This is a template: it takes no real bookings and is not diving advice.</footer>
+<div class="depth"></div><div class="toast" role="status"></div>
+<script src="shared.js"></script><script>
+const c=document.querySelector('canvas'),x=c.getContext('2d');let W,H,mx=-999,my=-999,t=0,p=0;
+const R=Math.random;
+const size=()=>{W=c.width=innerWidth;H=c.height=innerHeight};size();addEventListener('resize',()=>{size();draw()});
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY});
+const fish=Array.from({length:46},()=>({x:R()*innerWidth,y:R()*innerHeight,v:.4+R()*1.2,s:6+R()*16,d:R()<.5?-1:1,h:R()*40}));
+const motes=Array.from({length:130},()=>({x:R(),y:R(),r:.6+R()*2.4}));
+const mix=(a,b,k)=>`rgb(${a.map((v,i)=>v+(b[i]-v)*k|0)})`;
+function draw(){
+  p=Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-H));
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,mix([30,150,165],[2,8,22],p));g.addColorStop(1,mix([4,60,78],[0,1,6],p));x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.globalCompositeOperation='lighter';
+  for(let i=0;i<6;i++){const bx=W*(i/5)+Math.sin(t/90+i)*60;x.fillStyle=`rgba(150,240,230,${.07*(1-p)})`;x.beginPath();x.moveTo(bx,0);x.lineTo(bx+60,0);x.lineTo(bx-90,H);x.lineTo(bx-280,H);x.fill()}
+  for(const m of motes){const y=((m.y*H-t*m.r*.25-scrollY*.3)%H+H)%H;x.fillStyle=p>.75?`rgba(90,255,220,${.35+.35*Math.sin(t/20+m.x*40)})`:'rgba(220,250,255,.35)';x.beginPath();x.arc(m.x*W+Math.sin(t/40+m.y*9)*8,y,m.r,0,7);x.fill()}
+  x.globalCompositeOperation='source-over';
+  for(const f of fish){
+    const dx=f.x-mx,dy=f.y-my,near=Math.hypot(dx,dy)<130;
+    if(near){f.d=Math.sign(dx)||1;f.y+=Math.sign(dy)*3}
+    f.x+=f.d*f.v*(near?4:1);if(f.x>W+40)f.x=-40;if(f.x<-40)f.x=W+40;f.y=Math.max(10,Math.min(H-10,f.y+Math.sin(t/30+f.h)*.4));
+    const s=f.s,w=Math.sin(t/7+f.h)*s*.25;
+    x.save();x.translate(f.x,f.y);x.scale(f.d,1);x.fillStyle=`hsla(${p<.6?14+f.h:175+f.h},${90-p*30}%,${62-p*15}%,.92)`;
+    x.beginPath();x.ellipse(0,0,s,s*.45,0,0,7);x.fill();
+    x.beginPath();x.moveTo(-s*.8,0);x.lineTo(-s*1.6,-s*.5+w);x.lineTo(-s*1.6,s*.5+w);x.fill();
+    x.fillStyle='#001016';x.beginPath();x.arc(s*.55,-s*.08,s*.09,0,7);x.fill();x.restore();
+  }
+  document.querySelector('.depth').textContent=`${Math.round(p*30)} m`;
+}
+function loop(){t++;draw();requestAnimationFrame(loop)}
+if(calm){draw();addEventListener('scroll',draw,{passive:true})}else loop();
+</script></body></html>

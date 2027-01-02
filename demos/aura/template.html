@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>AURA, a concept by Trinity</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A scroll-driven product page for a fictional fragrance worn as jewelry. Concept and working website by Trinity.">
+<meta name="claude:search" content="A scroll-driven 3D product page for AURA, a fictional fragrance worn as a ring. Scrolling moves the camera into a glowing perfume bottle, through silk and amber, and out to a gold ring. Dark, gold and orange. Also called a 3D scroll website or product launch page.">
+<style>/*FONTS*/
+*{box-sizing:border-box}html{background:#070504;color:#F5EFE3}body{margin:0;font:400 16px/1.5 Inter,system-ui,sans-serif}
+#gl,#veil,.stage{position:fixed;inset:0;width:100%;height:100%}#gl{display:block}#veil{background:radial-gradient(circle,#ffc678,#d9731c 55%,#7a2f06);opacity:0;pointer-events:none}
+.stage{pointer-events:none;overflow:hidden}.track{height:820vh}
+header{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:max(22px,2.4vh) clamp(20px,5vw,64px);font-size:14px;background:linear-gradient(rgba(20,8,0,.55),rgba(20,8,0,0))}
+header b{font:400 30px/1 "Instrument Serif",Georgia,serif;letter-spacing:.02em}header span{border:1px solid rgba(245,239,227,.45);border-radius:99px;padding:5px 13px}
+[data-in]{position:absolute;opacity:0;left:clamp(20px,5vw,64px);right:clamp(20px,5vw,64px);max-width:680px}
+h1,h2{font:400 clamp(46px,9.6vw,92px)/.98 "Instrument Serif",Georgia,serif;margin:0 0 14px;text-wrap:balance}p{margin:0;font-size:clamp(17px,2vw,20px);max-width:32ch;color:#eadfcc}
+.low{bottom:max(9vh,60px)}.note::before{content:"";position:absolute;inset:-22vh -60vw -30vh -30vw;z-index:-1;background:radial-gradient(closest-side,rgba(28,9,0,.72),rgba(28,9,0,0))}.high{top:15vh}.note h2{font-size:clamp(44px,8vw,78px)}
+[data-in],h1,h2,p{text-shadow:0 2px 26px rgba(20,8,0,.55)}
+a.cta{pointer-events:auto;display:inline-block;margin-top:20px;background:#F5EFE3;color:#14100c;text-shadow:none;text-decoration:none;border-radius:99px;padding:14px 24px;font-weight:600}a.cta:focus-visible{outline:3px solid #E86A17;outline-offset:3px}
+.flat #gl{background:radial-gradient(circle at 50% 45%,#b45a14,#1a0d05 45%,#070504)}.flat .stage{position:static;height:auto;padding-bottom:60px}.flat .track{display:none}.flat [data-in]{position:static;opacity:1;margin:18vh 24px 0}
+@media(orientation:landscape){.low{bottom:12vh;max-width:46vw}.note{max-width:460px}h1,h2{font-size:clamp(40px,6vw,92px)}}
+</style></head><body>
+<canvas id="gl" aria-hidden="true"></canvas><div id="veil"></div>
+<main class="stage"><header><b>AURA</b><span>Concept</span></header>
+<section class="low" data-in="0" data-out=".12"><h1>Perfume doesn't need a bottle.</h1><p>Scroll to go inside.</p></section>
+<section class="low note" data-in=".43" data-out=".53"><h2>Bergamot</h2><p>The first minute. Bright, a little bitter.</p></section>
+<section class="low note" data-in=".53" data-out=".63"><h2>Amber</h2><p>The hour after. Warm, close to the skin.</p></section>
+<section class="low note" data-in=".62" data-out=".71"><h2>Cedar</h2><p>What stays on your coat the next day.</p></section>
+<section class="low" data-in=".87" data-out="1"><h2>So we kept the scent and lost the bottle.</h2><p>A fragrance you wear on your hand.</p><a class="cta" href="#top" onclick="scrollTo({top:0,behavior:'smooth'});return false">Go back inside</a></section>
+</main><div class="track"></div>
+<script>/*APP*/</script></body></html>

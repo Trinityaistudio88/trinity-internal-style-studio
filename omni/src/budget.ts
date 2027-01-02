@@ -15,7 +15,7 @@ export const SERVICES: Record<Service, { name: string; job: string; does: string
 }
 const NAMES = Object.keys(SERVICES) as Service[]
 // LTX prices per second at 1080x1920 and 1920x1080, read on docs.ltx.io/pricing on 2026-12-31. Clips are 6, 8 or 10 seconds.
-export const LTX = { 'ltx-2-5-fast': 0.13, 'ltx-2-5-pro': 0.17 } as const
+export const LTX = { 'ltx-2-5-fast': 0.13, 'ltx-2-5-pro': 0.17, 'ltx-2-3-fast': 0.06, 'ltx-2-3-pro': 0.08 } as const
 export const CLIP_SECONDS = 6, CLIPS_PER_REEL = 2
 // Gemini 3.1 Flash Image, dollars per million tokens. A 2K picture is 1,680 picture tokens, about $0.10; more is set aside for the prompt and references.
 const GEMINI = { in: 0.5, text: 3, image: 60, reserve: 0.15 }
@@ -35,7 +35,7 @@ export const connected = (s: Store): Record<Service, boolean> => ({ 'ltx-video':
 export const usable = (s: Store, p: Service, usd = 0.01) => connected(s)[p] && rules(s).on[p] && spent(s) + usd <= rules(s).limit
 
 // ---- The worker's side ----
-const payId = (provider: string, input: Row) => 'paid_' + sha(stable({ provider, input })).slice(0, 32)
+export const payId = (provider: string, input: Row) => 'paid_' + sha(stable({ provider, input })).slice(0, 32)
 // The same request is never paid for twice: it has one id, and a finished one is handed back.
 export async function ask(s: Store, provider: Service, campaign: string | null, input: Row, o: { wait?: number; every?: number } = {}): Promise<Row | null> {
   const pid = payId(provider, input), read = () => s.get('select * from paid_calls where id=?', pid), old = read()
