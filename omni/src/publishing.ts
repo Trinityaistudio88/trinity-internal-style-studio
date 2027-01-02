@@ -56,13 +56,18 @@ export interface Ghl { accounts(): Promise<{ id: string; platform: string; name:
 export class LiveGhl implements Ghl {
   token: string; location: string; f: typeof fetch
   constructor(token: string, location: string, f: typeof fetch = fetch) { this.token = token; this.location = location; this.f = f }
-  async call(method: string, path: string, body?: Row): Promise<Row> {
-    const r = await this.f(`https://services.leadconnectorhq.com/social-media-posting/${encodeURIComponent(this.location)}${path}`, { method, headers: { authorization: `Bearer ${this.token}`, version: '2021-07-28', 'content-type': 'application/json', accept: 'application/json' }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(30_000) })
+  async call(method: string, path: string, body?: Row, all?: string): Promise<Row> {
+    const r = await this.f(`https://services.leadconnectorhq.com/social-media-posting/${all ? path.slice(1) + all : encodeURIComponent(this.location) + path}`, { method, headers: { authorization: `Bearer ${this.token}`, version: '2021-07-28', 'content-type': 'application/json', accept: 'application/json' }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(30_000) })
     const t = await r.text()
     if (!r.ok) throw Object.assign(new Error(`GoHighLevel answered ${r.status}`), { status: r.status, ambiguous: r.status >= 500 })
     return t ? JSON.parse(t) : {}
   }
   async accounts() { const r = await this.call('GET', '/accounts'); return (r.results?.accounts ?? []).map((a: Row) => ({ id: a.id ?? a._id, platform: a.platform, name: a.name })) }
+  // Account totals for a range of days. Read only.
+  async statistics(from: string, to: string) {
+    const a = await this.call('GET', '/accounts'), ids = (a.results?.accounts ?? []).filter((x: Row) => x.profileId && x.hasStatisticsPermissions !== false).map((x: Row) => x.profileId); if (!ids.length) throw new Error('No connected account shares its results')
+    return this.call('POST', '/statistics', { profileIds: ids, currentRange: { startDate: from, endDate: to } }, `?locationId=${encodeURIComponent(this.location)}`)
+  }
   async create(body: Row) { const r = await this.call('POST', '/posts', body), p = r.results?.post?._id ?? r.results?.post?.id; if (!p) throw Object.assign(new Error('GoHighLevel returned no post id'), { ambiguous: true }); return { id: p } }
   async get(postId: string) { const r = await this.call('GET', `/posts/${encodeURIComponent(postId)}`); return r.results?.post ?? r }
 }

@@ -8,6 +8,8 @@ import { bogota } from './publishing.ts'
 import { tokens } from './skills.ts'
 import { askClaude } from './adapters.ts'
 import { MIX, SERIES, SERIES_VERSION } from './series.ts'
+import { learned } from './learning.ts'
+import { lookById } from './looks.ts'
 import { BRAND_RULES } from './brand.ts'
 export const WEIGHTS = { originality: 20, audience: 15, hook: 15, visual: 15, value: 10, sharing: 10, commercial: 5, feasibility: 5, efficiency: 5 }
 export type Control = { production: 'on' | 'paused'; publishing: 'on' | 'stopped'; autopilot: boolean; mode: 'A' | 'B'; perDay: number; bufferDays: number; planDays: number; time: string; platforms: string[]; focus: string }
@@ -61,7 +63,7 @@ export function produceEntry(s: Store, r: Row) {
   const raw = JSON.parse(r.raw); if (raw.Needs && !raw.Images?.length) return { skipped: raw.Needs as string }
   const S = SERIES.find((k) => k.id === raw.Series), text = [r.topic, raw.Prompt, r.hook && `Hook: ${r.hook}`, r.cta && `Call to action: ${r.cta}`, S && `Series: ${S.name}. ${S.objective}. Look: ${S.look}. It must pass: ${S.rubric.join('; ')}.`].filter(Boolean).join('\n')
   s.run("update content_calendar set status='IDEA' where id=?", r.id)
-  return enqueue(s, 'produce', { calendar: r.id, instruction: text, format: r.format, platforms: JSON.parse(r.platforms), publishAt: r.publish_at, ...(raw.Style ? { style: raw.Style } : {}), ...(raw.Images?.length ? { images: raw.Images } : {}) }, { key: 'calendar:' + r.id })
+  return enqueue(s, 'produce', { calendar: r.id, instruction: text, format: r.format, platforms: JSON.parse(r.platforms), publishAt: r.publish_at, ...(raw.Style ? { style: raw.Style } : {}), ...(r.format === 'reel' && raw.Look ? { look: raw.Look } : {}), ...(raw.Images?.length ? { images: raw.Images } : {}) }, { key: 'calendar:' + r.id })
 }
 export function batch(s: Store, days: number) {
   if (![1, 3, 7, 14, 30, 90].includes(days)) throw new Error('Choose 1, 3, 7, 14, 30 or 90 days')
@@ -81,8 +83,20 @@ export function editEntry(s: Store, a: Row) {
   const r = s.get("select * from content_calendar where id=? and status='PLANNED'", String(a.id ?? '')); if (!r) throw new Error('This piece is already being made')
   if (a.remove === true) { s.run("update content_calendar set status='REMOVED' where id=?", r.id); s.event('calendar_removed', { entry: r.id }); return { removed: true } }
   const text = (v: unknown, was: string, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : was), raw = JSON.parse(r.raw), topic = text(a.topic, r.topic, 300); if (!topic) throw new Error('Write a topic')
-  s.run('update content_calendar set topic=?,hook=?,raw=? where id=?', topic, text(a.hook, r.hook ?? '', 300), { ...raw, Prompt: text(a.prompt, raw.Prompt ?? '', 8000), ...(a.ready === true ? { Needs: '' } : {}) }, r.id)
+  s.run('update content_calendar set topic=?,hook=?,raw=? where id=?', topic, text(a.hook, r.hook ?? '', 300), { ...raw, Prompt: text(a.prompt, raw.Prompt ?? '', 8000), ...(typeof a.look === 'string' ? { Look: lookById(a.look)?.id ?? '' } : {}), ...(a.ready === true ? { Needs: '' } : {}) }, r.id)
   return a.make === true ? produceEntry(s, s.get('select * from content_calendar where id=?', r.id)!) : { saved: true }
+}
+// Many ideas at once: move them by some days, make them or take them out. Each one is handled alone, so one problem never stops the rest.
+export function bulkEntries(s: Store, a: Row) {
+  const ids = (Array.isArray(a.ids) ? a.ids : []).map(String).slice(0, 120), out = { changed: 0, problems: [] as string[] }; if (!ids.length) throw new Error('Choose at least one idea')
+  if (a.shift !== undefined && (!Number.isInteger(a.shift) || Math.abs(a.shift) > 60 || !a.shift)) throw new Error('Move by 1 to 60 days')
+  if (a.shift === undefined && a.make !== true && a.remove !== true) throw new Error('Say what to do with them')
+  for (const x of ids) try {
+    const r = s.get('select publish_at,topic from content_calendar where id=?', x); if (!r) throw new Error('unknown idea')
+    if (a.shift) moveEntry(s, x, new Date(+new Date(r.publish_at) + a.shift * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/Bogota' })); else { const y = editEntry(s, a.remove ? { id: x, remove: true } : { id: x, make: true }) as Row; if (y.skipped) throw new Error(`${r.topic}: needs ${y.skipped}`) }
+    out.changed++
+  } catch (e: any) { out.problems.push(e.message) }
+  return out
 }
 // The written 90-day plan that ships with the studio. Loading it makes nothing: it fills the calendar with ideas.
 export function loadProgram(s: Store, start: string) {
@@ -112,7 +126,7 @@ export const brainHandlers = {
     const c = control(s), recent = s.all('select topic,hook,raw from content_calendar order by publish_at desc limit 80'), used = recent.slice(0, 14).map((r) => JSON.parse(r.raw).Series).filter(Boolean), fresh = s.all("select title,source_url,published_at,claims,treatment from innovation_items where status='verified' and expires_at>? order by found_at desc limit 6", now())
     const seen = s.all("select kind,ratio,study from research_posts where status='studied' and study is not null order by seen_at desc limit 8").map((r) => ({ kind: r.kind, timesUsual: r.ratio, ...JSON.parse(r.study) }))
     const products = s.all("select name,claims,never,url from commercial_products where state='available'")
-    const r = await askClaude(s, null, 'You plan content for Trinity Ad. For each open day propose three different ideas, each in a different series. ' + BRAND_RULES + ' Choose the format that explains the idea best: a reel for a transformation or movement, a carousel for steps worth saving, one post for a single strong picture. Every idea needs its own visual event, not a topic label. S08 may only use an item from news, with its source. S04 only when a product with verified claims is listed. ' + (seen.length ? 'learned holds mechanisms seen in posts that did better than usual: use a mechanism when it fits, never the subject, words or picture it came from. ' : '') + 'Do not repeat taken. guess holds your honest 0 to 100 estimates.', JSON.stringify({ days: i.days, focus: c.focus, mix: MIX, series: SERIES.map(({ id, name, objective, hooks, story, formats, needs }) => ({ id, name, objective, hooks, story, formats, needs })), used, news: fresh, ...(seen.length ? { learned: seen } : {}), products, taken: recent.map((x) => `${x.topic}. ${x.hook ?? ''}`) }), obj({ ideas: arr(obj({ date: S, series: { enum: SERIES.map((x) => x.id) }, format: { enum: ['reel', 'carousel', 'static', 'ad'] }, topic: S, hook: S, prompt: S, cta: S, why: S, guess: obj(Object.fromEntries(Object.keys(WEIGHTS).map((k) => [k, { type: 'number' }]))) })) }), undefined, { model: modelFor('direct', 'SMART'), task: 'new ideas' })
+    const r = await askClaude(s, null, 'You plan content for Trinity Ad. For each open day propose three different ideas, each in a different series. ' + BRAND_RULES + ' Choose the format that explains the idea best: a reel for a transformation or movement, a carousel for steps worth saving, one post for a single strong picture. Every idea needs its own visual event, not a topic label. S08 may only use an item from news, with its source. S04 only when a product with verified claims is listed. ' + (seen.length ? 'learned holds mechanisms seen in posts that did better than usual: use a mechanism when it fits, never the subject, words or picture it came from. ' : '') + 'Do not repeat taken. whatWorked is measured on your own real posts: lean towards it for most days, and keep about one idea in four for something untested. guess holds your honest 0 to 100 estimates.', JSON.stringify({ days: i.days, focus: c.focus, whatWorked: learned(s), mix: MIX, series: SERIES.map(({ id, name, objective, hooks, story, formats, needs }) => ({ id, name, objective, hooks, story, formats, needs })), used, news: fresh, ...(seen.length ? { learned: seen } : {}), products, taken: recent.map((x) => `${x.topic}. ${x.hook ?? ''}`) }), obj({ ideas: arr(obj({ date: S, series: { enum: SERIES.map((x) => x.id) }, format: { enum: ['reel', 'carousel', 'static', 'ad'] }, topic: S, hook: S, prompt: S, cta: S, why: S, guess: obj(Object.fromEntries(Object.keys(WEIGHTS).map((k) => [k, { type: 'number' }]))) })) }), undefined, { model: modelFor('direct', 'SMART'), task: 'new ideas' })
     const out = { added: 0, rejected: [] as Row[] }; let last = used[0]
     for (const d of i.days as string[]) {
       const best = (r.ideas as Row[]).filter((x) => x.date === d).map((x) => ({ ...x, score: rank(x.guess) }) as unknown as Planned).sort((a, b) => Number(a.series === last) - Number(b.series === last) || b.score! - a.score!)

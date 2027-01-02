@@ -2,9 +2,10 @@
 import React from 'react'
 import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from 'remotion'
 import { B, head, inOut, sans, tw } from './kit'
+import { LOOKS, LookReel } from './Looks'
 type Pic = { src: string; w: number; h: number; seconds?: number }
 export type Scene = { start: number; end: number; layout: string; text: string; accent?: string; items?: string[]; image?: string; pictures?: Pic[]; fill?: boolean; film?: unknown }
-export type GenericProps = { scenes: Scene[]; images: { src: string }[]; logo?: { src: string; tone: string } | null; audio?: string }
+export type GenericProps = { scenes: Scene[]; images: { src: string }[]; logo?: { src: string; tone: string } | null; audio?: string; look?: string }
 const OUT = 7
 // Words rise out of a hidden line, one after another. The accent words glow. The first scene is readable from its first frame.
 const Line: React.FC<{ s: Scene; n: number; at?: number }> = ({ s, n, at = 2 }) => {
@@ -59,8 +60,8 @@ const S: React.FC<{ s: Scene; len: number; n: number }> = ({ s, len, n }) => {
     </div>
   </>
 }
-export const Generic: React.FC<GenericProps> = ({ scenes, images, logo, audio }) => <AbsoluteFill style={{ background: B.black }}><Studio />
-  {scenes.map((s, i) => { const a = Math.round(s.start * 30), len = Math.round(s.end * 30) - a; return <Sequence key={i} from={a} durationInFrames={len}><Shot len={len} n={i} last={i === scenes.length - 1}>{s.pictures?.length && !s.fill ? <Pictures s={s} len={len} n={i} /> : <S s={{ ...s, image: (s.fill ? s.pictures![0].src : s.image) ?? images[i % Math.max(1, images.length)]?.src }} len={len} n={i} />}</Shot></Sequence> })}
-  <Leak cuts={scenes.slice(1).map((s) => Math.round(s.start * 30))} /><Lens />
+export const Generic: React.FC<GenericProps> = ({ scenes, images, logo, audio, look }) => { const own = !!look && look in LOOKS; return <AbsoluteFill style={{ background: B.black }}>{!own && <Studio />}
+  {scenes.map((s, i) => { const a = Math.round(s.start * 30), len = Math.round(s.end * 30) - a; const x = { ...s, image: (s.fill ? s.pictures![0].src : s.image) ?? images[i % Math.max(1, images.length)]?.src }; if (own) return <Sequence key={i} from={a} durationInFrames={len}><LookReel look={look!} s={x} len={len} n={i} total={scenes.length} /></Sequence>; return <Sequence key={i} from={a} durationInFrames={len}><Shot len={len} n={i} last={i === scenes.length - 1}>{s.pictures?.length && !s.fill ? <Pictures s={s} len={len} n={i} /> : <S s={x} len={len} n={i} />}</Shot></Sequence> })}
+  {!own && <><Leak cuts={scenes.slice(1).map((s) => Math.round(s.start * 30))} /><Lens /></>}
   {logo && <div style={{ position: 'absolute', left: 84, top: 150, height: 84, display: 'flex', alignItems: 'center', ...(logo.tone === 'dark' ? { background: B.white, padding: '0 20px', borderRadius: 14 } : {}) }}><Img src={logo.src} style={{ maxHeight: 64, maxWidth: 340, objectFit: 'contain' }} /></div>}
-  {audio && <Audio src={staticFile(audio)} />}</AbsoluteFill>
+  {audio && <Audio src={staticFile(audio)} />}</AbsoluteFill> }

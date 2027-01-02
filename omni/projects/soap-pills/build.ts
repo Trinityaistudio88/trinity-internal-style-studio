@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path'
 import { develop } from '../../src/cinema.ts'
 import { renderReel } from '../../src/render.ts'
 const [src, out] = process.argv.slice(2).map((x) => resolve(x)), clips = join(out, 'clips'); mkdirSync(clips, { recursive: true })
-const SHOTS: [string, number, string, string][] = [['old', 3, 'One bar. Everybody’s hands.', 'Everybody’s'], ['sweep', 3, 'What if soap came like this?', 'like this?'], ['pop', 3.6, 'Press one out', 'Press'], ['wash', 4, 'Add water', 'water'], ['hero', 4.4, 'One capsule. One wash.', 'One wash.']]
+const SHOTS: [string, number, string, string][] = [['old', 3, 'One bar. Everybody’s hands.', 'Everybody’s'], ['sweep', 3, 'What if soap came like this?', 'like this?'], ['pop', 3.6, 'Press one out', ''], ['wash', 4, 'Add water', 'water'], ['hero', 4.4, 'One capsule. One wash.', 'One wash.']]
 let t = 0; const scenes: any[] = [], own: any[] = []
 for (const [k, secs, text, accent] of SHOTS) {
   const seq = join(out, 'frames-' + k), files = readdirSync(join(src, k)).filter((f) => /^\d{4}\.png$/.test(f)).sort(); mkdirSync(seq, { recursive: true }); files.forEach((f, i) => copyFileSync(join(src, k, f), join(seq, String(i + 1).padStart(4, '0') + '.png')))

@@ -19,10 +19,13 @@ import { approve, batchHash, checkSigned, LiveGhl, runApproved, publishingStoppe
 import { certify } from './sentinel.ts'
 import { seedBrand } from './brand.ts'
 import { startSender } from './sender.ts'
-import { autopilotView, batch, emergencyStop, loadProgram, moveEntry, originality, seedBrain, series, setControl, editEntry } from './brain.ts'
+import { autopilotView, batch, bulkEntries, emergencyStop, loadProgram, moveEntry, originality, seedBrain, series, setControl, editEntry } from './brain.ts'
 import { COVERS } from './covers.ts'
 import { TIMEZONE } from './policy.ts'
-import { addMetrics, insights } from './learning.ts'
+import { addMetrics, growth, insights, saveAccountStats } from './learning.ts'
+import { LOOKS, looks, previewFile } from './looks.ts'
+import { editable, packageFile, saveEdit, saveWords, slidesFile } from './edit.ts'
+import { evidence } from './inspect.ts'
 import { clipsRest, lessons } from './eye.ts'
 import { certification, recover, saveToLibrary, supplyImage, verifyStorage } from './operations.ts'
 import { route } from './governance.ts'
@@ -31,7 +34,7 @@ import { techniques } from './packs.ts'
 import { connectInstagram, instagram, type Meta, researchView, runResearch, setWatch, useIdea } from './research.ts'
 import { siteDir, siteReady } from './site.ts'
 import { readSite } from './site-rules.ts'
-import { askChange, currentBatch, pieces, planMonth } from './month.ts'
+import { askChange, currentBatch, pieces, putAway, planMonth } from './month.ts'
 import { openToon } from './toon/studio.ts'
 import { toonRoutes } from './toon/routes.ts'
 // Small samples of the owner's thumbnail styles. They show the founder, so they are only given to a signed-in page.
@@ -44,7 +47,7 @@ export const TOOLS: Record<string, Tool> = {
   search_skills: { description: 'Find creative skills by plain words. Returns names and reasons only.', input: obj({ query: str, format: FORMAT, limit: { type: 'integer', minimum: 1, maximum: 20 } }, ['query']), run: (s, a) => search(s, a.query, { format: a.format, limit: a.limit ?? 5, packs: true }) },
   load_skill: { description: 'Load one skill. Level 1 card, 2 instructions, 3 full source, 4 references. Start with 2.', input: obj({ id: str, level: { type: 'integer', minimum: 1, maximum: 4 } }, ['id']), run: (s, a) => load(s, a.id, a.level ?? 2) },
   plan_request: { description: 'Show how a plain instruction would be understood, without starting work.', input: obj({ instruction: str }, ['instruction']), run: (_s, a) => interpret(a.instruction) },
-  create_production: { description: 'Start producing a deliverable from one plain instruction. Safe to repeat: the same request returns the same job.', input: obj({ instruction: str, format: FORMAT, platforms: { type: 'array', items: str }, mode: { type: 'string', enum: ['EFFICIENT', 'SMART', 'FLAGSHIP'] }, publishAt: str, seconds: { type: 'integer', minimum: 5, maximum: 60 }, slides: { type: 'integer', minimum: 2, maximum: 10 }, style: { type: 'string', description: 'Optional style code such as ST12 or P04, or a skill id' }, images: { type: 'array', description: 'Pictures already uploaded by the owner: { id, use: show | logo | inspire, note }', items: obj({ id: str, use: { type: 'string', enum: [...USES] }, note: str }, ['id', 'use']) }, site: { ...obj({ business: str, whatsapp: str, booking: str, email: str, address: str, hours: str, colors: { type: 'array', items: str } }), description: 'Only for website3d, the cinematic scroll website: real contact details and colours like #1A2B3C. Without a business name it becomes a labelled concept.' } }, ['instruction']), run: (s, a) => { const f = interpret(a.instruction, a.format ? { format: a.format } : {}).format; resolveImages(s, a.images, f); if (a.site !== undefined) { if (f !== 'website3d') throw new Error('Website details belong to a cinematic website'); readSite(a.site) } if (a.style) chooseStyle(s, '', f, a.style); return enqueue(s, 'produce', a) } },
+  create_production: { description: 'Start producing a deliverable from one plain instruction. Safe to repeat: the same request returns the same job.', input: obj({ instruction: str, format: FORMAT, platforms: { type: 'array', items: str }, mode: { type: 'string', enum: ['EFFICIENT', 'SMART', 'FLAGSHIP'] }, publishAt: str, seconds: { type: 'integer', minimum: 5, maximum: 60 }, slides: { type: 'integer', minimum: 2, maximum: 10 }, look: { type: 'string', enum: LOOKS.map((l) => l.id), description: 'Optional reel design' }, style: { type: 'string', description: 'Optional style code such as ST12 or P04, or a skill id' }, images: { type: 'array', description: 'Pictures already uploaded by the owner: { id, use: show | logo | inspire, note }', items: obj({ id: str, use: { type: 'string', enum: [...USES] }, note: str }, ['id', 'use']) }, site: { ...obj({ business: str, whatsapp: str, booking: str, email: str, address: str, hours: str, colors: { type: 'array', items: str } }), description: 'Only for website3d, the cinematic scroll website: real contact details and colours like #1A2B3C. Without a business name it becomes a labelled concept.' } }, ['instruction']), run: (s, a) => { const f = interpret(a.instruction, a.format ? { format: a.format } : {}).format; resolveImages(s, a.images, f); if (a.site !== undefined) { if (f !== 'website3d') throw new Error('Website details belong to a cinematic website'); readSite(a.site) } if (a.style) chooseStyle(s, '', f, a.style); return enqueue(s, 'produce', a) } },
   list_images: { description: 'Pictures the owner has uploaded, newest first, with the id to use in create_production.', input: obj({}), run: (s) => listImages(s) },
   get_job: { description: 'Status, output and error of one job.', input: obj({ id: str }, ['id']), run: (s, a) => s.get('select id,type,status,attempts,error,output,campaign_id,updated_at from production_jobs where id=?', a.id) ?? { error: 'not found' } },
   list_calendar: { description: 'Planned publications in date order.', input: obj({ from: str, to: str }), run: (s, a) => s.all('select id,publish_at,topic,format,platforms,status,campaign_id from content_calendar where publish_at>=? and publish_at<=? order by publish_at limit 200', a.from ?? '', a.to ?? '9999') },
@@ -60,6 +63,8 @@ function check(schema: Row, a: Row) {
   for (const r of schema.required) if (a[r] === undefined) throw new Bad(400, 'missing ' + r)
   for (const [k, v] of Object.entries(a)) { const p = schema.properties[k]; if (!p) throw new Bad(400, 'unknown field ' + k); const t = Array.isArray(v) ? 'array' : Number.isInteger(v) && p.type === 'integer' ? 'integer' : typeof v; if (t !== p.type || (p.enum && !p.enum.includes(v))) throw new Bad(400, 'invalid ' + k); if (p.type === 'integer' && ((v as number) < p.minimum || (v as number) > p.maximum)) throw new Bad(400, 'invalid ' + k) }
 }
+// The last 28 full days in Bogotá.
+export async function readResults(s: Store, g: LiveGhl) { const day = (n: number) => new Date(Date.now() - n * 864e5).toLocaleDateString('en-CA', { timeZone: TIMEZONE }), from = day(28), to = day(1); return saveAccountStats(s, await g.statistics(from, to), from, to) }
 export type Opt = { service: string; owner: string; ghl?: ConstructorParameters<typeof LiveGhl> | null; web: string; meta?: Meta | null; drop?: string; mediaSecret?: string; data?: string; toon?: Store }
 export function gateway(s: Store, o: Opt) {
   if (o.service.length < 24 || o.owner.length < 24 || o.service === o.owner) throw new Error('Set two different tokens of at least 24 characters')
@@ -88,6 +93,15 @@ export function gateway(s: Store, o: Opt) {
     'GET /api/campaign': { run: (_a, u) => { const c = u.searchParams.get('id'), j = s.all('select id,type,status,error from production_jobs where campaign_id=? order by created_at', c); return { campaign: s.get('select * from campaigns where id=?', c) ?? null, jobs: j, settled: j.length > 0 && j.every((x) => !['queued', 'running'].includes(x.status)) } } },
     'GET /api/route': { run: (_a, u) => route(s, u.searchParams.get('task') ?? '', { unattended: u.searchParams.get('unattended') === '1' }) ?? { provider: null, reason: 'No verified provider can do this at $0. The job waits for you.' } },
     'GET /api/insights': { run: () => insights(s) },
+    'GET /api/growth': { run: () => growth(s) },
+    'POST /api/results/read': { run: () => readResults(s, ghl()) },
+    'GET /api/looks': { run: () => looks() },
+    'GET /api/piece/edit': { run: (_a, u) => editable(s, u.searchParams.get('id') ?? '-') },
+    'GET /api/piece/evidence': { run: (_a, u) => evidence(s, u.searchParams.get('id') ?? '-') },
+    'POST /api/pieces/away': { owner: true, run: (a) => putAway(s, a.campaign, a.back === true, a.reason) },
+    'POST /api/pieces/words': { owner: true, run: (a) => saveWords(s, a) },
+    'POST /api/calendar/bulk': { owner: true, run: (a) => bulkEntries(s, a) },
+    'POST /api/pieces/edit': { owner: true, run: (a) => saveEdit(s, a) },
     'GET /api/certification': { run: () => certification(s, { ghl: !!o.ghl, media: !!o.mediaSecret, studio: existsSync(join(o.web, 'style-studio.html')) }) },
     'POST /api/storage/verify': { run: () => verifyStorage(s) },
     'POST /api/recover': { run: () => recover(s) },
@@ -141,7 +155,7 @@ export function gateway(s: Store, o: Opt) {
     'POST /api/radar/run': { owner: true, run: () => enqueue(s, 'radar', { asked: new Date().toISOString().slice(0, 13) }) },
     'POST /api/products': { owner: true, run: (a) => { if (!['not described', 'planned', 'prototype', 'available'].includes(a.state)) throw new Bad(400, 'invalid state'); if (a.url && !/^https:\/\//.test(a.url)) throw new Bad(400, 'The link must start with https'); const list = (v: unknown) => (Array.isArray(v) ? v : []).map((x) => String(x).slice(0, 300)).slice(0, 20); return { changed: s.run('update commercial_products set state=?,claims=?,never=?,url=?,updated_at=? where id=?', a.state, list(a.claims), list(a.never), a.url || null, new Date().toISOString(), a.id) } } },
     // Owner-only actions. The service token that n8n holds is refused here.
-    'POST /api/approvals': { owner: true, run: (a) => { const h = approve(s, a.publications, 'owner'); if (a.batch !== h) throw new Bad(409, 'The batch changed since you saw it'); return { batch: h } } },
+    'POST /api/approvals': { owner: true, run: (a) => { if (s.get("select c.id from production_jobs j join campaigns c on c.id=j.campaign_id where j.type='prepare' and c.status='REJECTED' and json_extract(j.output,'$.batch')=?", String(a.batch ?? ''))) throw new Bad(409, 'You put this piece away'); const h = approve(s, a.publications, 'owner'); if (a.batch !== h) throw new Bad(409, 'The batch changed since you saw it'); return { batch: h } } },
     'POST /api/images': { owner: true, run: (a) => (/\.(mp4|mov|m4v)$/i.test(String(a.name)) ? uploadClip : uploadImage)(s, o.data ?? 'data', a.name, a.base64) },
     'POST /api/pieces/change': { owner: true, run: (a) => askChange(s, a.campaign, a.note, a.images) },
     'POST /api/assets/approve': { owner: true, run: (a) => ({ changed: s.run("update asset_versions set approval_status=? where id=? and quality_status='passed'", a.approve === false ? 'rejected' : 'approved', a.id) }) },
@@ -153,6 +167,8 @@ export function gateway(s: Store, o: Opt) {
   }
   const stored = (sum: string) => s.get('select location from asset_versions where checksum=?', sum) ?? o.toon?.get('select location from asset_versions where checksum=?', sum)
   const send = (r: ServerResponse, code: number, v: unknown) => r.writeHead(code, { 'content-type': 'application/json' }).end(JSON.stringify(v ?? null))
+  // Phones ask for a film in parts.
+  const ranged = (q: IncomingMessage, r: ServerResponse, f: string) => { const n = statSync(f).size, m = /^bytes=(\d+)-(\d*)$/.exec(String(q.headers.range ?? '')), a = m ? +m[1] : 0, z = m && m[2] ? Math.min(+m[2], n - 1) : n - 1; if (a > z) { r.writeHead(416, { 'content-range': `bytes */${n}` }).end(); return } r.writeHead(m ? 206 : 200, { 'content-type': f.endsWith('jpg') ? 'image/jpeg' : 'video/mp4', 'accept-ranges': 'bytes', 'content-length': z - a + 1, ...(m ? { 'content-range': `bytes ${a}-${z}/${n}` } : {}) }); createReadStream(f, { start: a, end: z }).pipe(r) }
   const file = (r: ServerResponse, f: string) => { r.writeHead(200, { 'content-type': ({ '.mp4': 'video/mp4', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.html': 'text/plain' } as Row)[extname(f)] ?? 'application/octet-stream', 'content-length': statSync(f).size }); createReadStream(f).pipe(r) }
   return createServer(async (q, r) => {
     for (const [k, v] of Object.entries({ 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-frame-options': 'SAMEORIGIN', 'cache-control': 'no-store', 'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; frame-ancestors 'self'" })) r.setHeader(k, v)
@@ -160,7 +176,8 @@ export function gateway(s: Store, o: Opt) {
       const u = new URL(q.url!, 'http://x'), ip = q.socket.remoteAddress ?? '?'
       if (u.pathname === '/health') return send(r, 200, { ok: true, timezone: TIMEZONE })
       // The opening film of the page. Phones ask for it in parts.
-      if (q.method === 'GET' && /^\/hero\.(mp4|jpg)$/.test(u.pathname)) { const f = join(o.web, u.pathname.slice(1)); if (!existsSync(f)) throw new Bad(404, 'No opening film'); const n = statSync(f).size, m = /^bytes=(\d+)-(\d*)$/.exec(String(q.headers.range ?? '')), a = m ? +m[1] : 0, z = m && m[2] ? Math.min(+m[2], n - 1) : n - 1; if (a > z) { r.writeHead(416, { 'content-range': `bytes */${n}` }).end(); return }; r.setHeader('cache-control', 'private, max-age=86400'); r.writeHead(m ? 206 : 200, { 'content-type': f.endsWith('jpg') ? 'image/jpeg' : 'video/mp4', 'accept-ranges': 'bytes', 'content-length': z - a + 1, ...(m ? { 'content-range': `bytes ${a}-${z}/${n}` } : {}) }); createReadStream(f, { start: a, end: z }).pipe(r); return }
+      const lk = u.pathname.match(/^\/looks\/([a-z]+)\.(mp4|jpg)$/), open = /^\/hero\.(mp4|jpg)$/.test(u.pathname) ? join(o.web, u.pathname.slice(1)) : lk ? previewFile(lk[1], lk[2]) : undefined
+      if (q.method === 'GET' && open !== undefined) { if (!open || !existsSync(open)) throw new Bad(404, 'not found'); r.setHeader('cache-control', 'private, max-age=86400'); return ranged(q, r, open) }
       if (q.method === 'GET' && (u.pathname === '/' || u.pathname === '/style-studio' || (o.toon && u.pathname === '/animation'))) { const f = join(o.web, u.pathname === '/' ? 'index.html' : u.pathname === '/animation' ? 'animation.html' : 'style-studio.html'); if (!existsSync(f)) throw new Bad(404, 'The existing F1 to F23 studio is added here once the repository is connected'); r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(readFileSync(f)); return }
       // The two scripts of the F1 to F23 page. They hold no data and no keys.
       const js = q.method === 'GET' && u.pathname.match(/^\/omni\/(engine|ui)\.js$/)
@@ -184,6 +201,8 @@ export function gateway(s: Store, o: Opt) {
       }
       const media = u.pathname.match(/^\/media\/([0-9a-f]{64})$/)
       if (media) { const a = stored(media[1]); if (!a || !existsSync(a.location)) throw new Bad(404, 'not found'); return file(r, a.location) }
+      if (q.method === 'GET' && u.pathname === '/api/piece/slides') { const x = await slidesFile(s, u.searchParams.get('id') ?? '-'); r.writeHead(200, { 'content-type': 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'content-disposition': `attachment; filename="${x.name}"`, 'content-length': x.data.length }).end(x.data); return }
+      if (q.method === 'GET' && u.pathname === '/api/piece/package') { const x = await packageFile(s, u.searchParams.get('id') ?? '-'); r.writeHead(200, { 'content-type': 'application/zip', 'content-disposition': `attachment; filename="${x.name}"`, 'content-length': x.data.length }).end(x.data); return }
       const h = routes[`${q.method} ${u.pathname}`]; if (!h) throw new Bad(404, 'not found')
       if (h.owner && !owner) throw new Bad(403, 'only the owner can do this')
       return send(r, 200, await h.run(q.method === 'POST' ? await body(q) : {}, u))
@@ -199,4 +218,6 @@ if (import.meta.main) {
   await seedBrand(s, join(e.TRI_DATA ?? 'data', 'media')).catch((x) => console.error('brand pictures were not read: ' + x.message))
   const toon = openToon(e.TRI_DATA ?? 'data'), ghl: Opt['ghl'] = e.GHL_TOKEN && e.GHL_LOCATION_ID ? [e.GHL_TOKEN, e.GHL_LOCATION_ID] : null
   gateway(s, { service: e.TRI_SERVICE_TOKEN ?? '', owner: e.TRI_OWNER_TOKEN ?? '', ghl, web: join(import.meta.dirname, '../web'), drop: e.TRI_LIBRARY, mediaSecret: e.TRI_MEDIA_SECRET, data: e.TRI_DATA ?? 'data', toon }).listen(Number(e.PORT ?? 8787), e.HOST ?? '127.0.0.1', () => { console.log('gateway ready'); if (ghl) { startSender(s, new LiveGhl(...ghl)); startSender(toon, new LiveGhl(...ghl)) } console.log(ghl ? 'approved posts are sent automatically' : 'GoHighLevel is not connected, so nothing is sent') })
+  // Account results are read twice a day. A refusal is written down and tried again at the next turn.
+  if (ghl) { const go = () => readResults(s, new LiveGhl(...ghl)).catch((x) => s.event('results_unread', { reason: String(x.message).slice(0, 200) })); setTimeout(go, 60_000).unref(); setInterval(go, 12 * 3600_000).unref() }
 }

@@ -23,11 +23,15 @@
     "@remotion/bundler": "^4.0.552",
     "@remotion/cli": "^4.0.552",
     "@remotion/renderer": "^4.0.552",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "jszip": "^3.10.2",
     "playwright-core": "^1.66.1",
+    "pptxgenjs": "^4.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "remotion": "^4.0.552",
     "sharp": "^0.35.6",
+    "tesseract.js": "^7.0.0",
     "three": "^0.188.0"
   },
   "devDependencies": {

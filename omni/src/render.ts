@@ -5,10 +5,11 @@ import { execFileSync } from 'node:child_process'
 import { createServer } from 'node:http'
 import { basename, dirname, join, extname, resolve, sep } from 'node:path'
 import { chromium, type Browser, type Page } from 'playwright-core'
-import { sha, type Row } from './db.ts'
+import { sha, type Row, type Store } from './db.ts'
 import { filmShot } from './cinema.ts'
 import type { Finding } from './sentinel.ts'
 import { dataUri, logoTone } from './images.ts'
+import { accentHtml, fitSlides, slideCss, slideHtml, slideProblems, suits, type Pic, type Slide } from './slidekit.ts'
 import { COVER_CSS, COVERS, coverHtml } from './covers.ts'
 const ROOT = join(import.meta.dirname, '..'), W = join(ROOT, 'workers/remotion')
 const CHROME = process.env.CHROME_HEADLESS_SHELL ?? '/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell'
@@ -30,8 +31,8 @@ async function lookup(images: Row[], own: Row[]) {
 }
 const picked = (x: Row, at: Map<string, Row>) => ((x.images ?? []) as string[]).map((k) => at.get(k)).filter((v): v is Row => !!v)
 // Filling the frame crops, so it is only allowed when almost nothing of the picture is lost.
-const fills = (x: Row, p: Row[], w: number, h: number) => p.length === 1 && x.show === 'full' && (p[0].made || Math.abs(Math.log((p[0].w / p[0].h) / (w / h))) < 0.08)
-export async function renderReel(i: { scenes: any[]; images: Row[]; own?: Row[] }, out: string, beat?: () => void, films = join(ROOT, 'data/film')) {
+const fills = (x: Row, p: Row[], w: number, h: number) => p.length === 1 && x.show === 'full' && (!!x.crop || suits(p[0] as any, w, h))
+export async function renderReel(i: { scenes: any[]; images: Row[]; own?: Row[]; look?: string }, out: string, beat?: () => void, films = join(ROOT, 'data/film')) {
   const secs = i.scenes.at(-1).end, cuts = i.scenes.slice(1).map((x) => +(+x.start).toFixed(2)).join(','), name = `score-${secs}-${sha(cuts + readFileSync(join(ROOT, 'workers/score.py'))).slice(0, 8)}.wav`, raw = join(W, 'public', 'raw-' + name)
   if (!existsSync(join(W, 'public', name))) {
     execFileSync('python3', [join(ROOT, 'workers/score.py'), '--generic', String(secs), '--cuts', cuts, raw])
@@ -46,7 +47,7 @@ export async function renderReel(i: { scenes: any[]; images: Row[]; own?: Row[] 
   for (const x of i.scenes.filter((x) => x.live && !x.film)) { ls ??= await serve(dirname(dirname(x.live))); film.set(x, { src: ls.url + x.live.split(sep).slice(-2).join('/'), seconds: CLIP_SECONDS, w: 1080, h: 1920 }) }
   const { at, logo } = await lookup(i.images, i.own ?? []), placed = new Set(i.scenes.flatMap((x) => x.images ?? []))
   const images = i.images.filter((x) => !placed.has(String(x.asset_key).split('/').at(-1))).map((x) => at.get(String(x.asset_key).split('/').at(-1)!)!)
-  return await renderComposition('Generic', { scenes: i.scenes.map(({ images: _, live: _l, motion: _m, ...x }) => { const shot = film.get(i.scenes.find((y) => y.start === x.start)!), p = shot ? [shot] : picked({ images: _ }, at); return { ...x, pictures: p, fill: !!shot || fills(x, p, 1080, 1920) } }), images, logo, audio: name }, out, beat)
+  return await renderComposition('Generic', { scenes: i.scenes.map(({ images: _, live: _l, motion: _m, ...x }) => { const shot = film.get(i.scenes.find((y) => y.start === x.start)!), p = shot ? [shot] : picked({ images: _ }, at); return { ...x, pictures: p, fill: !!shot || fills(x, p, 1080, 1920) } }), images, logo, audio: name, look: i.look }, out, beat)
   } finally { sv?.close(); fs?.close(); ls?.close() }
 }
 export async function withBrowser<T>(f: (b: Browser) => Promise<T>): Promise<T> {
@@ -61,18 +62,9 @@ export async function shootSlides(html: string, sp: { w: number; h: number }, ou
   return withBrowser(async (b) => {
     const p = await b.newPage({ viewport: { width: sp.w, height: sp.h } })
     await p.setContent(html, { waitUntil: 'load' }); await p.evaluate(async () => { await Promise.all(['800 40px TriHead', '40px TriSans', '40px TriSerif', 'italic 40px TriSerif'].map((f) => document.fonts.load(f))); await document.fonts.ready })
-    // Large cover words shrink until they fit their line.
-    await p.evaluate(() => document.querySelectorAll<HTMLElement>('[data-fit]').forEach((e) => { let z = parseFloat(getComputedStyle(e).fontSize); while (e.scrollWidth > e.clientWidth + 1 && z > 24) { z -= 3; e.style.fontSize = z + 'px' } }))
-    // Text beside a picture shrinks until the picture has at least half of the slide. Pictures keep their own shape.
-    await p.evaluate(() => { for (const s of document.querySelectorAll<HTMLElement>('[data-slide].pic')) { const g = s.querySelector<HTMLElement>('.pics')!, h = s.querySelector<HTMLElement>('h2')!, b = s.querySelector<HTMLElement>('p')!; let hs = parseFloat(getComputedStyle(h).fontSize), bs = parseFloat(getComputedStyle(b).fontSize)
-      while (g.clientHeight < s.clientHeight * 0.48 && (hs > 60 || bs > 32)) { hs = Math.max(60, hs - 4); bs = Math.max(32, bs - 1); h.style.fontSize = hs + 'px'; b.style.fontSize = bs + 'px' }
-      for (const c of g.children) { const im = c.querySelector('img')!, k = Math.min(c.clientWidth / im.naturalWidth, c.clientHeight / im.naturalHeight); im.style.width = im.naturalWidth * k + 'px'; im.style.height = im.naturalHeight * k + 'px' } } })
-    const bad = await p.evaluate(() => { const e: string[] = []
-      document.querySelectorAll('[data-slide].pic').forEach((s, i) => { if (s.querySelector('.pics')!.clientHeight < s.clientHeight * 0.3) e.push(`"${(s.textContent ?? '').slice(0, 30)}" has too much text beside its picture`) })
-      for (const f of ['800 40px TriHead', '40px TriSans']) if (!document.fonts.check(f)) e.push('font missing: ' + f)
-      document.querySelectorAll('[data-slide]').forEach((s, i) => { const r = s.getBoundingClientRect()
-        s.querySelectorAll('[data-t]').forEach((t) => { const q = t.getBoundingClientRect(); if (q.left < r.left + 56 || q.right > r.right - 56 || q.top < r.top + 56 || q.bottom > r.bottom - 56) e.push(`slide ${i + 1}: "${(t.textContent ?? '').slice(0, 30)}" leaves the safe margin`); if (t.scrollWidth > t.clientWidth + 2) e.push(`slide ${i + 1}: "${(t.textContent ?? '').slice(0, 30)}" overflows`) }) })
-      return e })
+    // Text shrinks to its line and leaves the picture its room, then the limits are measured. The editor runs the same two functions.
+    await p.evaluate(`window.__name=(f)=>f;(${fitSlides})(document)`)
+    const bad = await p.evaluate(`window.__name=(f)=>f;['800 40px TriHead','40px TriSans'].filter((f)=>!document.fonts.check(f)).map((f)=>'font missing: '+f).concat((${slideProblems})(document))`) as string[]
     if (bad.length) throw new Error('Layout: ' + bad.join('; '))
     const files: string[] = []
     for (const [i, el] of (await p.locator('[data-slide]').all()).entries()) { const f = join(out, `${prefix}-${String(i + 1).padStart(2, '0')}.png`); await el.screenshot({ path: f }); files.push(f) }
@@ -80,7 +72,7 @@ export async function shootSlides(html: string, sp: { w: number; h: number }, ou
   })
 }
 // The cover uses the owner's picture when one was placed on the first slide, or the approved portrait. Pixels are cropped, never redrawn.
-const PORTRAIT = join(ROOT, 'library/brand/01-founder-hero.webp')
+export const PORTRAIT = join(ROOT, 'library/brand/01-founder-hero.webp')
 // A picture goes on the cover, cropped to its shape, only when the owner's note says cover or thumbnail.
 export const coverPhoto = (own: Row[]) => own.find((x) => x.use === 'show' && !x.seconds && /cover|thumbnail|portada|miniatura/i.test(x.note ?? ''))?.location as string | undefined
 async function coverSection(c: { code: string; fields: Row }, photo?: string, logo?: string) {
@@ -91,21 +83,37 @@ export async function renderCover(c: { code: string; fields: Row }, photo: strin
   return (await shootSlides(`<style>${fontCss()}*{box-sizing:border-box;margin:0}body{width:1080px}[data-slide]{position:relative;width:1080px;height:${h}px;overflow:hidden}${COVER_CSS}</style><section data-slide class="cv"><div style="position:absolute;left:0;top:${y}px;width:1080px;height:1350px">${inner}</div></section>`, { w: 1080, h }, out, 'cover'))[0]
 }
 // One orange idea per headline: the words the director named, or nothing.
-const accent = (t: string, a?: string) => { const i = a ? t.toLowerCase().indexOf(a.toLowerCase()) : -1; return i < 0 ? esc(t) : esc(t.slice(0, i)) + `<em>${esc(t.slice(i, i + a!.length))}</em>` + esc(t.slice(i + a!.length)) }
-export async function renderSlides(copy: { title: string; body: string }[], images: Row[], sp: { w: number; h: number }, out: string, own: Row[] = [], cover?: { code: string; fields: Row } | null) {
+const accent = accentHtml
+const slidePage = async (copy: Row[], images: Row[], sp: { w: number; h: number }, own: Row[], cover?: { code: string; fields: Row } | null) => {
   const { at, logo } = await lookup(images, own), front = cover ? await coverSection(cover, coverPhoto(own) ?? (copy.length === 1 ? own.find((x) => x.use === 'show')?.location : undefined), own.find((x) => x.use === 'logo')?.location) : null, placed = new Set(copy.flatMap((c: Row) => c.images ?? [])), rest = images.filter((x) => !placed.has(String(x.asset_key).split('/').at(-1)))
-  const css = `${fontCss()}*{box-sizing:border-box;margin:0}body{width:${sp.w}px}[data-slide]{position:relative;width:${sp.w}px;height:${sp.h}px;padding:84px;overflow:hidden;background:#000;color:#F4F3EF;font-family:TriSans;display:flex;flex-direction:column;justify-content:space-between}[data-slide]:nth-child(even){background:#161616}h2{font:800 116px/.98 TriHead;letter-spacing:-.035em;text-wrap:balance;overflow-wrap:anywhere}p{font-size:48px;line-height:1.38;max-width:860px;letter-spacing:-.012em}img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5}h2,p{position:relative}
-${COVER_CSS}
-.pic{gap:40px;justify-content:flex-start}.pic h2{font-size:96px;flex:none}.pic p{font-size:40px;flex:none;max-width:none}.pics{flex:1 1 0;min-height:0;display:grid;gap:20px;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)}.pics.n2,.pics.n3,.pics.n4{grid-template-columns:1fr 1fr}.pics.n3,.pics.n4{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}.pics.n3>:first-child{grid-column:1/-1}.pics>div{min-width:0;min-height:0;display:grid;place-items:center;overflow:hidden}.pics.n1>div{place-items:center start}.pics img{position:static;opacity:1;object-fit:fill;border-radius:14px}
-h2 em{font-style:normal;color:#FF6A00}
-.say{padding-top:150px}.say h2{font-size:132px;position:relative;z-index:1}.say .big{position:absolute;right:-20px;bottom:340px;font:800 560px/.8 TriHead;letter-spacing:-.07em;color:transparent;-webkit-text-stroke:3px #ffffff24}.say p{border-top:2px solid #ffffff38;padding-top:36px;max-width:none;width:100%;margin-bottom:46px}
-.tk{position:absolute;left:84px;right:84px;bottom:52px;display:flex;gap:10px}.tk i{flex:1;height:5px;border-radius:3px;background:#ffffff2e}.tk i.on{background:#F4F3EF}[data-slide]:not(.cv){padding-bottom:104px}.full{justify-content:flex-end;gap:28px}.full h2,.full p{color:#F4F3EF}.full .bg{opacity:1}.full .sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,0) 35%,rgba(0,0,0,.9) 82%)}
-.haslogo{padding-top:196px}.logo{position:absolute;left:84px;top:72px;height:84px;display:flex;align-items:center}.logo img{position:static;opacity:1;width:auto;height:auto;max-height:72px;max-width:320px;object-fit:contain}.logo.chip{padding:10px 18px;border-radius:12px}.logo.chip img{max-height:60px}`
-  return shootSlides(`<style>${css}</style>` + copy.map((c: Row, i) => {
+  return `<style>${fontCss()}*{box-sizing:border-box;margin:0}body{width:${sp.w}px}${slideCss(sp.w, sp.h)}${COVER_CSS}</style>` + copy.map((c: Row, i) => {
     if (front && i === 0) return front
-    const p = picked(c, at), full = fills(c, p, sp.w, sp.h), im = !p.length && rest.length && i % 3 === 0 ? at.get(String(rest[(i / 3) % rest.length].asset_key).split('/').at(-1)!) : null, dark = true, chip = logo && logo.tone !== 'solid' && (logo.tone === 'dark') === dark
-    const l = logo ? `<div class="logo${chip ? ' chip' : ''}"${chip ? ` style="background:#F4F3EF"` : ''}><img src="${logo.src}"></div>` : '', t = `<h2 data-t>${accent(c.title, c.accent)}</h2>`, b = `<p data-t>${esc(c.body)}</p>`, cls = [logo && 'haslogo', full && 'full', p.length && !full && 'pic', !p.length && !im && 'say'].filter(Boolean).join(' ')
-    return `<section data-slide class="${cls}">${full ? `<img class="bg" src="${p[0].src}"><div class="sh"></div>` : im ? `<img src="${im.src}">` : ''}${!p.length && !im && copy.length > 1 ? `<div class="big" aria-hidden="true">${i + 1}</div>` : ''}${l}${t}${p.length && !full ? `<div class="pics n${p.length}">${p.map((x) => `<div><img src="${x.src}"></div>`).join('')}</div>` : ''}${b}${copy.length > 1 ? `<div class="tk">${copy.map((_, k) => `<i${k <= i ? ' class="on"' : ''}></i>`).join('')}</div>` : ''}</section>` }).join(''), sp, out)
+    const p = picked(c, at) as Pic[], back = !p.length && rest.length && i % 3 === 0 ? at.get(String(rest[(i / 3) % rest.length].asset_key).split('/').at(-1)!) as Pic : null
+    return slideHtml(c as Slide, i, copy.length, { pics: p, full: fills(c, p, sp.w, sp.h), back, logo })
+  }).join('')
+}
+export const renderSlides = async (copy: { title: string; body: string }[], images: Row[], sp: { w: number; h: number }, out: string, own: Row[] = [], cover?: { code: string; fields: Row } | null) => shootSlides(await slidePage(copy, images, sp, own, cover), sp, out)
+// The files a campaign's slides are drawn from.
+export function slideInput(s: Store, campaign: string, plan: Row) {
+  const images = [...s.all("select asset_key,location from asset_versions a where campaign_id=? and kind='image' and invalidated=0 and version=(select max(version) from asset_versions b where b.asset_key=a.asset_key)", campaign), ...((plan.assets ?? []) as Row[]).filter((a) => a.assetId).map((a) => s.get('select asset_key,location from asset_versions where id=?', a.assetId)!)]
+  const own = ((plan.brief.images ?? []) as Row[]).filter((x) => x.use !== 'inspire').map((x) => ({ ...x, location: s.get('select location from asset_versions where id=?', x.asset)!.location as string }))
+  return { copy: (plan.creative?.copy ?? []) as Row[], images: images as Row[], own: own as Row[], cover: plan.brief.cover ? { code: plan.brief.cover as string, fields: plan.creative.cover as Row } : null }
+}
+export type Measured = { back: Buffer; pics: { src: string; x: number; y: number; w: number; h: number }[]; texts: { runs: { text: string; color: string; under: boolean }[]; x: number; y: number; w: number; h: number; font: string; bold: boolean; italic: boolean; size: number; spacing: number; line: number; align: string }[] }
+// Takes the drawn slides apart: where every word and picture sits, and the ground behind them.
+export async function measureSlides(i: ReturnType<typeof slideInput>, sp: { w: number; h: number }): Promise<Measured[]> {
+  const html = await slidePage(i.copy, i.images, sp, i.own, i.cover)
+  return withBrowser(async (b) => {
+    const p = await b.newPage({ viewport: { width: sp.w, height: sp.h } }); await p.setContent(html, { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready.then(() => 0)); await p.evaluate(`window.__name=(f)=>f;(${fitSlides})(document)`)
+    const found = await p.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-slide]')].map((s) => {
+      const r = s.getBoundingClientRect(), hex = (c: string) => (c.match(/[\d.]+/g) ?? ['0', '0', '0']).slice(0, 3).map((n) => Math.round(+n).toString(16).padStart(2, '0')).join('').toUpperCase(), box = (e: Element) => { const q = e.getBoundingClientRect(); return { x: q.left - r.left, y: q.top - r.top, w: q.width, h: q.height } }
+      const pics = [...s.querySelectorAll<HTMLImageElement>('.pics img')].map((m) => ({ src: m.src, ...box(m) }))
+      const texts = s.classList.contains('cv') ? [] : [...s.querySelectorAll<HTMLElement>('[data-t]')].map((t) => { const c = getComputedStyle(t), pt = parseFloat(c.paddingTop) + parseFloat(c.borderTopWidth), q = box(t); return { ...q, y: q.y + pt, h: q.h - pt, runs: [...t.childNodes].map((n) => ({ text: n.textContent ?? '', color: hex(getComputedStyle(n.nodeType === 1 ? (n as Element) : t).color), under: n.nodeType === 1 && getComputedStyle(n as Element).backgroundImage !== 'none' })), font: c.fontFamily.includes('TriHead') ? 'Archivo ExtraBold' : c.fontFamily.includes('TriSerif') ? 'Instrument Serif' : 'Inter', bold: +c.fontWeight >= 700, italic: c.fontStyle === 'italic', size: parseFloat(c.fontSize), spacing: parseFloat(c.letterSpacing) || 0, line: parseFloat(c.lineHeight) || parseFloat(c.fontSize) * 1.2, align: c.textAlign === 'center' ? 'center' : 'left' } })
+      return { pics, texts } }))
+    await p.addStyleTag({ content: '[data-slide]:not(.cv) [data-t]{color:transparent!important}[data-slide]:not(.cv) [data-t] em{color:transparent!important;background:none!important}.pics img{visibility:hidden}' })
+    const out: Measured[] = []; for (const [n, el] of (await p.locator('[data-slide]').all()).entries()) out.push({ back: await el.screenshot(), ...found[n] })
+    return out
+  })
 }
 export async function buildSite(c: Row, out: string, own: Row[] = []) {
   const logo = own.find((x) => x.use === 'logo'), tone = logo && await logoTone(logo.location), pics = new Map<string, string>()
