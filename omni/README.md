@@ -2,7 +2,7 @@
 
 Production engine added beside the original style studio. The original page (`../index.html`, F1 to F23) is unchanged and is served inside this studio at `/style-studio`.
 
-One instruction becomes a plan, a render, measured checks, an independent review, and a batch that waits for the owner's approval. Nothing is published without that approval, and no paid provider can be used while spending is $0.
+One instruction becomes a plan, a render, measured checks, an independent review, and a batch that waits for the owner's approval. Nothing is published without that approval by default, and no paid provider can be used while spending is $0. The isolated animation studio has a separate optional owner policy: five approvals plus explicit opt-in are required for its automatic posting. Existing settings without an explicit opt-in must be confirmed again.
 
 - `src/` engine, gateway (HTTP and MCP), worker, publishing, Supabase copy
 - `workers/remotion/` video, `projects/` finished pieces, `web/` dashboard
@@ -38,7 +38,7 @@ A model never scores its own work. Each plan records every model that planned or
 
 ## Series, plan and autopilot
 
-`src/brain.ts` holds the originality check, the ranking, the batches, the radar and the emergency stop. `library/program/plan-90.txt` is the written 90-day plan. Autopilot plans and makes, never posts: every batch still needs the owner's yes. Once approved, the gateway sends it by itself (`src/sender.ts`, every 2 minutes) and checks later what went live. n8n is not needed for that. The emergency stop also stops the sending. After pulling, run `deploy/supabase/0002_brain.sql` once if the Supabase copy is used.
+`src/brain.ts` holds the originality check, the ranking, the batches, the radar and the emergency stop. `library/program/plan-90.txt` is the written 90-day plan. The main studio autopilot plans and makes, never posts: every batch still needs the owner's yes. Animation uses the separate explicit opt-in policy above. Once approved, the gateway sends it by itself (`src/sender.ts`, every 2 minutes) and checks later what went live. n8n is not needed for that. The emergency stop also stops the sending. After pulling, run `deploy/supabase/0002_brain.sql` once if the Supabase copy is used.
 
 ## Cinematic websites
 

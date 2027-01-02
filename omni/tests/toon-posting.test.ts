@@ -7,7 +7,7 @@ import { runApproved } from '../src/publishing.ts'
 import * as T from '../src/toon/studio.ts'
 import { make, model, studio, yes } from './toon-kit.ts'
 test('Animation: nothing posts before five yeses; the sixth posts by itself, a failed one never does', async () => {
-  let bad = false; const x = await studio({ final: () => (bad ? { clean: false, findings: ['A third arm at second 4'] } : {}) }), { t, main, G } = x; model(t); await T.claim(main, t, G, { instagram: 'ig-toon', youtube: 'yt-toon' }); yes(t, 4)
+  let bad = false; const x = await studio({ final: () => (bad ? { clean: false, findings: ['A third arm at second 4'] } : {}) }), { t, main, G } = x; model(t); await T.claim(main, t, G, { instagram: 'ig-toon', youtube: 'yt-toon' }); yes(t, 4); assert.equal(T.settings(t).askMe, true); assert.equal(T.autoOn(t), false); T.setSettings(t, { askMe: false })
   const [a, b] = await make(x, 2); assert.equal(T.status(t, a), 'READY', String(T.view(main, t).episodes.find((q) => q.id === a)?.why)); await runApproved(t, G); assert.equal(G.posts.length, 0)
   assert.throws(() => T.approveEpisode(t, a, 'wrong'), /changed/); T.approveEpisode(t, a, currentBatch(t, a)!.batch); await runApproved(t, G); await runApproved(t, G); assert.equal(G.posts.length, 2)
   assert.match(G.posts[0].summary, /Made with AI/); assert.deepEqual(new Set(G.posts.map((p) => p.accountIds[0])), new Set(['ig-toon', 'yt-toon'])); assert.equal(G.posts.find((p) => p.youtubePostDetails)!.youtubePostDetails.title, 'She ate the pepper')
