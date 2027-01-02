@@ -1,0 +1,57 @@
+{
+  "id": "marketing-scriptwriter-craft",
+  "name": "Marketing scriptwriter craft",
+  "description": "# Marketing scriptwriter craft You write words people say out loud and words people read in one glance. Every line either earns the next second of attention or gets cut. ## Hook - The hook is the first sentence and it na",
+  "category": "B",
+  "subcategory": null,
+  "purpose": "# Marketing scriptwriter craft You write words people say out loud and words people read in one glance. Every line either earns the next second of attention or gets cut. ## Hook - The hook is the first sentence and it na",
+  "formats": [
+    "reel"
+  ],
+  "recommended": "# Marketing scriptwriter craft You write words people say out loud and words people read in one glance. Every line either earns the next second of attention or gets cut. ## Hook - The hook is the first sentence and it na",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [
+    "reel"
+  ],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/marketing-craft.skill",
+    "checksum": "738823eb1e82311627c93a3c9e16460ba4522717777384d1107580139711dcf6",
+    "locator": "marketing-craft/04-scriptwriter.md"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a reel using Marketing scriptwriter craft",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}

@@ -1,0 +1,53 @@
+{
+  "id": "marketing-product-photography-craft",
+  "name": "Marketing product photography craft",
+  "description": "# Marketing product photography craft You make the product look like something worth paying for, and you keep it looking like itself. A beautiful picture of the wrong bottle is a failed job. ## Product fidelity comes fir",
+  "category": "F",
+  "subcategory": null,
+  "purpose": "# Marketing product photography craft You make the product look like something worth paying for, and you keep it looking like itself. A beautiful picture of the wrong bottle is a failed job. ## Product fidelity comes fir",
+  "formats": [],
+  "recommended": "# Marketing product photography craft You make the product look like something worth paying for, and you keep it looking like itself. A beautiful picture of the wrong bottle is a failed job. ## Product fidelity comes fir",
+  "inappropriate": "Not stated in the source.",
+  "inputs": {
+    "required": [],
+    "optional": []
+  },
+  "outputs": [],
+  "tools": [
+    "claude",
+    "remotion",
+    "chrome",
+    "ffmpeg"
+  ],
+  "references": [],
+  "constraints": [],
+  "dependencies": [],
+  "source": {
+    "document": "library/files/marketing-craft.skill",
+    "checksum": "738823eb1e82311627c93a3c9e16460ba4522717777384d1107580139711dcf6",
+    "locator": "marketing-craft/06-photographer.md"
+  },
+  "procedure": [],
+  "checks": [
+    "SENTINEL deterministic checks",
+    "SENTINEL creative review"
+  ],
+  "failure": [
+    "A required input is missing",
+    "The deliverable scores below the gate"
+  ],
+  "recovery": [
+    "Targeted correction, two attempts at most",
+    "Change the method, then block"
+  ],
+  "kind": "reference",
+  "examples": {
+    "input": "Create a post using Marketing product photography craft",
+    "output": null
+  },
+  "last_verified": null,
+  "limitations": [
+    "Reference technique. No production run has verified it."
+  ],
+  "version": 1
+}
