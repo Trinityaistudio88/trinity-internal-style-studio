@@ -126,13 +126,17 @@ export function prepare(s: Store, campaign: string, o: { base: string; secret: s
   if (!c.publish_at) throw new Error('This campaign has no publish date')
   const kind = f === 'reel' ? 'video' : 'slide', files = s.all('select * from asset_versions a where campaign_id=? and kind=? and invalidated=0 and version=(select max(version) from asset_versions b where b.asset_key=a.asset_key) order by length(asset_key),asset_key', campaign, kind)
   const front = f === 'reel' ? s.get("select checksum from asset_versions where campaign_id=? and kind='cover' and invalidated=0 order by version desc", campaign) : undefined, missing: string[] = [], publications: Pub[] = []
+  const taken = toonAccounts(s)
   for (const platform of plan.brief.platforms as Platform[]) {
-    const d = s.get('select * from platform_destinations where platform=? and verified_at is not null', platform); if (!d) { missing.push(platform); continue }
+    // The account the studio has known longest is used, so connecting another one never moves the posts.
+    const d = s.all('select * from platform_destinations where platform=? and verified_at is not null order by rowid', platform).find((x) => !taken.includes(x.account_id)); if (!d) { missing.push(platform); continue }
     const cap = plan.creative?.captions?.[platform] ?? {}, text = typeof cap === 'string' ? { caption: cap } : cap
     publications.push({ platform, accountId: d.account_id, contentType: f === 'reel' ? 'reel' : files.length > 1 ? 'carousel' : 'static', caption: text.caption ?? c.name, ...(text.title || platform === 'youtube' ? { title: String(text.title ?? c.name).slice(0, 100) } : {}), hashtags: text.hashtags ?? [], publishAt: c.publish_at, ...(front ? { cover: signedUrl(o.base, o.secret, front.checksum, c.publish_at) } : {}), media: files.map((a) => ({ url: signedUrl(o.base, o.secret, a.checksum, c.publish_at), type: kind === 'video' ? 'video/mp4' : 'image/png', checksum: a.checksum, width: a.width, height: a.height, ...(kind === 'video' ? { seconds: o.seconds ?? plan.creative?.scenes?.at(-1)?.end } : {}) })) })
   }
   return { publications, batch: batchHash(publications), missing }
 }
+// Accounts the owner gave to the animation studio. This studio never posts to them.
+export const toonAccounts = (s: Store): string[] => JSON.parse(s.get("select value from studio_settings where id='toon_accounts'")?.value ?? '[]')
 export async function syncAccounts(s: Store, ghl: Ghl) {
   const seen = await ghl.accounts()
   for (const a of seen) { const p = (['instagram', 'tiktok', 'youtube', 'facebook', 'linkedin'] as const).find((x) => a.platform.toLowerCase().includes(x)); if (!p) continue

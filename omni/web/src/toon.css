@@ -1,0 +1,26 @@
+/* The animator's blue-pencil look: pale blue paper, ink lines, a red pencil for action and a yellow highlighter for the key thing. */
+:root{--paper:#DCEBF7;--ink:#16213A;--red:#E4402F;--yellow:#FFC93C;--card:#fff}
+body{background:var(--paper);color:var(--ink);font-family:TriHead,system-ui,sans-serif;margin:0}
+main{max-width:1100px;margin:0 auto;padding:18px}
+h1{font-size:28px;margin:4px 0}h2{font-size:19px;margin:0 0 8px;border-bottom:3px solid var(--ink);display:inline-block}h3{margin:6px 0}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:14px;margin:12px 0;box-shadow:4px 4px 0 var(--ink)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.cols{grid-template-columns:1fr}}
+.hint,.meta,.cap{color:#3d4a66;font-size:14px}.e{color:#5c6785}
+.q,.quiet,.stop{border:2px solid var(--ink);border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer;background:var(--yellow);color:var(--ink)}
+.quiet{background:#fff}.stop{background:var(--red);color:#fff;font-weight:800;font-size:18px;padding:12px 18px}
+button:disabled{opacity:.5}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input,textarea,select{font:inherit;border:2px solid var(--ink);border-radius:6px;padding:6px;margin:3px 0;max-width:100%}
+.add{display:grid;gap:6px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap}.pic{width:72px;height:96px;object-fit:cover;border:2px solid var(--ink);border-radius:6px}
+.ep{border-top:2px dashed var(--ink);padding:8px 0;list-style:none}.eps{padding:0;margin:0}
+video,img{max-width:100%;border-radius:8px;border:2px solid var(--ink)}
+.choice{border-top:2px dashed var(--ink);padding-top:8px;margin-top:8px}
+.bar{height:14px;border:2px solid var(--ink);border-radius:8px;background:#fff;overflow:hidden}.bar i{display:block;height:100%;background:var(--red)}
+.s{border:2px solid var(--ink);border-radius:99px;padding:1px 8px;font-size:13px;background:#fff}.s.ok{background:var(--yellow)}.s.bad{background:var(--red);color:#fff}
+.why{color:var(--red);font-weight:700}.step{color:var(--red);font-weight:700}
+.t table{border-collapse:collapse;width:100%}.t td,.t th{border:1px solid var(--ink);padding:4px}
+.k{display:grid;gap:8px;max-width:340px;margin:60px auto;background:#fff;padding:20px;border:2px solid var(--ink);border-radius:10px}
+#msg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;border-radius:8px}#msg:empty{display:none}
+input,textarea,select{background:#fff;color:var(--ink)}
+input[type=file]{background:#fff;color:var(--ink);font-size:14px}
+select option{background:#fff;color:var(--ink)}
