@@ -1,48 +1,54 @@
-# Trinity
+<p align="center"><img src="docs/banner.svg" alt="Trinity Internal Style Studio" width="100%"></p>
+
+<p align="center"><b>One home for everything Trinity designs.</b><br>Internal only. Not for selling. See <a href="LICENSE">LICENSE</a>.</p>
+
+## Explore
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="omni/"><img src="docs/preview/studio.webp" alt="Omni studio"></a><h3>🎬 Omni creative studio</h3>Write one idea. It plans, films and checks reels, carousels, posts, cinematic websites and cartoon shorts.<br><a href="omni/README.md"><b>Open the guide →</b></a></td>
+<td width="50%" valign="top"><a href="studio/"><img src="docs/preview/style-studio.webp" alt="Style studio"></a><h3>🎨 Style studio</h3>27 reel and carousel styles. Pick one and build the production packet, offline.<br><a href="studio/README.md"><b>About it →</b></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="wow-sites/"><img src="docs/preview/websites.webp" alt="Website templates"></a><h3>🌐 Website templates</h3>Six animated landing pages with a build guide.<br><a href="wow-sites/BUILD_GUIDE.md"><b>Build guide →</b></a></td>
+<td width="50%" valign="top"><a href="demos/aura/"><img src="docs/preview/aura.webp" alt="AURA demo"></a><h3>✨ AURA 3D demo</h3>A scroll-driven 3D product page for a fictional brand.<br><a href="demos/aura/index.html"><b>The page →</b></a></td>
+</tr>
+</table>
+
+## How a piece gets made
+
+```mermaid
+flowchart LR
+    A([💡 Your idea]) --> B[Plan<br><sub>Claude</sub>]
+    B --> C[Pictures<br><sub>ChatGPT or Gemini</sub>]
+    C --> D[Film and design<br><sub>studio renderer</sub>]
+    D --> E{Independent check<br><sub>≥ 99 to publish</sub>}
+    E -- needs work --> B
+    E -- passes --> F([✅ Your yes])
+    F --> G[GoHighLevel<br><sub>Instagram · TikTok · Facebook</sub>]
+    style A fill:#0A0A0A,stroke:#C9A24B,color:#F5EFE3
+    style F fill:#FF6A00,stroke:#FF6A00,color:#0A0A0A
+```
+
+Paid AI services share one monthly limit. The cartoon studio can post by itself after five approvals; everything else waits for your yes.
+
+## Where everything lives
 
 | Folder | What is in it |
 |---|---|
-| [`wow-sites/`](wow-sites/) | Six animated website templates and a [build guide](wow-sites/BUILD_GUIDE.md); eight editable 3D templates in [`cinematic/`](wow-sites/cinematic/) |
-| [`studio/`](studio/) | Internal style studio for reels and carousels |
-| [`viral-reels/`](viral-reels/) | Viral reels system (planning demos only) |
-| [`research/`](research/) | Reference profile study notes |
+| [`omni/`](omni/) | The studio that runs on the server: app, renderer, publishing, skills and brand library |
+| [`studio/`](studio/) | The offline style studio (27 styles) |
+| [`wow-sites/`](wow-sites/) | Website templates; eight editable 3D templates in [`cinematic/`](wow-sites/cinematic/) |
+| [`reel-templates/`](reel-templates/) | Six editable 9:16 reels with ready-made videos |
+| [`demos/`](demos/) | Finished concept pages |
+| [`viral-reels/`](viral-reels/) | Viral reels system (planning pages only) |
+| [`research/`](research/) | Study notes on reference profiles |
+| [`docs/`](docs/) | Plans, banner and screenshots |
 
-`index.html` at the top links to the three website folders. Everything opens by double-clicking, with no build step.
-The templates and viral reels page load fonts from Google Fonts.
+## Work on it
 
-## Style studio (static build)
+```bash
+cd omni && npm ci && npm test && npm run typecheck
+```
 
-**Internal only. Not for selling.** A single self-contained `studio/index.html` (no external dependencies, works offline) rebuilt from the Trinity style system so it can live in any GitHub repo. Nothing in this file generates media, posts, sends messages, or charges anything.
-
-## Open / deploy
-- **Locally:** open `studio/index.html` in any browser (double-click works; no server needed).
-- **GitHub Pages:** put this repo on a static host, then Settings → Pages → deploy from branch. Any static host works the same way.
-- No build step, no API keys, no accounts.
-
-## Features
-- Reel (9:16) / Carousel (4:5) fork with duration/slides and MAP-or-ICON keyword only.
-- 27 animated style templates **F1–F27** covering Dani's 8 reels (S1–S8) and the sent reference profiles (F24–F27 from the [@nick_saraev study](research/nick-saraev/README.md)), with search, format/keyword filters, preview, and compare (up to 3).
-- Inputs: product/subject, niche, hook, claim, content — with a live cover mock (cover = hook frame = thumbnail).
-- Full production packet export (copy or download `.md`): storyboard beats, start/end frame prompts (end = edit of start), motion prompt, negative prompt, edit/sound spec, sacred counts, fail modes, caption, and QA gates.
-- Project save / load / delete.
-- Profile library: 37 entries with borrow/reject technique notes and blocked/provisional flags.
-- Canonical palette only: obsidian `#0A0A0A`, charcoal `#1A1714`, ivory `#F5EFE3`, burnt orange `#E86A17` ≤5%, champagne gold `#C9A24B` micro-accent. English UI.
-
-## Differences from the live Space
-| Live Space (`trinity-internal-style-studio`, fullstack) | This static build |
-|---|---|
-| Server project saving (save/list/delete actions) | **localStorage** in your browser — per-device, not synced; clearing browser data deletes projects |
-| `polishcopy` AI action | **Local polish** — hook/caption variants generated in-browser from templates + your inputs; labelled local, no AI service, no network |
-| Hosted Space | One offline file; deploy anywhere static |
-
-## QA gates (unchanged)
-- Visual advance **≥95**; publish **≥99** independent min-frame/slide (98 fails, no rounding/averaging) + Dani exact batch.
-- Text-free plates, real triquetra/type composited in edit, orange ≤5% histogram, sacred counts exact, AI label, keyword DM test before any batch.
-- No asset is claimed ≥95/≥99 here; Dani's verdict pending.
-
-## Source-of-truth & honest gaps
-Rebuilt 2026-12-29 from `MASTER_IG_STYLE_BIBLE_20261229.md`, `FULL_IG_VIDEO_ANALYSIS_V2_20261229.md`, and `REFERENCE_IG_DESIGN_SYSTEM_20261228.md` (technique/structure only — never IP, assets, text, faces, brands, or metrics).
-- F24–F27 were added 2027-01-02 from the @nick_saraev format study; they are not in the live Space.
-- Docs define **F1–F20** fully. **F21–F23** are the documented older-profile variants (World Proof Journey, Quiet Stage, Numbered Franchise Breakout) promoted to templates to match the live studio's 23 — their packets follow the same canon but were not separate numbered formats in the docs.
-- `@viashaan` appears in the live-studio spec but not in the source docs; it is listed as **provisional** with no invented style claims, pending audit/screenshots.
-- `@bitbyybit.ai` and `@eightsenses.realestate` remain **blocked** (no indexed evidence); F14 stays provisional.
+`index.html` at the top links to the web pages. They open by double-clicking.
