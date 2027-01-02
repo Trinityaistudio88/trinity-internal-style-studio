@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soft Spot Gelato</title>
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+:root{--bg:#f7b8c8;--ink:#3a0f2e;--accent:#3a0f2e;--on-accent:#fff1f5;--display:Shrikhand,cursive;--body:'DM Sans',sans-serif}
+h1,h2{line-height:1.05}
+.builder{min-height:100vh;min-height:100svh;display:grid;grid-template-columns:1.1fr .9fr;gap:2rem;align-items:center;transition:background .5s}
+svg.cone{width:100%;height:min(75vh,600px)}
+.scoop{animation:drop .6s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes drop{from{translate:0 -260px;opacity:0}}
+.price{font-family:var(--display);font-size:3rem;margin:1rem 0}
+.dot{display:inline-block;width:1em;height:1em;border-radius:50%;margin-right:.5em;vertical-align:-.1em;border:1px solid #0004}
+@media(max-width:760px){.builder{grid-template-columns:1fr;gap:.5rem;padding-top:5rem}svg.cone{order:-1;height:270px}}
+.club{background:var(--ink);color:#fff1f5;--accent:#b8e27a;--on-accent:#3a0f2e}
+</style></head><body>
+<nav><strong>Soft Spot</strong><button id="cart">Order (0)</button></nav>
+<section class="builder">
+ <div><h1>Stack your soft spot</h1><p>Tap up to three flavours and watch them land.</p>
+  <div class="row" id="flavours"></div>
+  <div class="price" aria-live="polite">$3.00</div>
+  <p id="names">Just the cone so far.</p>
+  <div class="row"><button class="solid" id="add">Add to order</button><button id="reset">Start over</button></div></div>
+ <svg class="cone" viewBox="0 0 300 520" role="img" aria-label="Your gelato cone">
+  <path d="M85 340H215L150 505Z" fill="#d99a4e" stroke="#8a5420" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M104 388L178 340M123 436L202 356M196 388L122 340M177 436L98 356" stroke="#8a5420" stroke-width="3"/>
+  <g id="stack"></g></svg>
+</section>
+<section class="club"><h2>Made the same morning</h2><p>Small batches, churned before opening. When a tub is empty, that flavour is done for the day.</p></section>
+<footer>Soft Spot is a made-up brand. This is a template and takes no real orders.</footer>
+<div class="toast" role="status"></div>
+<script src="shared.js"></script><script>
+// Edit your menu here: name, colour, price per scoop.
+const menu=[['Pistachio','#a9c95f',2],['Blood orange','#f4733a',2],['Dark chocolate','#5b2b1c',2.25],['Vanilla bean','#fff0c2',1.75],['Blueberry','#6a5fb5',2]];
+let picked=[];const $=s=>document.querySelector(s);
+menu.forEach((f,i)=>{const b=document.createElement('button');b.innerHTML=`<span class="dot" style="background:${f[1]}"></span>${f[0]}`;
+  b.onclick=()=>{if(picked.length<3){picked.push(menu[i]);render(true)}else addNote()};$('#flavours').append(b)});
+function addNote(){$('#names').textContent='Three scoops is the most a cone can hold. Start over to change them.'}
+function render(){
+  const stack=$('#stack');
+  while(stack.children.length>picked.length)stack.lastChild.remove();
+  for(let i=stack.children.length;i<picked.length;i++){
+    const y=305-i*82;
+    stack.insertAdjacentHTML('beforeend',`<g class="scoop"><path fill="${picked[i][1]}" d="M78 ${y+30}C60 ${y-70} 240 ${y-70} 222 ${y+30}Q222 ${y+55} 204 ${y+42}Q192 ${y+66} 174 ${y+44}Q158 ${y+58} 140 ${y+44}Q122 ${y+70} 108 ${y+43}Q78 ${y+58} 78 ${y+30}Z"/><ellipse cx="118" cy="${y-18}" rx="24" ry="11" fill="#fff" opacity=".35" transform="rotate(-28 118 ${y-18})"/></g>`);
+  }
+  $('.price').textContent='$'+picked.reduce((s,f)=>s+f[2],3).toFixed(2);
+  $('#names').textContent=picked.length?picked.map(f=>f[0]).join(', '):'Just the cone so far.';
+}
+$('#reset').onclick=()=>{picked=[];render()};
+$('#add').onclick=()=>picked.length?addToOrder(`${picked.length}-scoop cone`):($('#names').textContent='Pick at least one flavour first.');
+</script></body></html>

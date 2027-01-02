@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Casa Umbral</title>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Karla:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+:root{--bg:#1c2119;--ink:#ece9df;--accent:#d8c16f;--on-accent:#1c2119;--display:Marcellus,serif;--body:Karla,sans-serif}
+.hero{padding:6rem 4vw 3rem}
+.compare{position:relative;margin-top:2rem;width:100%;height:clamp(300px,45vw,600px);border-radius:6px;overflow:hidden;--cut:50%}
+.compare svg{position:absolute;inset:0;width:100%;height:100%}
+.night{clip-path:inset(0 0 0 var(--cut))}
+.compare::after{content:'';position:absolute;top:0;bottom:0;left:var(--cut);width:3px;background:var(--accent)}
+.compare input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:2;touch-action:pan-y}
+.compare:focus-within{outline:3px solid var(--accent);outline-offset:3px}
+.day{--sky:#a9cfe0;--hill:#7c9366;--wall:#eee7d8;--glass:#7fa4ae;--pool:#39b3bd;--sun:#fff1b8;--star:transparent}
+.night{--sky:#121a33;--hill:#1b2a24;--wall:#4a4a57;--glass:#ffc96b;--pool:#1b6f92;--sun:#e8ecff;--star:#fff}
+.book{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:3rem;align-items:start}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;max-width:420px}
+.cal button{padding:.55rem 0;border-radius:6px;border-width:1px;font-weight:400}
+.cal button:disabled{opacity:.25;cursor:default}.cal button.in{background:color-mix(in srgb,var(--accent) 30%,transparent)}
+.month{display:flex;justify-content:space-between;align-items:center;max-width:420px;margin-bottom:1rem}
+.total{font-family:var(--display);font-size:2.4rem;margin:1rem 0}
+.hero h1+p{margin-top:1.2rem}
+</style></head><body>
+<nav><strong>Casa Umbral</strong><button id="cart">Order (0)</button></nav>
+<section class="hero"><h1>Stay until the lights come on</h1><p>Drag across the house to move from noon to night.</p>
+<div class="compare">
+ <input type="range" min="0" max="100" value="50" aria-label="Move between day view and night view">
+</div></section>
+<section class="book"><div><h2>Pick your nights</h2><p>Choose the day you arrive, then the day you leave. $420 a night, two nights or more.</p><div class="total" aria-live="polite">Choose dates</div><button class="solid" id="reserve">Hold these dates</button></div>
+<div><div class="month"><button id="prev" aria-label="Previous month">‹</button><h3 id="title"></h3><button id="next" aria-label="Next month">›</button></div><div class="cal"></div></div></section>
+<footer>Casa Umbral is a made-up place. This is a template: no dates are really held.</footer>
+<div class="toast" role="status"></div>
+<template id="house"><svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <rect width="1200" height="600" fill="var(--sky)"/><circle cx="980" cy="110" r="46" fill="var(--sun)"/>
+ <g fill="var(--star)"><circle cx="120" cy="80" r="3"/><circle cx="300" cy="150" r="2"/><circle cx="520" cy="60" r="3"/><circle cx="760" cy="130" r="2"/><circle cx="1120" cy="220" r="3"/></g>
+ <path d="M0 360Q250 240 520 340T1200 300V600H0Z" fill="var(--hill)"/>
+ <path d="M250 190H790V290H250Z M330 290H930V430H330Z" fill="var(--wall)"/><path d="M230 180H810V196H230ZM310 286H950V300H310Z" fill="#2b2a26"/>
+ <g fill="var(--glass)"><path d="M290 215H450V280H290ZM470 215H630V280H470ZM650 215H750V280H650ZM360 320H520V430H360ZM540 320H700V430H540ZM720 320H900V430H720Z"/></g>
+ <g stroke="#2b2a26" stroke-width="5"><path d="M440 320V430M620 320V430M810 320V430"/></g>
+ <rect y="430" width="1200" height="170" fill="#8d877a"/><path d="M200 465H1000L1080 560H120Z" fill="var(--pool)"/>
+ <g stroke="#fff" stroke-opacity=".35" stroke-width="3"><path d="M300 490H520M640 515H900M260 535H470"/></g>
+ <path d="M140 430C120 330 135 260 160 210C185 270 195 340 180 430ZM1040 430C1025 350 1035 300 1058 255C1082 305 1090 370 1078 430Z" fill="#26402c"/>
+</svg></template>
+<script src="shared.js"></script><script>
+const cmp=document.querySelector('.compare'),tpl=document.querySelector('#house'),range=cmp.querySelector('input');
+for(const k of ['day','night']){const s=tpl.content.firstElementChild.cloneNode(true);s.classList.add(k);cmp.prepend(s)}
+cmp.insertBefore(cmp.querySelector('.day'),cmp.querySelector('.night'));
+range.oninput=()=>cmp.style.setProperty('--cut',range.value+'%');
+const $=s=>document.querySelector(s),today=new Date();today.setHours(0,0,0,0);
+let view=new Date(today.getFullYear(),today.getMonth(),1),a=null,b=null;
+const nights=()=>a&&b?Math.round((b-a)/864e5):0;
+function cal(){
+  $('#title').textContent=view.toLocaleDateString('en',{month:'long',year:'numeric'});
+  $('#prev').disabled=view<=today;
+  const g=$('.cal');g.innerHTML=['Mo','Tu','We','Th','Fr','Sa','Su'].map(d=>`<b>${d}</b>`).join('')+'<span></span>'.repeat((view.getDay()+6)%7);
+  const n=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
+  for(let i=1;i<=n;i++){const d=new Date(view.getFullYear(),view.getMonth(),i),el=document.createElement('button');
+    el.textContent=i;el.disabled=d<today;el.setAttribute('aria-label',d.toDateString());
+    const end=+d===+a||+d===+b;el.setAttribute('aria-pressed',end);if(a&&b&&d>a&&d<b)el.className='in';
+    el.onclick=()=>pick(d);g.append(el)}
+}
+function pick(d){
+  if(!a||b||d<=a){a=d;b=null}else b=d;
+  $('.total').textContent=!b?'Now pick your leaving day':nights()<2?'Two nights minimum':`${nights()} nights, $${(nights()*420).toLocaleString('en')}`;
+  cal();
+}
+$('#prev').onclick=()=>{view.setMonth(view.getMonth()-1);cal()};
+$('#next').onclick=()=>{view.setMonth(view.getMonth()+1);cal()};
+$('#reserve').onclick=()=>nights()>=2?addToOrder(`${nights()}-night stay`):($('.total').textContent='Pick two or more nights first');
+cal();
+</script></body></html>
