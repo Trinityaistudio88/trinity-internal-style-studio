@@ -17,7 +17,11 @@ export async function mirror(s: Store, t: Target, seen = new Map<string, string>
     const fresh = rows.filter((r) => { const h = createHash('sha256').update(JSON.stringify(r)).digest('hex'), k = `${name}:${r.id}`; if (seen.get(k) === h) return false; seen.set(k + '?', h); return true })
     for (let i = 0; i < fresh.length; i += 200) {
       const part = fresh.slice(i, i + 200)
-      const r = await http(`${t.url}/rest/v1/${name}?on_conflict=owner_id,id`, { method: 'POST', headers: { apikey: t.key, authorization: `Bearer ${t.key}`, 'content-type': 'application/json', 'content-profile': 'trinity_omni', prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(part), signal: AbortSignal.timeout(30_000) })
+      // New secret keys (sb_secret_...) go on apikey only: Supabase rejects them as a Bearer JWT.
+      // Legacy service_role JWTs still need Authorization so PostgREST picks the service_role.
+      const headers: Record<string, string> = { apikey: t.key, 'content-type': 'application/json', 'content-profile': 'trinity_omni', prefer: 'resolution=merge-duplicates,return=minimal' }
+      if (/^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(t.key)) headers.authorization = `Bearer ${t.key}`
+      const r = await http(`${t.url}/rest/v1/${name}?on_conflict=owner_id,id`, { method: 'POST', headers, body: JSON.stringify(part), signal: AbortSignal.timeout(30_000) })
       if (!r.ok) throw new Error(`Supabase refused ${name}: ${r.status} ${(await r.text()).slice(0, 200)}`)
       for (const x of part) seen.set(`${name}:${x.id}`, seen.get(`${name}:${x.id}?`)!)
     }
