@@ -38,7 +38,7 @@ Paid AI services share one monthly limit. The cartoon studio can post by itself 
 |---|---|
 | [`omni/`](omni/) | The studio that runs on the server: app, renderer, publishing, skills and brand library |
 | [`studio/`](studio/) | The offline style studio (27 styles) |
-| [`wow-sites/`](wow-sites/) | Website templates; eight editable 3D templates in [`cinematic/`](wow-sites/cinematic/) |
+| [`wow-sites/`](wow-sites/) | Website templates |
 | [`reel-templates/`](reel-templates/) | Six editable 9:16 reels with ready-made videos |
 | [`demos/`](demos/) | Finished concept pages |
 | [`viral-reels/`](viral-reels/) | Viral reels system (planning pages only) |
